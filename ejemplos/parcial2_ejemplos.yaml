@@ -1,0 +1,45 @@
+# Ejemplos del 2do parcial. Correr con:  python -m estad resolver ejemplos/parcial2_ejemplos.yaml
+- titulo: "Guía IV-2 — ¿Se cambia la aleación? (H0: σP/σA ≥ 0,8)"
+  tema: comp_varianzas
+  funcion: ensayo
+  datos: {S1: 0.06, n1: 13, S2: 0.084, n2: 21, caso: II, alpha: 0.10, phi0: 0.8, phi1: 0.7}
+
+- titulo: "Guía V-4 a — ¿El aditivo reduce el consumo en 0,5 L al menos?"
+  tema: comp_medias
+  funcion: comparar
+  datos: {x1: 5.25, S1: 0.63, n1: 10, x2: 4.2, S2: 0.58, n2: 10, caso: I, alpha: 0.05, delta0: 0.5}
+
+- titulo: "Guía V-8 d — Porcentaje mínimo garantizado"
+  tema: comp_medias
+  funcion: h_minimo
+  datos: {x1: 8.5, S1: 1.2, n1: 21, x2: 7.6, S2: 1.25, n2: 61, alpha: 0.05}
+
+- titulo: "Guía V-12 — Trigo, muestras apareadas"
+  tema: comp_medias
+  funcion: apareadas
+  datos: {a: [86, 87, 56, 93, 84, 93, 75, 79], b: [80, 79, 58, 91, 77, 82, 74, 66], caso: I, alpha: 0.05, delta0: 2, conf: 0.90}
+
+- titulo: "Guía VI-10 — ¿Dado cargado?"
+  tema: chi2
+  funcion: bondad_ajuste
+  datos: {observadas: [14, 6, 6, 13, 16, 5], probabilidades: [0.1666667, 0.1666667, 0.1666667, 0.1666667, 0.1666667, 0.1666665], modelo: "un dado equilibrado (uniforme)"}
+
+- titulo: "Guía VI-6 — Calidad por turno (contingencia)"
+  tema: chi2
+  funcion: contingencia
+  datos: {tabla: [[450, 680, 320], [45, 80, 40], [5, 40, 40]], alpha: 0.01}
+
+- titulo: "Guía VII-6 — Publicidad y ventas"
+  funcion: simple
+  datos: {x: [5, 7.2, 6.3, 4.2, 5.4, 6.8], y: [72, 79, 73, 59, 67, 69]}
+  pedidos:
+    - {metodo: ensayo_b1, args: {beta10: 2.5, caso: I, alpha: 0.05}}
+    - {metodo: intervalo_y, args: {x0: 0, conf: 0.95}}
+
+- titulo: "Guía VIII-1 — Regresión múltiple"
+  tema: regresion
+  funcion: multiple
+  datos:
+    X: [[61, 175, 111, 124, 130, 173, 169, 169, 160, 244, 257, 333, 199], [13, 21, 24, 23, 64, 38, 33, 61, 39, 71, 112, 88, 54]]
+    y: [4, 18, 14, 18, 26, 26, 21, 30, 28, 36, 65, 62, 40]
+    nombres: [x1, x2]

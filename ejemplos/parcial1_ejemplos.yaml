@@ -1,0 +1,25 @@
+# Ejemplos del 1er parcial. Correr con:  python -m estad resolver ejemplos/parcial1_ejemplos.yaml
+- titulo: "Guía I-1 a — Intervalo 90 % con σ conocido"
+  tema: media
+  funcion: intervalo
+  datos: {xbar: 246, n: 10, conf: 0.90, sigma: 15}
+
+- titulo: "Guía I-14 a — n, x̄c (criterio pesimista)"
+  tema: media
+  funcion: n_alfa_beta
+  datos: {mu0: 580, mu1: 522, sigma: 72, alpha: 0.05, beta_: 0.10}
+
+- titulo: "Guía II-12 — Control del desvío de suelas"
+  tema: varianza
+  funcion: ensayo
+  datos: {sigma0: 5, caso: I, alpha: 0.05, n: 10, sigma1: 8, criterio: optimista}
+
+- titulo: "Guía III-8 c/d — Catálogo"
+  tema: bernoulli
+  funcion: ensayo
+  datos: {p0: 0.10, caso: I, alpha: 0.05, n: 100, r: 14, p1: 0.12, criterio: pesimista}
+
+- titulo: "Guía III-12 — Plan de recepción (aprox. Normal + rc exacto)"
+  tema: bernoulli
+  funcion: n_normal
+  datos: {p0: 0.11, p1: 0.16, alpha: 0.05, beta: 0.01}

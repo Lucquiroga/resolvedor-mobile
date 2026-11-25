@@ -1,0 +1,181 @@
+"""Tema V – Comparación de dos medias: σ conocidos, amalgamado, Welch, apareadas y versión porcentual (h)."""
+from __future__ import annotations
+
+import math
+import statistics as _s
+
+from scipy.optimize import brentq
+
+from .comp_varianzas import prueba_F_previa
+from .core import NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n
+
+
+def nu_welch(S1, n1, S2, n2, h=1.0) -> int:
+    a, b = S1 ** 2 / n1, h ** 2 * S2 ** 2 / n2
+    return int(math.floor((a + b) ** 2 / (a ** 2 / (n1 - 1) + b ** 2 / (n2 - 1))))
+
+
+def S_amalgamado(S1, n1, S2, n2) -> float:
+    return math.sqrt(((n1 - 1) * S1 ** 2 + (n2 - 1) * S2 ** 2) / (n1 + n2 - 2))
+
+
+def _desvio(metodo, S1, n1, S2, n2, h, sigma1, sigma2):
+    """Devuelve (σd, ν o None si es Z, texto)."""
+    if metodo == "conocidos":
+        s = math.sqrt(sigma1 ** 2 / n1 + h ** 2 * sigma2 ** 2 / n2)
+        return s, None, f"σd = √(σ1²/n1 + h²σ2²/n2) = {fmt(s)} (Normal)."
+    if metodo == "amalgamado":
+        Sa = S_amalgamado(S1, n1, S2, n2)
+        s = Sa * math.sqrt(1 / n1 + h ** 2 / n2)
+        v = n1 + n2 - 2
+        return s, v, f"Sa = √(((n1−1)S1² + (n2−1)S2²)/(n1+n2−2)) = {fmt(Sa)}; σd = Sa·√(1/n1 + h²/n2) = {fmt(s)}; ν = {v}."
+    s = math.sqrt(S1 ** 2 / n1 + h ** 2 * S2 ** 2 / n2)
+    v = nu_welch(S1, n1, S2, n2, h)
+    return s, v, f"Welch: σd = √(S1²/n1 + h²S2²/n2) = {fmt(s)}; ν de Welch (entero inferior) = {v}."
+
+
+def comparar(x1: float, S1: float | None, n1: int, x2: float, S2: float | None, n2: int, caso: str = "I",
+             alpha: float = 0.05, delta0: float = 0.0, h: float | None = None, metodo: str = "auto",
+             sigma1: float | None = None, sigma2: float | None = None, conf: float | None = None,
+             unilateral: str | None = None) -> Resultado:
+    """Muestras independientes.
+
+    conf: nivel de confianza del intervalo de δ. unilateral='superior' da la diferencia MÁXIMA esperada
+    (d + cuantil(conf)·σd); 'inferior' da la mínima garantizada.
+
+    Sin h: δ = μ1 − μ2, H0 δ ≤ δ0 (caso I) o δ ≥ δ0 (caso II).
+    Con h: δ* = μ1 − h·μ2, H0 δ* ≤ 0 (caso I) o δ* ≥ 0 (caso II) ("μ1 supera en un X % a μ2" → h = 1 + X/100).
+    metodo: 'auto' (prueba F previa al 10 %), 'amalgamado', 'welch' o 'conocidos' (con sigma1 y sigma2).
+    """
+    caso = caso.upper()
+    hh = 1.0 if h is None else h
+    r = Resultado("Comparación de medias (muestras independientes)")
+    if sigma1 is not None and sigma2 is not None:
+        metodo = "conocidos"
+    if metodo == "auto":
+        f = prueba_F_previa(S1, n1, S2, n2)
+        r.pasos.extend(f.pasos)
+        metodo = f["metodo"]
+        r.valores["j2_previa"] = f["j2"]
+    sd, v, txt = _desvio(metodo, S1, n1, S2, n2, hh, sigma1, sigma2)
+    r.paso(txt)
+    q = (lambda p: Z(p)) if v is None else (lambda p: T(p, v))
+    d = x1 - hh * x2
+    if h is None:
+        r.paso(f"δ = μ1 − μ2. H0: δ {'≤' if caso == 'I' else '≥'} {fmt(delta0)}; α = {fmt(alpha)}. d = x̄1 − x̄2 = {fmt(d)}.")
+    else:
+        r.paso(f"δ* = μ1 − {fmt(hh)}·μ2. H0: δ* {'≤' if caso == 'I' else '≥'} 0; α = {fmt(alpha)}. d* = {fmt(x1)} − {fmt(hh)}·{fmt(x2)} = {fmt(d)}.")
+        delta0 = 0.0
+    dc = delta0 + q(1 - alpha) * sd if caso == "I" else delta0 - q(1 - alpha) * sd
+    rej = d > dc if caso == "I" else d < dc
+    r.decision = RECHAZA if rej else NO_RECHAZA
+    r.paso(f"dc = {fmt(delta0)} {'+' if caso == 'I' else '−'} {'Z' if v is None else 't'}(1−α{'' if v is None else '; ' + str(v)})·σd = {fmt(dc)}. CR: d {'>' if caso == 'I' else '<'} dc.")
+    r.paso(f"d = {fmt(d)} → {r.decision}.")
+    r.valores.update({"metodo": metodo, "sd": sd, "nu": v if v is not None else "Z", "d": d, "dc": dc})
+    lim = d - q(1 - alpha) * sd
+    r.valores["minimo_garantizado"] = lim
+    r.paso(f"Diferencia mínima que se puede garantizar con {fmt((1 - alpha) * 100, 2)} %: d − cuantil·σd = {fmt(lim)}.")
+    if conf is not None:
+        a = alfa_de_conf(conf)
+        if unilateral:
+            e = q(1 - a) * sd
+            if unilateral == "superior":
+                r.valores["maximo"] = d + e
+                r.paso(f"Diferencia máxima esperada ({fmt((1 - a) * 100, 2)} %, un solo límite): d + cuantil(1−α)·σd = {fmt(d)} + {fmt(e)} = {fmt(d + e)}.")
+            else:
+                r.valores["minimo"] = d - e
+                r.paso(f"Diferencia mínima ({fmt((1 - a) * 100, 2)} %, un solo límite): d − cuantil(1−α)·σd = {fmt(d - e)}.")
+        else:
+            e = q(1 - a / 2) * sd
+            r.valores.update({"A": d - e, "B": d + e})
+            r.paso(f"IC del {fmt((1 - a) * 100, 2)} %: d ± {fmt(e)} → [{fmt(d - e)}; {fmt(d + e)}].")
+    return r
+
+
+def comparar_agrupados(marcas: list[float], frec1: list[float], frec2: list[float], caso: str = "I",
+                       alpha: float = 0.05, delta0: float = 0.0, h: float | None = None, metodo: str = "auto",
+                       conf: float | None = None, unilateral: str | None = None) -> Resultado:
+    """Igual que comparar(), pero a partir de una tabla de frecuencias con las mismas marcas de clase.
+    Calcula x̄ y S (cuasi desvío) de cada población con las marcas de clase."""
+    def desc(f):
+        n = sum(f)
+        x = sum(m * k for m, k in zip(marcas, f)) / n
+        S = math.sqrt(sum(k * (m - x) ** 2 for m, k in zip(marcas, f)) / (n - 1))
+        return x, S, int(n)
+    x1, S1, n1 = desc(frec1)
+    x2, S2, n2 = desc(frec2)
+    r = comparar(x1, S1, n1, x2, S2, n2, caso=caso, alpha=alpha, delta0=delta0, h=h, metodo=metodo,
+                 conf=conf, unilateral=unilateral)
+    r.pasos.insert(0, f"Con marcas de clase: población 1 → n = {n1}, x̄ = {fmt(x1)}, S = {fmt(S1)}; población 2 → n = {n2}, x̄ = {fmt(x2)}, S = {fmt(S2)}.")
+    r.valores.update({"x1": x1, "S1": S1, "n1": n1, "x2": x2, "S2": S2, "n2": n2})
+    return r
+
+
+def apareadas(a: list[float], b: list[float], caso: str = "I", alpha: float = 0.05, delta0: float = 0.0,
+              h: float | None = None, conf: float | None = None) -> Resultado:
+    """Muestras apareadas: dᵢ = aᵢ − h·bᵢ (h = 1 si no se indica)."""
+    caso = caso.upper()
+    hh = 1.0 if h is None else h
+    d = [x - hh * y for x, y in zip(a, b)]
+    n = len(d)
+    dm, Sd = _s.mean(d), _s.stdev(d)
+    sd = Sd / math.sqrt(n)
+    v = n - 1
+    r = Resultado("Comparación de medias (muestras apareadas)")
+    r.paso(f"dᵢ = {'a − b' if h is None else f'a − {fmt(hh)}·b'}: {'; '.join(fmt(x) for x in d)}.")
+    r.paso(f"d̄ = {fmt(dm)}; Sd = {fmt(Sd)}; σd = Sd/√n = {fmt(sd)}; ν = {v}.")
+    if h is not None:
+        delta0 = 0.0
+    dc = delta0 + T(1 - alpha, v) * sd if caso == "I" else delta0 - T(1 - alpha, v) * sd
+    rej = dm > dc if caso == "I" else dm < dc
+    r.decision = RECHAZA if rej else NO_RECHAZA
+    r.paso(f"H0: δ {'≤' if caso == 'I' else '≥'} {fmt(delta0)}. dc = {fmt(delta0)} {'+' if caso == 'I' else '−'} t(1−α; {v})·σd = {fmt(dc)} → {r.decision}.")
+    r.valores = {"d_media": dm, "Sd": Sd, "dc": dc, "minimo_garantizado": dm - T(1 - alpha, v) * sd}
+    if conf is not None:
+        al = alfa_de_conf(conf)
+        e = T(1 - al / 2, v) * sd
+        r.valores.update({"A": dm - e, "B": dm + e})
+        r.paso(f"IC: d̄ ± t(1−α/2; {v})·σd → [{fmt(dm - e)}; {fmt(dm + e)}].")
+    return r
+
+
+def h_minimo(x1: float, S1: float, n1: int, x2: float, S2: float, n2: int, alpha: float = 0.05,
+             metodo: str = "auto", sigma1=None, sigma2=None) -> Resultado:
+    """Porcentaje mínimo garantizado: h tal que d* = d*c (caso I). Con Welch, ν se recalcula con cada h."""
+    r = Resultado("Porcentaje mínimo que se puede garantizar")
+    if sigma1 is not None and sigma2 is not None:
+        metodo = "conocidos"
+    if metodo == "auto":
+        f = prueba_F_previa(S1, n1, S2, n2)
+        r.pasos.extend(f.pasos)
+        metodo = f["metodo"]
+
+    def g(h):
+        sd, v, _ = _desvio(metodo, S1, n1, S2, n2, h, sigma1, sigma2)
+        q = Z(1 - alpha) if v is None else T(1 - alpha, v)
+        return (x1 - h * x2) - q * sd
+
+    h = brentq(g, 1e-9, x1 / x2 if x2 else 10, xtol=1e-12)
+    r.paso(f"Se busca h con x̄1 − h·x̄2 = cuantil(1−α)·σd*(h) ({metodo}) → h = {fmt(h, 6)}.")
+    r.paso(f"Porcentaje mínimo: (h − 1)·100 = {fmt((h - 1) * 100)} %.")
+    r.valores = {"h": h, "porcentaje": (h - 1) * 100}
+    return r
+
+
+def n_para_error(e: float, conf: float = 0.95, S1: float | None = None, S2: float | None = None,
+                 Sd: float | None = None, metodo: str = "amalgamado", n1: int | None = None, n2: int | None = None) -> Resultado:
+    """n (igual en ambas) para un error e. metodo: 'amalgamado' (S1, S2, n1, n2 para Sa), 'welch' o 'apareadas' (Sd)."""
+    a = alfa_de_conf(conf)
+    r = Resultado("Tamaño de muestra para comparar medias")
+    if metodo == "apareadas":
+        n = iterar_n(lambda n: (T(1 - a / 2, n - 1) * Sd / e) ** 2)
+        r.paso(f"n = (t(1−α/2; n−1)·Sd/e)², iterando → {n}.")
+    elif metodo == "amalgamado":
+        Sa = S_amalgamado(S1, n1, S2, n2) if n1 else math.sqrt((S1 ** 2 + S2 ** 2) / 2)
+        n = iterar_n(lambda n: 2 * (T(1 - a / 2, 2 * n - 2) * Sa / e) ** 2)
+        r.paso(f"Sa = {fmt(Sa)}. n = 2(t(1−α/2; 2n−2)·Sa/e)², iterando → {n}.")
+    else:
+        n = iterar_n(lambda n: (T(1 - a / 2, nu_welch(S1, n, S2, n)) / e) ** 2 * (S1 ** 2 + S2 ** 2))
+        r.paso(f"n = (t(1−α/2; ν Welch)/e)²·(S1² + S2²), recalculando ν en cada iteración → {n}.")
+    r.valores = {"n": n}
+    return r

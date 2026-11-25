@@ -1,0 +1,42 @@
+# Parcial alternativo – resolver con:  python -m estad resolver ejemplos/parcial_alternativo.yaml
+# Problema 1: marcas de clase 175, 225, 275, 325, 375 (equipo B no tiene datos en 150-200 → 0)
+
+- titulo: "1 a) ¿Diferencia de más del 1 % de A respecto de B? (α = 5 %)"
+  tema: comp_medias
+  funcion: comparar_agrupados
+  datos:
+    marcas: [175, 225, 275, 325, 375]
+    frec1: [7, 41, 55, 16, 9]      # equipo A
+    frec2: [0, 48, 40, 8, 7]       # equipo B
+    caso: I                        # a la luz de los datos: x̄A > 1,01·x̄B → H0: μA − 1,01·μB ≤ 0
+    alpha: 0.05
+    h: 1.01
+
+- titulo: "1 b) Diferencia máxima esperada (kg) de A respecto de B, NC 90 %"
+  tema: comp_medias
+  funcion: comparar_agrupados
+  datos:
+    marcas: [175, 225, 275, 325, 375]
+    frec1: [7, 41, 55, 16, 9]
+    frec2: [0, 48, 40, 8, 7]
+    conf: 0.90
+    unilateral: superior
+
+- titulo: "1 c) ¿La producción del equipo A se ajusta a una Gamma? (α = 5 %)"
+  tema: chi2
+  funcion: ajuste_continuo
+  datos:
+    limites: [200, 250, 300, 350]  # clases: ≤200, 200-250, 250-300, 300-350, >350
+    frecuencias: [7, 41, 55, 16, 9]
+    marcas: [175, 225, 275, 325, 375]
+    modelo: gamma
+
+- titulo: "2 a) ¿El proceso cumple la especificación de 7 % de fallas? (riesgo 5 %)"
+  tema: bernoulli
+  funcion: ensayo
+  datos: {p0: 0.07, caso: I, alpha: 0.05, n: 95, r: 9, criterio: optimista}
+
+- titulo: "2 b) Porcentaje de unidades NO falladas (95 %): r = 95 − 9 = 86"
+  tema: bernoulli
+  funcion: intervalo
+  datos: {r: 86, n: 95, conf: 0.95}
