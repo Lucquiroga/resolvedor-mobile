@@ -2,9 +2,16 @@
 from __future__ import annotations
 
 import inspect
+import os
 import sys
 
-from . import bernoulli, chi2, comp_medias, comp_varianzas, media, regresion, varianza
+if __package__ in (None, ""):
+    # Ejecutado como script (por ejemplo, el botón Run de IntelliJ sobre este archivo):
+    # no hay paquete padre, así que se agrega la carpeta estad_pkg al path y se importa por nombre.
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from estad import bernoulli, chi2, comp_medias, comp_varianzas, media, regresion, varianza
+else:
+    from . import bernoulli, chi2, comp_medias, comp_varianzas, media, regresion, varianza
 
 TEMAS = {
     "1": ("Tema I – Media", media, ["intervalo", "n_para_error", "ensayo", "beta", "n_alfa_beta", "alfa_posteriori"]),
