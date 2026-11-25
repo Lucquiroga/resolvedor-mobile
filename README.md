@@ -12,7 +12,15 @@ pip install -r requirements.txt
 
 ## Uso
 
-**Modo interactivo** (te pregunta tema, cálculo y datos):
+**Interfaz gráfica** (recomendada): elegís tema y cálculo, cargás los datos y muestra los pasos para copiar en la hoja, con H0 en azul, la condición de rechazo en naranja y la decisión en un recuadro.
+
+```bash
+python -m estad gui
+```
+
+También se abre ejecutando `estad/gui.py` (botón Run de IntelliJ). Los campos con `*` son obligatorios y cada uno tiene una ayuda debajo. Los datos (marcas, frecuencias, x, y…) se conservan al pasar de un cálculo a otro; las opciones (caso, h, conf, unilateral…) vuelven a su valor por defecto.
+
+**Modo interactivo en consola** (te pregunta tema, cálculo y datos):
 
 ```bash
 python -m estad
@@ -49,10 +57,10 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 |---|---|---|
 | `media` | I | `intervalo` (Z o t, población finita, un solo límite), `n_para_error`, `ensayo` (casos I/II/III), `beta`, `n_alfa_beta`, `alfa_posteriori` |
 | `varianza` | II | `intervalo` (σ o σ²), `n_relacion` (García), `ensayo` (Sc, β), `n_alfa_beta` (García) |
-| `bernoulli` | III | `intervalo` exacto, `elegir_aproximacion` (Mermoz), `n_estimar`, `n_relacion` (por relación entre límites, Normal o Poisson), `ensayo` exacto (rc, β), `alfa_posteriori`, `plan_exacto` (solución óptima de la guía por defecto), `n_normal`, `n_poisson`, `aql_ltpd` |
+| `bernoulli` | III | `intervalo` exacto, `elegir_aproximacion` (Mermoz), `n_estimar`, `n_relacion` (por relación entre límites, Normal o Poisson), `ensayo` exacto (rc, β), `alfa_posteriori`, `plan_exacto` (solución óptima de la guía por defecto), `n_normal`, `n_poisson` (aproximación de Poisson con la "a" de García de cada caso, como el apunte), `aql_ltpd` |
 | `comp_varianzas` | IV | `intervalo`, `ensayo` (con φ0 ≠ 1 para porcentajes), `prueba_F_previa`, `n_alfa_beta`, `n_relacion` |
 | `comp_medias` | V | `comparar` (F previa automática → amalgamado o Welch; σ conocidos; porcentual con `h`), `apareadas`, `h_minimo`, `n_para_error` |
-| `chi2` | VI | `contingencia` (independencia/consistencia), `bondad_ajuste` (amalgama Fe < 5), `ajuste_poisson`, `ajuste_continuo` (Normal, log-normal, exponencial, Gamma, Pareto, Gumbel, Weibull, uniforme; parámetros por momentos del Apéndice A) |
+| `chi2` | VI | `contingencia` (independencia/consistencia), `bondad_ajuste` (amalgama Fe < 5), `ajuste_poisson`, `ajuste_continuo` (Normal, log-normal, exponencial, Gamma, Pareto, Gumbel del máximo y del mínimo, Weibull, uniforme; parámetros por momentos del Apéndice A; agrega las clases de las colas como el apunte) |
 | `regresion` | VII y VIII | `Simple` (datos o sumas; lineal, doble log, log-lineal, lineal-log): `ajuste`, `ic_rho`, `ic_b1`, `ensayo_b1`, `intervalo_y`; `por_origen`, `comparar_modelos`, `multiple` (exploratorio + confirmatorio + R² parciales) |
 
 ## Tests
@@ -61,17 +69,21 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 python -m pytest -q
 ```
 
-Resultado actual: **47 pasan y 5 figuran como `xfail`**. Los `xfail` son casos donde la respuesta de la guía no sale con las fórmulas del apunte. Quedan pendientes de confirmar con los apuntes de clase:
+Resultado actual: **99 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII.
 
-| Test | Qué falta confirmar |
+Cuando la guía no coincide con el apunte, manda el apunte (`docs/convenciones.md`). Diferencias encontradas en la revisión completa de la guía:
+
+| Ejercicio | Qué pasa |
 |---|---|
-| III‑11 c | La guía da 855 usando ν sin redondear; con rc = ν/2 redondeado arriba da 863. ¿Cómo se redondea rc en la aproximación de Poisson? |
-| III‑18 | `plan_exacto` usa el criterio de la guía: entre los (n, rc) que cumplen, el que deja α y β reales más cerca de los pedidos (\|α real − α\| + \|β real − β\| mínimo). Reproduce 9 planes de la guía, pero en el III‑18 da 1.562/72 y la guía informa 1.585/73. |
-| III‑22 a | Con la fórmula de "a" del apunte para Poisson no salen 325/10. ¿Qué fórmula de "a" y qué redondeo de rc corresponden? (`n_poisson(..., variante="varianza")` usa la otra.) |
-| IV‑5 b | La guía dice 1 − β = 0,1972; con la fórmula del apunte la potencia da 0,8028 y el punto c (n = 174) solo coincide con 0,8028. Con la fórmula invertida sale 0,1972, pero entonces el IV‑4 b deja de coincidir (0,8221 en vez de 0,1779). |
-| VII‑13 e | La guía da como límite superior del IC de β1 el valor −0,2937 (b1); con la fórmula del apunte es −0,2168. |
+| III‑3 b | Con r = 0 el apunte usa α (B = 0,2057) y la guía α/2 (0,2589). Por defecto se usa el apunte; la variante de la guía está en `bernoulli.intervalo(0, 10, 0.90, r0_alfa="guia")`. |
+| III‑16 b | Con la aproximación Normal la guía da CR: r ≥ 229, pero calcula la potencia (0,5443) con rc = 228. Con rc = 229 la potencia es 0,5159. |
+| III‑18 (`xfail`) | La guía informa el plan 1.585/73, pero 1.561/72 y 1.562/72 también cumplen α y β con menos unidades. El apunte no define el criterio de "solución óptima", y ningún criterio probado reproduce los 10 planes de la guía a la vez; `plan_exacto` acierta 9 de 10. |
+| IV‑5 b | Errata de la guía: informa como 1 − β el valor de β (0,1972). La potencia es 0,8028 (fórmula del apunte, p. 54), coherente con n = 174 del punto c. |
+| VII‑13 e | Errata de la guía: da como límite el valor de b1 (−0,2937). El intervalo es b1 ± e = [−0,3708; −0,2168]. |
+| VIII‑2 b | La guía calcula R² ajustado con (n − 1)/(n − k) (0,8957). El apunte (p. 119), igual que la tabla del VIII‑1, usa (n − 1)/(n − p): 0,8808. |
+| V‑6 | La tabla del PDF está desalineada: la solución de la guía (x̄A = 1,53) usa las frecuencias corridas un renglón. |
 
-Además, III‑3 b: con r = 0 el apunte usa α (B = 0,2057) y la guía α/2 (0,2589). Las dos están implementadas: `bernoulli.intervalo(0, 10, 0.90, r0_alfa="guia")`.
+Hay diferencias menores en la 3.ª o 4.ª cifra que vienen de redondeos intermedios de la guía (por ejemplo I‑20, I‑27 y VI‑20).
 
 ## Convenciones del apunte que aplica el código
 

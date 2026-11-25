@@ -15,6 +15,7 @@ from scipy.special import gamma as _G
 from .core import NO_RECHAZA, RECHAZA, C, Resultado, fmt
 
 EULER = 0.5772156649
+_SIMBOLO_PARAM = {"lam": "λ", "mu": "μ", "sigma": "σ", "theta": "θ", "beta": "β", "delta": "δ", "D": "D", "m": "m"}
 
 
 def contingencia(tabla: list[list[float]], alpha: float = 0.05, tipo: str = "independencia") -> Resultado:
@@ -26,15 +27,33 @@ def contingencia(tabla: list[list[float]], alpha: float = 0.05, tipo: str = "ind
     v = (O.shape[0] - 1) * (O.shape[1] - 1)
     crit = C(1 - alpha, v)
     r = Resultado("Prueba de " + ("independencia" if tipo == "independencia" else "consistencia"))
-    r.paso("H0: " + ("las clasificaciones son independientes." if tipo == "independencia" else "las proporciones son iguales en todos los grupos."))
-    r.paso("Fe = total fila × total columna / total:\n   " + "\n   ".join(" | ".join(fmt(float(x), 2) for x in fila) for fila in E))
+    if tipo == "independencia":
+        r.hipotesis = ["H0) las clasificaciones son independientes", "H1) las clasificaciones están asociadas"]
+    else:
+        r.hipotesis = ["H0) las proporciones son iguales en todos los grupos", "H1) alguna proporción es distinta"]
+    r.riesgo = f"α = {fmt(alpha)}"
+    nf, nco = O.shape
+    cab = [""] + [f"Col. {j + 1}" for j in range(nco)] + ["Total"]
+    tf, tc = O.sum(1), O.sum(0)
+    r.tabla("Valores observados (Oᵢⱼ)", cab,
+            [[f"Fila {i + 1}"] + [float(x) for x in O[i]] + [float(tf[i])] for i in range(nf)]
+            + [["Total"] + [float(x) for x in tc] + [float(tot)]])
+    r.tabla("Valores esperados Eᵢⱼ = Tᵢ·Tⱼ/T", cab[:-1], [[f"Fila {i + 1}"] + [round(float(x), 2) for x in E[i]] for i in range(nf)])
     if E.min() < 5:
         r.paso(f"Atención: hay Fe < 5 (mínima {fmt(float(E.min()), 2)}); el apunte pide amalgamar categorías.")
     if tot < 60:
         r.paso(f"Atención: n = {fmt(tot)} < 60.")
-    r.paso(f"χ²c = Σ(Fo − Fe)²/Fe = {fmt(x2)}; ν = (f−1)(c−1) = {v}; χ²(1−α; ν) = {fmt(crit)}.")
+    r.paso(f"χ²obs = ΣΣ(Oᵢⱼ − Eᵢⱼ)²/Eᵢⱼ = {fmt(x2)}.")
+    r.critico = f"ν = (R − 1)(K − 1) = ({nf} − 1)({nco} − 1) = {v}; χ²({fmt(1 - alpha, 3)}; {v}) = {fmt(crit)}"
+    r.cr = f"Si χ²obs > {fmt(crit)} → R. H0"
     r.decision = RECHAZA if x2 > crit else NO_RECHAZA
-    r.paso(f"{r.decision}.")
+    r.paso(f"χ²obs = {fmt(x2)} {'>' if x2 > crit else '≤'} {fmt(crit)} → {r.decision}.")
+    if tipo == "independencia":
+        r.conclusion = ("Se rechaza H0: las clasificaciones están asociadas (no son independientes)." if x2 > crit else
+                        "No se rechaza H0: no se puede asegurar que las clasificaciones estén asociadas; se consideran independientes.")
+    else:
+        r.conclusion = ("Se rechaza H0: se puede asegurar que las proporciones no son iguales en todos los grupos." if x2 > crit else
+                        "No se rechaza H0: no se puede asegurar que las proporciones difieran entre los grupos.")
     r.valores = {"chi2": x2, "nu": v, "critico": crit}
     return r
 
@@ -63,19 +82,30 @@ def bondad_ajuste(observadas: list[float], probabilidades: list[float], p_estima
     n = float(sum(observadas))
     esp = [n * p for p in probabilidades]
     r = Resultado("Bondad de ajuste")
-    r.paso(f"H0: los datos siguen {modelo}. n = {fmt(n)}.")
+    r.hipotesis = [f"H0) los datos siguen {modelo}", "H1) los datos no siguen ese modelo"]
+    r.riesgo = f"α = {fmt(alpha)}; n = {fmt(n)}"
+    et0 = list(etiquetas) if etiquetas else [str(i + 1) for i in range(len(observadas))]
+    r.tabla("", ["kᵢ", "Foᵢ", "P(kᵢ)", "Feᵢ = n·P(kᵢ)"],
+            [[t, float(f), round(p, 4), round(fe, 2)] for t, f, p, fe in zip(et0, observadas, probabilidades, esp)]
+            + [["Total", n, round(sum(probabilidades), 4), round(sum(esp), 2)]])
     o, e, et = amalgamar(observadas, esp, etiquetas)
     if len(o) < len(observadas):
-        r.paso(f"Se amalgamaron clases con Fe < 5 → quedan k = {len(o)} clases: {', '.join(et)}.")
-    r.paso("Fo / Fe: " + "; ".join(f"{t}: {fmt(a, 2)}/{fmt(b, 2)}" for t, a, b in zip(et, o, e)))
+        r.paso(f"Feᵢ < 5 → se amalgaman clases; quedan k = {len(o)} clases efectivas.")
+        r.tabla("Clases efectivas (amalgamadas)", ["kᵢ", "Foᵢ", "Feᵢ"],
+                [[t, float(a), round(b, 2)] for t, a, b in zip(et, o, e)])
     x2 = sum((a - b) ** 2 / b for a, b in zip(o, e))
     v = len(o) - 1 - p_estimados
     crit = C(1 - alpha, v)
-    r.paso(f"χ²c = {fmt(x2)}; ν = k − 1 − p = {len(o)} − 1 − {p_estimados} = {v}; χ²(1−α; ν) = {fmt(crit)}.")
+    r.paso(f"χ²obs = Σ(Foᵢ − Feᵢ)²/Feᵢ = ({fmt(o[0], 2)} − {fmt(e[0], 2)})²/{fmt(e[0], 2)} + … "
+           f"+ ({fmt(o[-1], 2)} − {fmt(e[-1], 2)})²/{fmt(e[-1], 2)} = {fmt(x2)}.")
+    r.critico = f"ν = k − 1 − p = {len(o)} − 1 − {p_estimados} = {v}; χ²({fmt(1 - alpha, 3)}; {v}) = {fmt(crit)}"
+    r.cr = f"Si χ²obs > {fmt(crit)} → R. H0"
     if n < 60:
         r.paso(f"Atención: n = {fmt(n)} < 60.")
     r.decision = RECHAZA if x2 > crit else NO_RECHAZA
-    r.paso(f"{r.decision}." + (" El modelo es un buen candidato." if x2 <= crit else " Los datos no siguen el modelo."))
+    r.paso(f"χ²obs = {fmt(x2)} {'>' if x2 > crit else '≤'} {fmt(crit)} → {r.decision}.")
+    r.conclusion = ("Se rechaza H0: los datos no siguen el modelo." if x2 > crit else
+                    "No se rechaza H0: no se puede asegurar que los datos no sigan el modelo; es un buen candidato.")
     if x2 < C(alpha, v):
         r.paso(f"χ²c < χ²(α; ν) = {fmt(C(alpha, v))}: según el apunte, se pone en duda la veracidad de los datos.")
     r.valores = {"chi2": x2, "nu": v, "critico": crit, "k": len(o)}
@@ -165,7 +195,11 @@ def ajuste_poisson(valores: list[int], frecuencias: list[int], alpha: float = 0.
     """Ajuste a Poisson estimando m = x̄ (p = 1). La última clase se toma como '≥ último valor'."""
     n = sum(frecuencias)
     m = sum(v * f for v, f in zip(valores, frecuencias)) / n
-    r = bondad_ajuste(frecuencias, probs_poisson(valores, m), 1, alpha, [str(v) for v in valores], f"una Poisson con m̂ = {fmt(m)}")
+    # Como en el apunte (dominio 0 ≤ r < ∞): se agrega la clase "último + 1 o más" con Fo = 0.
+    ult = valores[-1]
+    probs = [float(_st.poisson.pmf(v, m)) for v in valores] + [float(_st.poisson.sf(ult, m))]
+    r = bondad_ajuste(list(frecuencias) + [0], probs, 1, alpha, [str(v) for v in valores] + [f"{ult + 1} o más"],
+                      f"una Poisson con m̂ = {fmt(m)}")
     r.pasos.insert(0, f"m̂ = x̄ = {fmt(m)} (1 parámetro estimado).")
     r.valores["m"] = m
     return r
@@ -173,8 +207,13 @@ def ajuste_poisson(valores: list[int], frecuencias: list[int], alpha: float = 0.
 
 def ajuste_continuo(limites: list[float], frecuencias: list[float], modelo: str, alpha: float = 0.05,
                     params: dict | None = None, datos: list[float] | None = None, marcas: list[float] | None = None,
-                    theta: float | None = None) -> Resultado:
-    """Ajuste a un modelo continuo. Si no se dan params, se estiman por momentos (con datos crudos o marcas de clase)."""
+                    theta: float | None = None, extremos: list[float] | None = None) -> Resultado:
+    """Ajuste a un modelo continuo. Si no se dan params, se estiman por momentos (con datos crudos o marcas de clase).
+
+    limites: límites internos de las clases. extremos: [límite inferior de la 1ª clase, límite superior de la última];
+    si no se dan, se deducen de las marcas. Con los extremos se agregan, como en el apunte (VI‑14), las clases de las
+    colas "x ≤ extremo inferior" y "x > extremo superior" con Fo = 0; si su Fe es chica se amalgaman con la vecina
+    (equivale a ajustar la 1ª y la última clase). Sin extremos ni marcas, la 1ª y la última clase quedan abiertas."""
     p_est = 0
     if params is None:
         if datos is not None:
@@ -183,8 +222,25 @@ def ajuste_continuo(limites: list[float], frecuencias: list[float], modelo: str,
             xb, S = media_desvio_agrupados(marcas, frecuencias)
         params, p_est = momentos(modelo, xb, S, theta)
     cdf = distribucion(modelo, **params)
+    if extremos is None and marcas is not None:
+        extremos = [2 * marcas[0] - limites[0], 2 * marcas[-1] - limites[-1]]
+    obs, probs = list(frecuencias), probs_continuo(limites, cdf)
     et = [f"≤ {fmt(limites[0])}"] + [f"{fmt(a)}–{fmt(b)}" for a, b in zip(limites, limites[1:])] + [f"> {fmt(limites[-1])}"]
-    r = bondad_ajuste(frecuencias, probs_continuo(limites, cdf), p_est, alpha, et,
-                      f"una {modelo} con " + ", ".join(f"{k} = {fmt(v)}" for k, v in params.items()))
+    if extremos is not None:
+        lo, hi = extremos
+        p_lo, p_hi = cdf(lo), 1 - cdf(hi)
+        probs[0] -= p_lo
+        probs[-1] -= p_hi
+        et[0], et[-1] = f"{fmt(lo)}–{fmt(limites[0])}", f"{fmt(limites[-1])}–{fmt(hi)}"
+        if p_lo > 1e-12:
+            obs, probs, et = [0] + obs, [p_lo] + probs, [f"≤ {fmt(lo)}"] + et
+        else:
+            probs[0] += p_lo
+        if p_hi > 1e-12:
+            obs, probs, et = obs + [0], probs + [p_hi], et + [f"> {fmt(hi)}"]
+        else:
+            probs[-1] += p_hi
+    r = bondad_ajuste(obs, probs, p_est, alpha, et,
+                      f"una {modelo} con " + ", ".join(f"{_SIMBOLO_PARAM.get(k, k)} = {fmt(v)}" for k, v in params.items()))
     r.valores.update(params)
     return r

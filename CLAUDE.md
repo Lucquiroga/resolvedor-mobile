@@ -39,7 +39,7 @@ Fechas: el 2do parcial (Temas IV–VIII) es el 30/11 a las 18:45 y el recuperato
 
 ### Chi²
 
-- Fe ≥ 5: si no se cumple, se amalgaman clases.
+- Fe ≥ 5: si no se cumple, se amalgaman clases. En los ajustes continuos se agregan las clases de las colas con Fo = 0 (apunte, VI-14).
 - n ≥ 60.
 - ν = k − 1 − p.
 
@@ -63,16 +63,21 @@ Más detalle en `docs/convenciones.md`.
   - `chi2` (VI)
   - `regresion` (VII y VIII)
 - `estad/__main__.py`: menú interactivo (`python -m estad`) y `python -m estad resolver archivo.yaml`. Cada función nueva se agrega al dict `TEMAS`. El menú pide los parámetros leyendo la firma de la función, así que no uses `**kwargs` en funciones públicas.
-- `tests/test_guia.py`: cada test reproduce un ejercicio de la guía con su respuesta (47 pasan, 5 xfail). Correr `python -m pytest -q` después de cada cambio.
+- `estad/gui.py`: interfaz gráfica en tkinter (`python -m estad gui`). Arma el formulario con la firma de cada función, igual que el menú; las opciones de los desplegables y las ayudas están en `OPCIONES` y `AYUDA`.
+- `tests/test_guia.py` y `tests/test_guia_completa.py`: cada test reproduce un ejercicio de la guía con su respuesta; entre los dos cubren todos los ejercicios con respuesta (99 pasan, 1 xfail). Correr `python -m pytest -q` después de cada cambio.
 - `ejemplos/*.yaml`: ejemplos de los parciales. `parcial_alternativo.yaml` es un parcial real resuelto.
 
-## Discrepancias pendientes (esperando los apuntes en papel del usuario)
+## Material del profesor
 
-- **III-3b:** con r = 0, el apunte usa α (da 0,2057) y la guía usa α/2 (da 0,2589). Las dos opciones están implementadas en `bernoulli.intervalo(r0_alfa=...)`.
-- **III-18:** el plan de muestreo exacto no reproduce la respuesta de la guía.
-- **Aproximación Poisson para n** (III-11c, 17, 22): no reproduce la respuesta de la guía.
-- **IV-5b:** la guía es inconsistente con IV-4b.
-- **VII-13e:** probablemente es un error de tipeo de la guía.
+El libro teórico (apunte de Dopazo, 127 páginas: Estimación, Ensayos, Comparación, Chi², Regresión y Apéndice A) y la guía 2026 están en `Downloads/OneDrive_1_16-11-2026.zip`. Al extraer el texto con `pdftotext`, las letras griegas salen como caracteres U+F0xx (fuente Symbol): hay que restarles 0xF000 y mapearlos (a→α, b→β, c→χ, n→ν, m→μ, s→σ, ...).
+
+## Diferencias entre la guía y el apunte (revisadas con el libro)
+
+- **III-3b:** con r = 0, el apunte usa α (0,2057) y la guía α/2 (0,2589). Por defecto, el apunte (`bernoulli.intervalo(r0_alfa=...)`).
+- **III-18:** el apunte no define el criterio de "solución óptima" del plan exacto; `plan_exacto` reproduce 9 de los 10 planes de la guía. Único `xfail`.
+- **III-16b, IV-5b, VII-13e, VIII-2b:** erratas de la guía; los tests verifican el valor del apunte (ver README).
+- **Aproximación de Poisson para n (resuelto):** el apunte (Ensayos, pp. 46-47) usa una "a" distinta para cada caso: caso I a = (Z(1−β) + Z(1−α)∛R)/(2(∛R−1)) con ν = 2rc; caso II a = (Z(1−α) + Z(1−β)∛R)/(2(∛R−1)) con ν = 2rc + 2. La guía redondea rc = ⌊ν/2⌋ (caso I) o ⌈(ν−2)/2⌉ (caso II) e informa el rc crítico del n final.
+- **Chi² con clases en las colas (resuelto):** el apunte (VI-14) agrega las clases "≤ límite inferior" y "> límite superior" con Fo = 0; si su Fe es chica se amalgaman con la vecina. `ajuste_continuo` lo hace si se le pasan `extremos` o `marcas`.
 
 ## Estilo
 

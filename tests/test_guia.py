@@ -118,8 +118,8 @@ def test_III_20_aql_ltpd():
     assert r["AQL"] == ap(0.0051, 0.02) and r["LTPD"] == ap(0.2057)
 
 
-@pytest.mark.xfail(reason="PENDIENTE: 855 sale con ν sin redondear (240,11); con rc = ν/2 arriba da 863")
 def test_III_11c_poisson():
+    # Apunte p. 46: caso I, a = (Z(1−β) + Z(1−α)·∛R)/(2(∛R − 1)); la guía toma rc = ⌊ν/2⌋.
     assert b.n_poisson(0.12, 0.14, 0.05, 0.5)["n"] == 855
 
 
@@ -139,7 +139,9 @@ def test_planes_exactos_guia(ref, p0, p1, alpha, beta, esperado):
     assert r["n"] == esperado[0] and (esperado[1] is None or r["rc"] == esperado[1])
 
 
-@pytest.mark.xfail(reason="PENDIENTE: la guía informa 1.585/73; el criterio de la guía da 1.562/72 y el n mínimo 1.561/72")
+@pytest.mark.xfail(reason="Errata probable de la guía: informa 1.585/73, pero 1.561/72 y 1.562/72 también cumplen α y β "
+                          "y tienen n menor. El apunte no define el criterio de 'solución óptima' y ningún criterio "
+                          "probado reproduce los 10 planes de la guía a la vez.")
 def test_III_18_plan_exacto():
     r = b.plan_exacto(0.06, 0.04, 0.01, 0.10)
     assert (r["n"], r["rc"]) == (1585, 73)
@@ -152,10 +154,15 @@ def test_III_15d_relacion_limites():
     assert b.n_relacion(R, 0.95, 25 / 30, metodo="poisson")["n"] == pytest.approx(26909, rel=5e-4)
 
 
-@pytest.mark.xfail(reason="PENDIENTE: fórmula de 'a' y redondeo de rc en la aproximación de Poisson")
-def test_III_22a_poisson():
-    r = b.n_poisson(0.015, 0.04, 0.05, 0.10)
-    assert (r["n"], r["rc"]) == (325, 10)
+@pytest.mark.parametrize("ref,p0,p1,alpha,beta,esperado", [
+    ("III-17", 0.041, 0.025, 0.10, 0.50, (227, 5)),
+    ("III-22a", 0.015, 0.04, 0.05, 0.10, (325, 10)),
+    ("III-22b", 0.02, 0.05, 0.15, 0.10, (186, 7)),
+])
+def test_planes_poisson_guia(ref, p0, p1, alpha, beta, esperado):
+    # La "a" de García cambia según el caso (apunte, Ensayos, pp. 46-47); rc informado = crítico para el n final.
+    r = b.n_poisson(p0, p1, alpha, beta)
+    assert (r["n"], r["rc"]) == esperado
 
 
 # ---------------- Tema IV ----------------
@@ -187,10 +194,12 @@ def test_IV_5():
     assert cv.n_alfa_beta(1, 0.8, 0.05, 0.10)["n"] == 174
 
 
-@pytest.mark.xfail(reason="PENDIENTE: la guía da 1−β = 0,1972; con la fórmula del apunte la potencia es 0,8028")
 def test_IV_5b_potencia():
+    # Errata de la guía: informa 1−β = 0,1972, que es β. Con la fórmula del apunte (p. 54),
+    # β = 1 − FF(φ0²·F(α)/φ1²) = 0,1972 y la potencia es 0,8028 (coherente con n = 174 del punto c).
     r = cv.ensayo(1, 127, 1, 127, "II", 0.05, phi0=1, phi1=0.8)
-    assert r["potencia"] == ap(0.1972)
+    assert r["beta"] == ap(0.1972) and r["potencia"] == ap(0.8028)
+    assert r["jc"] == ap(0.8632)
 
 
 # ---------------- Tema V ----------------
@@ -290,11 +299,13 @@ def test_VII_13():
     assert s.ic_b1(0.95)["A"] == ap(-0.3708, 3e-3)
 
 
-@pytest.mark.xfail(reason="PENDIENTE: la guía da el límite superior como −0,2937 (b1); con la fórmula del apunte es −0,2168")
 def test_VII_13e_limite_superior():
+    # Errata de la guía: informa "entre −0,2937 y −0,3708", pero −0,2937 es b1. El intervalo es b1 ± e,
+    # simétrico: −0,3708 = b1 − e, así que el otro límite es b1 + e = −0,2168.
     x = [8, 15, 16.5, 20, 20, 27.5, 30, 30, 35, 38, 40, 45, 50, 50, 55, 55, 59, 65]
     y = [22.8, 27.2, 23.7, 17.1, 21.5, 18.6, 16.1, 20.4, 13.4, 18.5, 12.4, 13.2, 11.4, 10.3, 14.1, 9.7, 12, 6.8]
-    assert rg.Simple(x, y).ic_b1(0.95)["B"] == ap(-0.2937)
+    ic = rg.Simple(x, y).ic_b1(0.95)
+    assert ic["A"] == ap(-0.3708, 3e-3) and ic["B"] == ap(-0.2168, 3e-3)
 
 
 # ---------------- Tema VIII ----------------

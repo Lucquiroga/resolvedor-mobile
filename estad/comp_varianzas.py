@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
+from .core import nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
 
 
 def intervalo(S1: float, n1: int, S2: float, n2: int, conf: float = 0.95, sobre: str = "desvio") -> Resultado:
@@ -18,8 +18,10 @@ def intervalo(S1: float, n1: int, S2: float, n2: int, conf: float = 0.95, sobre:
     if sobre == "desvio":
         r.paso(f"Para desvíos: A' = {fmt(math.sqrt(A))}; B' = {fmt(math.sqrt(B))}.")
         r.valores = {"A'": math.sqrt(A), "B'": math.sqrt(B)}
+        r.conclusion = f"P({fmt(math.sqrt(A))} ≤ σ1/σ2 ≤ {fmt(math.sqrt(B))}) = {nc(a)}"
     else:
         r.valores = {"A": A, "B": B}
+        r.conclusion = f"P({fmt(A)} ≤ σ1²/σ2² ≤ {fmt(B)}) = {nc(a)}"
     return r
 
 
@@ -34,11 +36,16 @@ def ensayo(S1: float, n1: int, S2: float, n2: int, caso: str, alpha: float, phi0
     jc2 = f02 * F(p, v1, v2)
     j2 = S1 ** 2 / S2 ** 2
     r = Resultado(f"Ensayo de comparación de {'desvíos' if sobre == 'desvio' else 'varianzas'} (caso {caso})")
-    r.paso(f"H0: φ {'≤' if caso == 'I' else '≥'} {fmt(phi0)}; α = {fmt(alpha)}; ν1 = {v1}, ν2 = {v2}.")
-    r.paso(f"j²c = φ0²·F({fmt(p, 3)}; {v1}; {v2}) = {fmt(f02)}·{fmt(F(p, v1, v2))} = {fmt(jc2)}" + (f" → jc = {fmt(math.sqrt(jc2))}." if sobre == "desvio" else "."))
+    r.plantear("σ1/σ2" if sobre == "desvio" else "σ1²/σ2²", "≤" if caso == "I" else "≥", phi0,
+               f"α = {fmt(alpha)}; ν1 = {v1}; ν2 = {v2}")
+    r.critico = (f"jc² = φ0²·F({fmt(p, 3)}; {v1}; {v2}) = {fmt(f02)}·{fmt(F(p, v1, v2))} = {fmt(jc2)}"
+                 + (f" → jc = {fmt(math.sqrt(jc2))}" if sobre == "desvio" else ""))
+    r.cr = f"Si j² {'>' if caso == 'I' else '<'} {fmt(jc2)} → R. H0"
+    r.rd = f"Si la relación S1²/S2² de las muestras es {'mayor' if caso == 'I' else 'menor'} que {fmt(jc2)}, se rechaza H0."
     rej = j2 > jc2 if caso == "I" else j2 < jc2
     r.decision = RECHAZA if rej else NO_RECHAZA
-    r.paso(f"j² = {fmt(j2)} (j = {fmt(math.sqrt(j2))}) → {r.decision}.")
+    r.paso(f"j² = S1²/S2² = {fmt(j2)} (j = {fmt(math.sqrt(j2))}) → {r.decision}.")
+    r.concluir()
     r.valores = {"jc": math.sqrt(jc2), "jc2": jc2, "j": math.sqrt(j2), "j2": j2}
     if phi1 is not None:
         f12 = phi1 ** 2 if sobre == "desvio" else phi1

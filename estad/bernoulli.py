@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
+from .core import (nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
                    resolver_p, texto_criterio)
 
 
@@ -23,6 +23,7 @@ def intervalo(r: int, n: int, conf: float = 0.95, unilateral: str | None = None,
         B = resolver_p(lambda p: Fb(r, n, p), a)
         res.paso(f"Un solo límite: Fb({r}/{n}; B) = {fmt(a)} → B = {fmt(B)}.")
         res.valores = {"B": B}
+        res.conclusion = f"P(p ≤ {fmt(B)}) = {nc(a)}"
         return res
     if r == 0:
         A = 0.0
@@ -40,6 +41,7 @@ def intervalo(r: int, n: int, conf: float = 0.95, unilateral: str | None = None,
         res.paso(f"Verificación con F: A = 1/(1 + (n−r+1)/r·{fmt(fa)}) = {fmt(1 / (1 + (n - r + 1) / r * fa))}; "
                  f"B = 1/(1 + (n−r)/((r+1)·{fmt(fb)})) = {fmt(1 / (1 + (n - r) / ((r + 1) * fb)))}.")
     res.valores = {"A": A, "B": B, "p_hat": r / n}
+    res.conclusion = f"P({fmt(A)} ≤ p ≤ {fmt(B)}) = {nc(a)}"
     return res
 
 
@@ -94,20 +96,25 @@ def ensayo(p0: float, caso: str, alpha: float, n: int, r: int | None = None, p1:
     res = Resultado(f"Ensayo exacto para p (caso {caso})")
     if criterio:
         res.paso(texto_criterio(criterio))
-    res.paso(f"H0: p {'≤' if caso == 'I' else '≥'} {fmt(p0)}; α = {fmt(alpha)}; n = {n}.")
+    res.plantear("p", "≤" if caso == "I" else "≥", p0, f"α = {fmt(alpha)}; n = {n}")
     if caso == "I":
         ar = Gb(rc, n, p0)
-        res.paso(f"rc = menor r con Gb(r/{n}; {fmt(p0)}) ≤ α: Gb({rc - 1}) = {fmt(Gb(rc - 1, n, p0))}, Gb({rc}) = {fmt(ar)} → rc = {rc}.")
-        res.paso(f"CR: si r ≥ {rc} → se rechaza H0.")
+        res.critico = (f"Gb(rc/{n}; {fmt(p0)}) ≤ α: Gb({rc - 1}/{n}; {fmt(p0)}) = {fmt(Gb(rc - 1, n, p0))}; "
+                       f"Gb({rc}/{n}; {fmt(p0)}) = {fmt(ar)} → rc = {rc}")
+        res.cr = f"Si r ≥ {rc} → R. H0"
+        res.rd = f"Si en una muestra de {n} hay {rc} éxitos o más, se rechaza H0."
     else:
         ar = Fb(rc, n, p0)
-        res.paso(f"rc = mayor r con Fb(r/{n}; {fmt(p0)}) ≤ α: Fb({rc}) = {fmt(ar)}, Fb({rc + 1}) = {fmt(Fb(rc + 1, n, p0))} → rc = {rc}.")
-        res.paso(f"CR: si r ≤ {rc} → se rechaza H0.")
+        res.critico = (f"Fb(rc/{n}; {fmt(p0)}) ≤ α: Fb({rc}/{n}; {fmt(p0)}) = {fmt(ar)}; "
+                       f"Fb({rc + 1}/{n}; {fmt(p0)}) = {fmt(Fb(rc + 1, n, p0))} → rc = {rc}")
+        res.cr = f"Si r ≤ {rc} → R. H0"
+        res.rd = f"Si en una muestra de {n} hay {rc} éxitos o menos, se rechaza H0."
     res.valores = {"rc": rc, "alfa_real": ar}
     if r is not None:
         rej = r >= rc if caso == "I" else r <= rc
         res.decision = RECHAZA if rej else NO_RECHAZA
-        res.paso(f"Muestra: r = {r} → {res.decision}.")
+        res.paso(f"Muestra: r = {r} (p̂ = {fmt(r / n)}) → {res.decision}.")
+        res.concluir()
     if p1 is not None:
         b = Fb(rc - 1, n, p1) if caso == "I" else Gb(rc + 1, n, p1)
         res.valores.update({"beta": b, "potencia": 1 - b})
@@ -197,33 +204,44 @@ def n_normal(p0: float, p1: float, alpha: float, beta: float) -> Resultado:
     return res
 
 
-def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "poisson",
-              redondeo_rc: str = "arriba") -> Resultado:
-    """n por aproximación de Poisson con García.
+def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "libro",
+              redondeo_rc: str = "libro") -> Resultado:
+    """n por aproximación de Poisson con la ecuación de García (apunte, Ensayos de Hipótesis, pp. 46‑47).
 
-    variante='poisson' (apunte): a = (Z(1−β) + Z(1−α)∛R)/(2(∛R−1)).
-    variante='varianza': a = (Z(1−α) + Z(1−β)∛R)/(2(∛R−1)) (algunos resultados de la guía salen con esta).
-    PENDIENTE DE CONFIRMAR con los apuntes del profesor: fórmula de 'a' y redondeo de rc.
+    variante='libro' (por defecto) usa la "a" que el apunte da para cada caso:
+      caso I  (p1 > p0, R = p1/p0): a = (Z(1−β) + Z(1−α)·∛R) / (2(∛R − 1)); ν = 2·rc.
+      caso II (p1 < p0, R = p0/p1): a = (Z(1−α) + Z(1−β)·∛R) / (2(∛R − 1)); ν = 2·rc + 2.
+    ('poisson' o 'varianza' fuerzan una de las dos fórmulas para los dos casos.)
+    redondeo_rc='libro': el apunte no dice cómo redondear rc; la guía (III‑11c, 17, 22a y 22b) toma
+      rc = ⌊ν/2⌋ en el caso I y rc = ⌈(ν−2)/2⌉ en el caso II. Con ese ν se calcula n (el mayor de los dos)
+      y después se informa el rc crítico para el n obtenido, como hace la guía.
     """
     caso = "I" if p1 > p0 else "II"
     R = p1 / p0 if caso == "I" else p0 / p1
+    if variante == "libro":
+        variante = "poisson" if caso == "I" else "varianza"
     aa, v = garcia(R, Z(1 - alpha), Z(1 - beta), variante=variante)
-    rd = math.ceil if redondeo_rc == "arriba" else (math.floor if redondeo_rc == "abajo" else round)
-    res = Resultado(f"Plan por aproximación de Poisson (caso {caso})")
-    res.paso(f"R = {fmt(R)}; a = {fmt(aa)} (variante {variante}); ν = {fmt(v)}.")
-    if caso == "I":
-        rc = int(rd(v / 2))
-        nu = 2 * rc
-        na, nb = C(alpha, nu) / (2 * p0), C(1 - beta, nu) / (2 * p1)
-        res.paso(f"rc = ν/2 → {rc}; ν = 2rc = {nu}. n = máx(χ²(α; ν)/(2p0), χ²(1−β; ν)/(2p1)) = máx({fmt(na)}, {fmt(nb)}).")
+    if redondeo_rc == "libro":
+        rd = math.floor if caso == "I" else math.ceil
     else:
-        rc = int(rd((v - 2) / 2))
-        nu = 2 * rc + 2
+        rd = math.ceil if redondeo_rc == "arriba" else (math.floor if redondeo_rc == "abajo" else round)
+    res = Resultado(f"Plan por aproximación de Poisson (caso {caso})")
+    formula = "(Z(1−β) + Z(1−α)·∛R)" if variante == "poisson" else "(Z(1−α) + Z(1−β)·∛R)"
+    res.paso(f"R = {fmt(R)}; a = {formula}/(2(∛R − 1)) = {fmt(aa)}; ν = (2/9)(a + √(a² + 1))² = {fmt(v)}.")
+    if caso == "I":
+        rcn = int(rd(v / 2))
+        nu = 2 * rcn
+        na, nb = C(alpha, nu) / (2 * p0), C(1 - beta, nu) / (2 * p1)
+        res.paso(f"rc = ν/2 → {rcn}; ν = 2rc = {nu}. n = máx(χ²(α; ν)/(2p0), χ²(1−β; ν)/(2p1)) = máx({fmt(na)}, {fmt(nb)}).")
+    else:
+        rcn = int(rd((v - 2) / 2))
+        nu = 2 * rcn + 2
         na, nb = C(1 - alpha, nu) / (2 * p0), C(beta, nu) / (2 * p1)
-        res.paso(f"rc = (ν−2)/2 → {rc}; ν = 2rc + 2 = {nu}. n = máx(χ²(1−α; ν)/(2p0), χ²(β; ν)/(2p1)) = máx({fmt(na)}, {fmt(nb)}).")
+        res.paso(f"rc = (ν−2)/2 → {rcn}; ν = 2rc + 2 = {nu}. n = máx(χ²(1−α; ν)/(2p0), χ²(β; ν)/(2p1)) = máx({fmt(na)}, {fmt(nb)}).")
     n = arriba(max(na, nb))
+    rc = rc_exacto(n, p0, alpha, caso)
+    res.paso(f"n = {n}. Valor crítico para ese n: rc = {rc} (RD: rechazar H0 si r {'≥' if caso == 'I' else '≤'} {rc}).")
     res.valores = {"nu_garcia": v, "rc": rc, "n": n}
-    res.paso(f"n = {n}.")
     return res
 
 

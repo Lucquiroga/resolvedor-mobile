@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import statistics as _s
 
-from .core import (NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
+from .core import (nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
                    texto_criterio)
 
 
@@ -40,15 +40,19 @@ def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = Non
         r.paso(f"Población finita: factor √((N−n)/N) = √(({N}−{n})/{N}) = {fmt(fc)}.")
     e = q * desv
     r.paso(f"Desvío del estimador = {fmt(desv)}; error muestral e = {fmt(e)}.")
+    nc_ = nc(a)
     if unilateral == "inferior":
         r.valores = {"A": xbar - e}
         r.paso(f"Un solo límite (mínimo garantizado): A = x̄ − e = {fmt(xbar - e)}.")
+        r.conclusion = f"P(μ ≥ {fmt(xbar - e)}) = {nc_}"
     elif unilateral == "superior":
         r.valores = {"B": xbar + e}
         r.paso(f"Un solo límite (máximo): B = x̄ + e = {fmt(xbar + e)}.")
+        r.conclusion = f"P(μ ≤ {fmt(xbar + e)}) = {nc_}"
     else:
         r.valores = {"A": xbar - e, "B": xbar + e, "e": e}
-        r.paso(f"A = {fmt(xbar - e)}; B = {fmt(xbar + e)}.")
+        r.paso(f"B; A = x̄ ± e = {fmt(xbar)} ± {fmt(e)} → A = {fmt(xbar - e)}; B = {fmt(xbar + e)}.")
+        r.conclusion = f"P({fmt(xbar - e)} ≤ μ ≤ {fmt(xbar + e)}) = {nc_}"
     if N:
         r.valores.update({k + "_total": v * N for k, v in list(r.valores.items()) if k in ("A", "B")})
         r.paso("Total de la población τ = N·μ: multiplicar los límites por N.")
@@ -90,19 +94,19 @@ def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = No
     r = Resultado(f"Ensayo de hipótesis para μ (caso {caso})")
     if criterio:
         r.paso(texto_criterio(criterio))
-    h0 = {"I": f"H0: μ ≤ {fmt(mu0)}", "II": f"H0: μ ≥ {fmt(mu0)}", "III": f"H0: μ = {fmt(mu0)}; H1: μ ≠ {fmt(mu0)}"}[caso]
-    r.paso(f"{h0}; α = {fmt(alpha)}; n = {n}.")
+    r.plantear("μ", {"I": "≤", "II": "≥", "III": "="}[caso], mu0, f"α = {fmt(alpha)}; n = {n}")
     fc = _fc(N, n)
     conocido = sigma is not None
     desv = (sigma if conocido else S) / math.sqrt(n) * fc
     fr = (lambda p: Z(p)) if conocido else (lambda p: T(p, n - 1))
-    nom = "Z" if conocido else f"t(·; {n - 1})"
+    nom = lambda pr: f"Z({fmt(pr, 3)})" if conocido else f"t({fmt(pr, 3)}; {n - 1})"
     if caso == "III":
         q = fr(1 - alpha / 2)
         c1, c2 = mu0 - q * desv, mu0 + q * desv
         r.valores = {"xc1 (LIC)": c1, "xc2 (LSC)": c2}
-        r.paso(f"x̄c1;2 = μ0 ∓ {nom}(1−α/2)·desvío = {fmt(mu0)} ∓ {fmt(q)}·{fmt(desv)} → LIC = {fmt(c1)}, LSC = {fmt(c2)}.")
-        r.paso(f"CR: si x̄ < {fmt(c1)} o x̄ > {fmt(c2)} → se rechaza H0.")
+        r.critico = f"x̄c1;2 = μ0 ∓ {nom(1 - alpha / 2)}·desvío = {fmt(mu0)} ∓ {fmt(q)}·{fmt(desv)} → x̄c1 = {fmt(c1)}; x̄c2 = {fmt(c2)}"
+        r.cr = f"Si x̄ < {fmt(c1)} o x̄ > {fmt(c2)} → R. H0"
+        r.rd = f"Si el promedio de {n} observaciones queda fuera de [{fmt(c1)}; {fmt(c2)}], se rechaza H0."
         if xbar is not None:
             r.decision = RECHAZA if (xbar < c1 or xbar > c2) else NO_RECHAZA
     else:
@@ -110,15 +114,17 @@ def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = No
         xc = mu0 + q * desv if caso == "I" else mu0 - q * desv
         r.valores = {"xc": xc}
         signo = "+" if caso == "I" else "−"
-        r.paso(f"x̄c = μ0 {signo} {nom}(1−α)·desvío = {fmt(mu0)} {signo} {fmt(q)}·{fmt(desv)} = {fmt(xc)}.")
+        r.critico = f"x̄c = μ0 {signo} {nom(1 - alpha)}·desvío = {fmt(mu0)} {signo} {fmt(q)}·{fmt(desv)} = {fmt(xc)}"
         cr = ">" if caso == "I" else "<"
-        r.paso(f"CR: si x̄ {cr} {fmt(xc)} → se rechaza H0. RD: si el promedio de {n} observaciones es {'mayor' if caso == 'I' else 'menor'} que {fmt(xc)}, se rechaza H0.")
+        r.cr = f"Si x̄ {cr} {fmt(xc)} → R. H0"
+        r.rd = f"Si el promedio de {n} observaciones es {'mayor' if caso == 'I' else 'menor'} que {fmt(xc)}, se rechaza H0."
         if xbar is not None:
             rej = xbar > xc if caso == "I" else xbar < xc
             r.decision = RECHAZA if rej else NO_RECHAZA
     if xbar is not None:
         r.valores["xbar"] = xbar
         r.paso(f"Muestra: x̄ = {fmt(xbar)} → {r.decision}.")
+        r.concluir()
     if mu1 is not None:
         if not conocido:
             r.paso("Con σ desconocido el apunte no desarrolla β ni potencia (t no central).")

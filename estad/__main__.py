@@ -33,7 +33,14 @@ def _valor(txt: str):
         return None
     if ";" in txt:  # matriz: filas separadas por ;
         return [_valor(f) for f in txt.split(";") if f.strip()]
-    partes = txt.replace(",", " ").split() if (" " in txt or txt.count(",") > 1) else [txt]
+    # Con espacios, cada número va separado por espacio y la coma es decimal ("3,8 4,1" → [3.8, 4.1]).
+    # Sin espacios y con varias comas, la coma separa enteros ("1,2,3" → [1, 2, 3]).
+    if any(c.isspace() for c in txt):
+        partes = txt.split()
+    elif txt.count(",") > 1:
+        partes = txt.split(",")
+    else:
+        partes = [txt]
     def num(s):
         if s.lower() in ("si", "sí", "s", "true", "verdadero"):
             return True
@@ -139,7 +146,13 @@ def resolver(ruta: str):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
-    if argv and argv[0] == "resolver":
+    if argv and argv[0] == "gui":
+        if __package__:
+            from .gui import main as abrir_gui
+        else:
+            from estad.gui import main as abrir_gui
+        abrir_gui()
+    elif argv and argv[0] == "resolver":
         for ruta in argv[1:]:
             resolver(ruta)
     else:

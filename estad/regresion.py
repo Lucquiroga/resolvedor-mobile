@@ -6,7 +6,7 @@ import math
 
 import numpy as np
 
-from .core import NO_RECHAZA, RECHAZA, F, Resultado, T, Z, alfa_de_conf, fmt
+from .core import nc, NO_RECHAZA, RECHAZA, F, Resultado, T, Z, alfa_de_conf, fmt
 
 R2_MIN = {"social": 0.4, "econometria": 0.6, "industrial": 0.8, "cualquiera": 0.9}
 
@@ -56,6 +56,12 @@ class Simple:
             txt += " Mínimos: 0,4 social; 0,6 econometría; 0,8 procesos industriales; 0,9 cualquier campo."
         r.paso(txt)
         r.decision = (RECHAZA + ": existe relación lineal") if existe else NO_RECHAZA
+        r.plantear("β1", "=", 0, f"α = {fmt(alpha)}; ν = n − 2 = {self.n - 2}")
+        r.critico = f"tc = b1/Sb1 = {fmt(self.b1)}/{fmt(self.Sb1)} = {fmt(tc)}; t({fmt(1 - alpha, 3)}; {self.n - 2}) = {fmt(crit)}"
+        r.cr = f"Si |tc| > {fmt(crit)} → R. H0"
+        r.conclusion = ((f"Se rechaza H0: existe relación lineal; r = {fmt(self.r)}, r² = {fmt(r2)}"
+                         + (" (relación fuerte)." if abs(self.r) >= 0.7 else " (relación débil: |r| < 0,7)."))
+                        if existe else "No se rechaza H0: no se puede asegurar que exista relación lineal.")
         r.valores = {"b0": self.b0, "b1": self.b1, "S": self.S, "Sb1": self.Sb1, "r": self.r, "r2": r2, "tc": tc, "t_critico": crit}
         if self.transformacion == "doble_log":
             r.paso(f"Doble log: ŷ = e^b0·x^b1 = {fmt(math.exp(self.b0))}·x^{fmt(self.b1)}; b1 = elasticidad.")
@@ -78,6 +84,7 @@ class Simple:
         lo, hi = sorted((A * A, B * B)) if A * B > 0 else (0.0, max(A * A, B * B))
         r.paso(f"ρ² ∈ [{fmt(lo)}; {fmt(hi)}] (cuadrado de los límites).")
         r.valores = {"A": A, "B": B, "rho2_A": lo, "rho2_B": hi}
+        r.conclusion = f"P({fmt(A)} ≤ ρ ≤ {fmt(B)}) = {nc(a)}\nP({fmt(lo)} ≤ ρ² ≤ {fmt(hi)}) = {nc(a)}"
         return r
 
     def ic_b1(self, conf: float = 0.95) -> Resultado:
@@ -86,6 +93,7 @@ class Simple:
         r = Resultado("Intervalo para β1")
         r.paso(f"b1 ± t(1−α/2; n−2)·Sb1 = {fmt(self.b1)} ± {fmt(e)} → [{fmt(self.b1 - e)}; {fmt(self.b1 + e)}].")
         r.valores = {"A": self.b1 - e, "B": self.b1 + e}
+        r.conclusion = f"P({fmt(self.b1 - e)} ≤ β1 ≤ {fmt(self.b1 + e)}) = {nc(a)}"
         return r
 
     def ensayo_b1(self, beta10: float, caso: str, alpha: float = 0.05) -> Resultado:
@@ -95,9 +103,13 @@ class Simple:
         bc = beta10 + q if caso == "I" else beta10 - q
         rej = self.b1 > bc if caso == "I" else self.b1 < bc
         r = Resultado(f"Ensayo sobre β1 (caso {caso})")
-        r.paso(f"H0: β1 {'≤' if caso == 'I' else '≥'} {fmt(beta10)}. b1c = {fmt(beta10)} {'+' if caso == 'I' else '−'} t(1−α; {self.n - 2})·Sb1 = {fmt(bc)}.")
+        r.plantear("β1", "≤" if caso == "I" else "≥", beta10, f"α = {fmt(alpha)}; ν = {self.n - 2}")
+        r.critico = (f"b1c = β10 {'+' if caso == 'I' else '−'} t({fmt(1 - alpha, 3)}; {self.n - 2})·Sb1 = {fmt(beta10)} "
+                     f"{'+' if caso == 'I' else '−'} {fmt(T(1 - alpha, self.n - 2))}·{fmt(self.Sb1)} = {fmt(bc)}")
+        r.cr = f"Si b1 {'>' if caso == 'I' else '<'} {fmt(bc)} → R. H0"
         r.decision = RECHAZA if rej else NO_RECHAZA
         r.paso(f"b1 = {fmt(self.b1)} → {r.decision}.")
+        r.concluir()
         r.valores = {"b1c": bc, "b1": self.b1}
         return r
 
@@ -115,15 +127,19 @@ class Simple:
         back = (lambda v: math.exp(v)) if self.transformacion in ("doble_log", "log_lineal") else (lambda v: v)
         if back is not None and self.transformacion in ("doble_log", "log_lineal"):
             r.paso("Se des-transforma con e^( ).")
+        quien = "y" if prediccion else "μy"
         if unilateral == "inferior":
             r.valores = {"A": back(A)}
             r.paso(f"Mínimo: {fmt(back(A))}.")
+            r.conclusion = f"P({quien} ≥ {fmt(back(A))} / x0 = {fmt(x0)}) = {nc(a)}"
         elif unilateral == "superior":
             r.valores = {"B": back(B)}
             r.paso(f"Máximo: {fmt(back(B))}.")
+            r.conclusion = f"P({quien} ≤ {fmt(back(B))} / x0 = {fmt(x0)}) = {nc(a)}"
         else:
             r.valores = {"y0": back(y0), "A": back(A), "B": back(B)}
             r.paso(f"[{fmt(back(A))}; {fmt(back(B))}].")
+            r.conclusion = f"P({fmt(back(A))} ≤ {quien} ≤ {fmt(back(B))} / x0 = {fmt(x0)}) = {nc(a)}"
         return r
 
 
@@ -191,7 +207,8 @@ def multiple(X: list[list[float]], y: list[float], nombres: list[str] | None = N
     R2 = 1 - scr / sct
     S = math.sqrt(scr / (n - p))
     Fc = (R2 / k) / ((1 - R2) / (n - p))
-    r.paso(f"Modelo completo: b = ({'; '.join(fmt(float(v)) for v in b)}); R² = {fmt(R2)}.")
+    R2aj = 1 - (1 - R2) * (n - 1) / (n - p)
+    r.paso(f"Modelo completo: b = ({'; '.join(fmt(float(v)) for v in b)}); R² = {fmt(R2)}; R²aj = 1 − (1 − R²)(n − 1)/(n − p) = {fmt(R2aj)}.")
     r.paso(f"F global = (R²/k)/((1−R²)/(n−p)) = {fmt(Fc)} vs F(1−α; {k}; {n - p}) = {fmt(F(1 - alpha, k, n - p))} (no robusta según el apunte).")
     crit = T(1 - alpha, n - p)
     tind = {}
@@ -206,5 +223,5 @@ def multiple(X: list[list[float]], y: list[float], nombres: list[str] | None = N
         parciales[nombres[i]] = 1 - (1 - R2) / (1 - ri2)
     r.paso("R² parciales según el apunte, R²xi = 1 − (1 − R²)/(1 − rᵢ²) con rᵢ² del modelo simple con xᵢ: "
            + "; ".join(f"{k_}: {fmt(v)}" for k_, v in parciales.items()) + ".")
-    r.valores = {"b": [float(v) for v in b], "R2": R2, "F": Fc, "t": tind, "parciales": parciales, "tabla": tabla}
+    r.valores = {"b": [float(v) for v in b], "R2": R2, "R2aj": R2aj, "F": Fc, "t": tind, "parciales": parciales, "tabla": tabla}
     return r

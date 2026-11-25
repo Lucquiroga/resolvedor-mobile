@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
+from .core import (nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
                    texto_criterio)
 
 
@@ -17,6 +17,7 @@ def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unila
         B = v * S * S / C(a, v)
         r.paso(f"Un solo límite: B = (n−1)S²/χ²(α; ν) = {fmt(v * S * S)}/{fmt(C(a, v))} = {fmt(B)}.")
         r.valores = {"B": math.sqrt(B) if sobre == "desvio" else B}
+        r.conclusion = f"P({'σ' if sobre == 'desvio' else 'σ²'} ≤ {fmt(r.valores['B'])}) = {nc(a)}"
     else:
         A = v * S * S / C(1 - a / 2, v)
         B = v * S * S / C(a / 2, v)
@@ -25,8 +26,10 @@ def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unila
         if sobre == "desvio":
             r.paso(f"Para σ: A' = √A = {fmt(math.sqrt(A))}; B' = √B = {fmt(math.sqrt(B))}.")
             r.valores = {"A'": math.sqrt(A), "B'": math.sqrt(B)}
+            r.conclusion = f"P({fmt(math.sqrt(A))} ≤ σ ≤ {fmt(math.sqrt(B))}) = {nc(a)}"
         else:
             r.valores = {"A": A, "B": B}
+            r.conclusion = f"P({fmt(A)} ≤ σ² ≤ {fmt(B)}) = {nc(a)}"
     return r
 
 
@@ -59,14 +62,16 @@ def ensayo(sigma0: float, caso: str, alpha: float, n: int, S: float | None = Non
     p = 1 - alpha if caso == "I" else alpha
     Sc2 = C(p, v) * sigma0 ** 2 / v
     Sc = math.sqrt(Sc2)
-    r.paso(f"H0: σ {'≤' if caso == 'I' else '≥'} {fmt(sigma0)}; α = {fmt(alpha)}; n = {n}.")
-    r.paso(f"Sc² = χ²({fmt(p, 3)}; {v})·σ0²/(n−1) = {fmt(C(p, v))}·{fmt(sigma0 ** 2)}/{v} = {fmt(Sc2)} → Sc = {fmt(Sc)}.")
-    r.paso(f"CR: si S {'>' if caso == 'I' else '<'} {fmt(Sc)} → se rechaza H0.")
+    r.plantear("σ²", "≤" if caso == "I" else "≥", sigma0 ** 2, f"α = {fmt(alpha)}; n = {n}; ν = {v}")
+    r.critico = f"Sc² = σ0²·χ²({fmt(p, 3)}; {v})/(n−1) = {fmt(sigma0 ** 2)}·{fmt(C(p, v))}/{v} = {fmt(Sc2)} (Sc = {fmt(Sc)})"
+    r.cr = f"Si S² {'>' if caso == 'I' else '<'} {fmt(Sc2)} → R. H0"
+    r.rd = f"Si en {n} observaciones la varianza muestral es {'mayor' if caso == 'I' else 'menor'} que {fmt(Sc2)}, se rechaza H0."
     r.valores = {"Sc": Sc, "Sc2": Sc2}
     if S is not None:
         rej = S > Sc if caso == "I" else S < Sc
         r.decision = RECHAZA if rej else NO_RECHAZA
-        r.paso(f"Muestra: S = {fmt(S)} → {r.decision}.")
+        r.paso(f"Muestra: S² = {fmt(S * S)} (S = {fmt(S)}) → {r.decision}.")
+        r.concluir()
     if sigma1 is not None:
         x = v * Sc2 / sigma1 ** 2
         b = Fchi(x, v) if caso == "I" else 1 - Fchi(x, v)

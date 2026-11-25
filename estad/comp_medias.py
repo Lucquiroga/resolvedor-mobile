@@ -7,7 +7,7 @@ import statistics as _s
 from scipy.optimize import brentq
 
 from .comp_varianzas import prueba_F_previa
-from .core import NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n
+from .core import nc, NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n
 
 
 def nu_welch(S1, n1, S2, n2, h=1.0) -> int:
@@ -61,16 +61,23 @@ def comparar(x1: float, S1: float | None, n1: int, x2: float, S2: float | None, 
     r.paso(txt)
     q = (lambda p: Z(p)) if v is None else (lambda p: T(p, v))
     d = x1 - hh * x2
+    signo = "≤" if caso == "I" else "≥"
     if h is None:
-        r.paso(f"δ = μ1 − μ2. H0: δ {'≤' if caso == 'I' else '≥'} {fmt(delta0)}; α = {fmt(alpha)}. d = x̄1 − x̄2 = {fmt(d)}.")
+        r.plantear("μ1 − μ2", signo, delta0, f"α = {fmt(alpha)}")
+        r.paso(f"δ = μ1 − μ2; d = x̄1 − x̄2 = {fmt(x1)} − {fmt(x2)} = {fmt(d)}.")
     else:
-        r.paso(f"δ* = μ1 − {fmt(hh)}·μ2. H0: δ* {'≤' if caso == 'I' else '≥'} 0; α = {fmt(alpha)}. d* = {fmt(x1)} − {fmt(hh)}·{fmt(x2)} = {fmt(d)}.")
         delta0 = 0.0
+        r.plantear(f"μ1 − {fmt(hh)}·μ2", signo, 0, f"α = {fmt(alpha)}")
+        r.paso(f"δ* = μ1 − {fmt(hh)}·μ2; d* = x̄1 − h·x̄2 = {fmt(x1)} − {fmt(hh)}·{fmt(x2)} = {fmt(d)}.")
     dc = delta0 + q(1 - alpha) * sd if caso == "I" else delta0 - q(1 - alpha) * sd
     rej = d > dc if caso == "I" else d < dc
     r.decision = RECHAZA if rej else NO_RECHAZA
-    r.paso(f"dc = {fmt(delta0)} {'+' if caso == 'I' else '−'} {'Z' if v is None else 't'}(1−α{'' if v is None else '; ' + str(v)})·σd = {fmt(dc)}. CR: d {'>' if caso == 'I' else '<'} dc.")
+    cuantil = f"{'Z' if v is None else 't'}({fmt(1 - alpha, 3)}{'' if v is None else '; ' + str(v)})"
+    r.critico = f"dc = δ0 {'+' if caso == 'I' else '−'} {cuantil}·σd = {fmt(delta0)} {'+' if caso == 'I' else '−'} {fmt(q(1 - alpha))}·{fmt(sd)} = {fmt(dc)}"
+    r.cr = f"Si d {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
+    r.rd = f"Si la diferencia muestral d es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
     r.paso(f"d = {fmt(d)} → {r.decision}.")
+    r.concluir()
     r.valores.update({"metodo": metodo, "sd": sd, "nu": v if v is not None else "Z", "d": d, "dc": dc})
     lim = d - q(1 - alpha) * sd
     r.valores["minimo_garantizado"] = lim
@@ -82,13 +89,16 @@ def comparar(x1: float, S1: float | None, n1: int, x2: float, S2: float | None, 
             if unilateral == "superior":
                 r.valores["maximo"] = d + e
                 r.paso(f"Diferencia máxima esperada ({fmt((1 - a) * 100, 2)} %, un solo límite): d + cuantil(1−α)·σd = {fmt(d)} + {fmt(e)} = {fmt(d + e)}.")
+                r.conclusion += f"\nEstimación: P(δ ≤ {fmt(d + e)}) = {nc(a)} (diferencia máxima)"
             else:
                 r.valores["minimo"] = d - e
-                r.paso(f"Diferencia mínima ({fmt((1 - a) * 100, 2)} %, un solo límite): d − cuantil(1−α)·σd = {fmt(d - e)}.")
+                r.paso(f"Diferencia mínima ({fmt((1 - a) * 100, 2)} %, un solo límite): d − cuantil(1−α)·σd = {fmt(d)} − {fmt(e)} = {fmt(d - e)}.")
+                r.conclusion += f"\nEstimación: P(δ ≥ {fmt(d - e)}) = {nc(a)} (diferencia mínima)"
         else:
             e = q(1 - a / 2) * sd
             r.valores.update({"A": d - e, "B": d + e})
-            r.paso(f"IC del {fmt((1 - a) * 100, 2)} %: d ± {fmt(e)} → [{fmt(d - e)}; {fmt(d + e)}].")
+            r.paso(f"IC del {fmt((1 - a) * 100, 2)} %: B; A = d ± cuantil(1−α/2)·σd = {fmt(d)} ± {fmt(e)} → [{fmt(d - e)}; {fmt(d + e)}].")
+            r.conclusion += f"\nEstimación: P({fmt(d - e)} ≤ δ ≤ {fmt(d + e)}) = {nc(a)}"
     return r
 
 
@@ -122,20 +132,29 @@ def apareadas(a: list[float], b: list[float], caso: str = "I", alpha: float = 0.
     sd = Sd / math.sqrt(n)
     v = n - 1
     r = Resultado("Comparación de medias (muestras apareadas)")
-    r.paso(f"dᵢ = {'a − b' if h is None else f'a − {fmt(hh)}·b'}: {'; '.join(fmt(x) for x in d)}.")
-    r.paso(f"d̄ = {fmt(dm)}; Sd = {fmt(Sd)}; σd = Sd/√n = {fmt(sd)}; ν = {v}.")
     if h is not None:
         delta0 = 0.0
+    r.plantear("δ" if h is None else "δ*", "≤" if caso == "I" else "≥", delta0,
+               f"α = {fmt(alpha)}; n = {n}; ν = {v}")
+    r.tabla("Diferencias por unidad", ["i", "x1", "x2", "dᵢ = x1 − x2" if h is None else f"dᵢ = x1 − {fmt(hh)}·x2"],
+            [[i, x, y, di] for i, (x, y, di) in enumerate(zip(a, b, d), 1)])
+    r.paso(f"d̄ = Σdᵢ/n = {fmt(dm)}; Sd = √(Σ(dᵢ − d̄)²/(n−1)) = {fmt(Sd)}; σd = Sd/√n = {fmt(sd)}; ν = n − 1 = {v}.")
     dc = delta0 + T(1 - alpha, v) * sd if caso == "I" else delta0 - T(1 - alpha, v) * sd
     rej = dm > dc if caso == "I" else dm < dc
     r.decision = RECHAZA if rej else NO_RECHAZA
-    r.paso(f"H0: δ {'≤' if caso == 'I' else '≥'} {fmt(delta0)}. dc = {fmt(delta0)} {'+' if caso == 'I' else '−'} t(1−α; {v})·σd = {fmt(dc)} → {r.decision}.")
+    r.critico = (f"d̄c = δ0 {'+' if caso == 'I' else '−'} t({fmt(1 - alpha, 3)}; {v})·Sd/√n = {fmt(delta0)} "
+                 f"{'+' if caso == 'I' else '−'} {fmt(T(1 - alpha, v))}·{fmt(Sd)}/√{n} = {fmt(dc)}")
+    r.cr = f"Si d̄ {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
+    r.rd = f"Si el promedio de las {n} diferencias es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
+    r.paso(f"d̄ = {fmt(dm)} → {r.decision}.")
+    r.concluir()
     r.valores = {"d_media": dm, "Sd": Sd, "dc": dc, "minimo_garantizado": dm - T(1 - alpha, v) * sd}
     if conf is not None:
         al = alfa_de_conf(conf)
         e = T(1 - al / 2, v) * sd
         r.valores.update({"A": dm - e, "B": dm + e})
-        r.paso(f"IC: d̄ ± t(1−α/2; {v})·σd → [{fmt(dm - e)}; {fmt(dm + e)}].")
+        r.paso(f"IC: B; A = d̄ ± t(1−α/2; {v})·Sd/√n = {fmt(dm)} ± {fmt(e)} → [{fmt(dm - e)}; {fmt(dm + e)}].")
+        r.conclusion += f"\nEstimación: P({fmt(dm - e)} ≤ δ ≤ {fmt(dm + e)}) = {nc(al)}"
     return r
 
 

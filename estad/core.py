@@ -138,13 +138,33 @@ def fmt(x, d: int = 4) -> str:
     return str(x)
 
 
+def nc(alpha: float) -> str:
+    """Nivel de confianza 1 − α con dos decimales, como se escribe en la hoja (0,90; 0,95)."""
+    return f"{1 - alpha:.2f}".replace(".", ",")
+
+
+_OPUESTO = {"≤": ">", "≥": "<", "=": "≠"}
+
+
 @dataclass
 class Resultado:
-    """Resultado de un cálculo: valores numéricos, decisión y pasos redactados como en la guía."""
+    """Resultado de un cálculo: valores numéricos, decisión y pasos redactados como en la guía.
+
+    Además guarda las partes que se escriben en la hoja, como en los apuntes de clase:
+    hipótesis (H0 y H1) con el riesgo, tablas (Foᵢ, P(kᵢ), Feᵢ, diferencias...), valor crítico,
+    condición de rechazo (CR), regla de decisión (RD) y conclusión.
+    """
     titulo: str
     valores: dict = field(default_factory=dict)
     decision: str | None = None
     pasos: list[str] = field(default_factory=list)
+    hipotesis: list[str] = field(default_factory=list)
+    riesgo: str = ""
+    tablas: list[dict] = field(default_factory=list)
+    critico: str = ""
+    cr: str = ""
+    rd: str = ""
+    conclusion: str = ""
 
     def __getitem__(self, k):
         return self.valores[k]
@@ -153,12 +173,45 @@ class Resultado:
         self.pasos.append(texto)
         return self
 
+    def plantear(self, parametro: str, signo: str, valor, riesgo: str = "") -> "Resultado":
+        """H0) parámetro signo valor y H1) con el signo opuesto (≤ → >, ≥ → <, = → ≠)."""
+        v = valor if isinstance(valor, str) else fmt(valor)
+        self.hipotesis = [f"H0) {parametro} {signo} {v}", f"H1) {parametro} {_OPUESTO[signo]} {v}"]
+        self.riesgo = riesgo
+        return self
+
+    def tabla(self, titulo: str, columnas: list[str], filas: list[list]) -> "Resultado":
+        self.tablas.append({"titulo": titulo, "columnas": columnas,
+                            "filas": [[c if isinstance(c, str) else fmt(c) for c in f] for f in filas]})
+        return self
+
+    def concluir(self) -> "Resultado":
+        """Conclusión a partir de la decisión y de H1, como en los apuntes: «(no) se puede asegurar que …»."""
+        h1 = self.hipotesis[1].split(") ", 1)[1] if len(self.hipotesis) > 1 else ""
+        if self.decision and self.decision.startswith(RECHAZA):
+            self.conclusion = f"Se rechaza H0: se puede asegurar que {h1}." if h1 else "Se rechaza H0."
+        elif self.decision:
+            self.conclusion = f"No se rechaza H0: no se puede asegurar que {h1}." if h1 else "No se rechaza H0."
+        return self
+
     def __str__(self) -> str:
         lineas = [f"== {self.titulo} =="]
+        if self.hipotesis:
+            lineas.append("   ".join(self.hipotesis) + (f"   [{self.riesgo}]" if self.riesgo else ""))
+        for t in self.tablas:
+            lineas.append(f"{t['titulo']}:" if t["titulo"] else "")
+            anchos = [max(len(str(x)) for x in col) for col in zip(t["columnas"], *t["filas"])]
+            for fila in [t["columnas"], *t["filas"]]:
+                lineas.append("  " + " | ".join(str(x).rjust(a) for x, a in zip(fila, anchos)))
         for i, p in enumerate(self.pasos, 1):
             lineas.append(f"{i}. {p}")
+        for nombre, texto in (("Valor crítico", self.critico), ("CR", self.cr), ("RD", self.rd),
+                              ("Conclusión", self.conclusion)):
+            if texto:
+                lineas.append(f"{nombre}: {texto}")
         if self.valores:
-            lineas.append("Resultados: " + " · ".join(f"{k} = {fmt(v)}" for k, v in self.valores.items()))
+            lineas.append("Resultados: " + " · ".join(f"{k} = {fmt(v)}" for k, v in self.valores.items()
+                                                       if not (isinstance(v, list) and v and isinstance(v[0], dict))))
         if self.decision:
             lineas.append(f"Decisión: {self.decision}")
         return "\n".join(lineas)
