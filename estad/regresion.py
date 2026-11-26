@@ -87,18 +87,47 @@ class Simple:
         r.conclusion = f"P({fmt(A)} ≤ ρ ≤ {fmt(B)}) = {nc(a)}\nP({fmt(lo)} ≤ ρ² ≤ {fmt(hi)}) = {nc(a)}"
         return r
 
-    def ic_b1(self, conf: float = 0.95) -> Resultado:
+    def ic_b1(self, conf: float = 0.95, unilateral: str | None = None) -> Resultado:
+        """unilateral 'inferior' (valor mínimo de β1) o 'superior' (máximo): un solo límite con t(1−α; n−2)."""
         a = alfa_de_conf(conf)
-        e = T(1 - a / 2, self.n - 2) * self.Sb1
+        v = self.n - 2
         r = Resultado("Intervalo para β1")
-        r.paso(f"b1 ± t(1−α/2; n−2)·Sb1 = {fmt(self.b1)} ± {fmt(e)} → [{fmt(self.b1 - e)}; {fmt(self.b1 + e)}].")
+        if unilateral:
+            e = T(1 - a, v) * self.Sb1
+            if unilateral == "inferior":
+                r.paso(f"A = b1 − t({fmt(1 - a, 3)}; {v})·Sb1 = {fmt(self.b1)} − {fmt(T(1 - a, v))}·{fmt(self.Sb1)} = {fmt(self.b1 - e)}.")
+                r.valores = {"A": self.b1 - e}
+                r.conclusion = f"P(β1 ≥ {fmt(self.b1 - e)}) = {nc(a)}"
+            else:
+                r.paso(f"B = b1 + t({fmt(1 - a, 3)}; {v})·Sb1 = {fmt(self.b1)} + {fmt(T(1 - a, v))}·{fmt(self.Sb1)} = {fmt(self.b1 + e)}.")
+                r.valores = {"B": self.b1 + e}
+                r.conclusion = f"P(β1 ≤ {fmt(self.b1 + e)}) = {nc(a)}"
+            return r
+        e = T(1 - a / 2, v) * self.Sb1
+        r.paso(f"b1 ± t({fmt(1 - a / 2, 3)}; {v})·Sb1 = {fmt(self.b1)} ± {fmt(e)} → [{fmt(self.b1 - e)}; {fmt(self.b1 + e)}].")
         r.valores = {"A": self.b1 - e, "B": self.b1 + e}
         r.conclusion = f"P({fmt(self.b1 - e)} ≤ β1 ≤ {fmt(self.b1 + e)}) = {nc(a)}"
         return r
 
     def ensayo_b1(self, beta10: float, caso: str, alpha: float = 0.05) -> Resultado:
-        """caso 'I': H0 β1 ≤ β10; 'II': H0 β1 ≥ β10."""
+        """caso 'I': H0 β1 ≤ β10; 'II': H0 β1 ≥ β10; 'III': H0 β1 = β10 (bilateral)."""
         caso = caso.upper()
+        if caso not in ("I", "II", "III"):
+            raise ValueError(f"caso debe ser 'I', 'II' o 'III' (se recibió {caso!r})")
+        if caso == "III":
+            v = self.n - 2
+            q = T(1 - alpha / 2, v) * self.Sb1
+            b1, b2 = beta10 - q, beta10 + q
+            r = Resultado("Ensayo sobre β1 (caso III)")
+            r.plantear("β1", "=", beta10, f"α = {fmt(alpha)}; ν = {v}")
+            r.critico = (f"b1c = β10 ∓ t({fmt(1 - alpha / 2, 3)}; {v})·Sb1 = {fmt(beta10)} ∓ "
+                         f"{fmt(T(1 - alpha / 2, v))}·{fmt(self.Sb1)} → {fmt(b1)}; {fmt(b2)}")
+            r.cr = f"Si b1 < {fmt(b1)} o b1 > {fmt(b2)} → R. H0"
+            r.decision = RECHAZA if (self.b1 < b1 or self.b1 > b2) else NO_RECHAZA
+            r.paso(f"b1 = {fmt(self.b1)} → {r.decision}.")
+            r.concluir()
+            r.valores = {"b1c_inf": b1, "b1c_sup": b2, "b1": self.b1}
+            return r
         q = T(1 - alpha, self.n - 2) * self.Sb1
         bc = beta10 + q if caso == "I" else beta10 - q
         rej = self.b1 > bc if caso == "I" else self.b1 < bc

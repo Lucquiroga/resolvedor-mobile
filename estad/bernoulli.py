@@ -15,10 +15,22 @@ def intervalo(r: int, n: int, conf: float = 0.95, unilateral: str | None = None,
     """IC exacto para p.
 
     r0_alfa: con r = 0, el apunte usa Fb(0/n;B) = α ('apunte'); la guía (III-3 b) usa α/2 ('guia').
-    unilateral='superior': fracción máxima, Fb(r/n;B) = α.
+    unilateral='superior': fracción máxima, Fb(r/n;B) = α. 'inferior': fracción mínima, Gb(r/n;A) = α.
     """
     a = alfa_de_conf(conf)
     res = Resultado("Intervalo de confianza exacto para p")
+    if unilateral not in (None, "", "superior", "inferior"):
+        raise ValueError(f"unilateral debe ser 'superior' o 'inferior' (se recibió {unilateral!r})")
+    if unilateral == "inferior":
+        A = resolver_p(lambda p: Gb(r, n, p), a) if r > 0 else 0.0
+        res.paso(f"Un solo límite: Gb({r}/{n}; A) = {fmt(a)} → A = {fmt(A)}.")
+        if 0 < r < n:
+            fa = F(1 - a, 2 * n - 2 * r + 2, 2 * r)
+            res.paso(f"Verificación con F: A = 1/(1 + (n−r+1)/r·F(1−α)) = 1/(1 + {n - r + 1}/{r}·{fmt(fa)}) = "
+                     f"{fmt(1 / (1 + (n - r + 1) / r * fa))}.")
+        res.valores = {"A": A}
+        res.conclusion = f"P(p ≥ {fmt(A)}) = {nc(a)}"
+        return res
     if unilateral == "superior":
         B = resolver_p(lambda p: Fb(r, n, p), a)
         res.paso(f"Un solo límite: Fb({r}/{n}; B) = {fmt(a)} → B = {fmt(B)}.")
@@ -88,10 +100,40 @@ def rc_exacto(n: int, p0: float, alpha: float, caso: str) -> int:
     return r
 
 
+def _ensayo_bilateral(p0, alpha, n, r, p1, criterio) -> Resultado:
+    """Caso III: α/2 en cada cola; rc1 con Fb(rc1) ≤ α/2 y rc2 con Gb(rc2) ≤ α/2."""
+    rc1, rc2 = rc_exacto(n, p0, alpha / 2, "II"), rc_exacto(n, p0, alpha / 2, "I")
+    res = Resultado("Ensayo exacto para p (caso III)")
+    if criterio:
+        res.paso(texto_criterio(criterio))
+    res.plantear("p", "=", p0, f"α = {fmt(alpha)}; n = {n}")
+    res.paso("Caso III (bilateral): α/2 en cada cola.")
+    a1 = Fb(rc1, n, p0) if rc1 >= 0 else 0.0
+    a2 = Gb(rc2, n, p0)
+    res.critico = (f"Fb(rc1/{n}; {fmt(p0)}) ≤ α/2 → rc1 = {rc1} (Fb = {fmt(a1)}); "
+                   f"Gb(rc2/{n}; {fmt(p0)}) ≤ α/2 → rc2 = {rc2} (Gb = {fmt(a2)})")
+    res.cr = f"Si r ≤ {rc1} o r ≥ {rc2} → R. H0"
+    res.rd = f"Si en una muestra de {n} hay {rc1} éxitos o menos, o {rc2} o más, se rechaza H0."
+    res.valores = {"rc1": rc1, "rc2": rc2, "alfa_real": a1 + a2}
+    if r is not None:
+        res.decision = RECHAZA if (r <= rc1 or r >= rc2) else NO_RECHAZA
+        res.paso(f"Muestra: r = {r} (p̂ = {fmt(r / n)}) → {res.decision}.")
+        res.concluir()
+    if p1 is not None:
+        b = Fb(rc2 - 1, n, p1) - (Fb(rc1, n, p1) if rc1 >= 0 else 0.0)
+        res.valores.update({"beta": b, "potencia": 1 - b})
+        res.paso(f"β = Fb({rc2 - 1}/{n}; {fmt(p1)}) − Fb({rc1}/{n}; {fmt(p1)}) = {fmt(b)}; potencia = {fmt(1 - b)}.")
+    return res
+
+
 def ensayo(p0: float, caso: str, alpha: float, n: int, r: int | None = None, p1: float | None = None,
            criterio: str | None = None) -> Resultado:
     """Ensayo exacto. caso 'I': H0 p ≤ p0 (rechazo si r ≥ rc); 'II': H0 p ≥ p0 (rechazo si r ≤ rc)."""
     caso = caso.upper()
+    if caso not in ("I", "II", "III"):
+        raise ValueError(f"caso debe ser 'I', 'II' o 'III' (se recibió {caso!r})")
+    if caso == "III":
+        return _ensayo_bilateral(p0, alpha, n, r, p1, criterio)
     rc = rc_exacto(n, p0, alpha, caso)
     res = Resultado(f"Ensayo exacto para p (caso {caso})")
     if criterio:

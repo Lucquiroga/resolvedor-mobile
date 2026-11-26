@@ -79,6 +79,9 @@ def amalgamar(obs: list[float], esp: list[float], etiquetas: list[str] | None = 
 def bondad_ajuste(observadas: list[float], probabilidades: list[float], p_estimados: int = 0, alpha: float = 0.05,
                   etiquetas: list[str] | None = None, modelo: str = "el modelo propuesto") -> Resultado:
     """Bondad de ajuste con probabilidades por clase (deben sumar 1: usar colas abiertas en las clases extremas)."""
+    if len(observadas) != len(probabilidades):
+        raise ValueError(f"Hay {len(observadas)} frecuencias observadas y {len(probabilidades)} probabilidades: "
+                         "tienen que ser la misma cantidad.")
     n = float(sum(observadas))
     esp = [n * p for p in probabilidades]
     r = Resultado("Bondad de ajuste")
@@ -207,15 +210,33 @@ def ajuste_poisson(valores: list[int], frecuencias: list[int], alpha: float = 0.
 
 def ajuste_continuo(limites: list[float], frecuencias: list[float], modelo: str, alpha: float = 0.05,
                     params: dict | None = None, datos: list[float] | None = None, marcas: list[float] | None = None,
-                    theta: float | None = None, extremos: list[float] | None = None) -> Resultado:
+                    theta: float | None = None, extremos: list[float] | None = None,
+                    p_estimados: int | None = None) -> Resultado:
     """Ajuste a un modelo continuo. Si no se dan params, se estiman por momentos (con datos crudos o marcas de clase).
 
     limites: límites internos de las clases. extremos: [límite inferior de la 1ª clase, límite superior de la última];
     si no se dan, se deducen de las marcas. Con los extremos se agregan, como en el apunte (VI‑14), las clases de las
     colas "x ≤ extremo inferior" y "x > extremo superior" con Fo = 0; si su Fe es chica se amalgaman con la vecina
-    (equivale a ajustar la 1ª y la última clase). Sin extremos ni marcas, la 1ª y la última clase quedan abiertas."""
-    p_est = 0
+    (equivale a ajustar la 1ª y la última clase). Sin extremos ni marcas, la 1ª y la última clase quedan abiertas.
+    limites también acepta todos los límites de la tabla (k + 1 valores): los extremos salen de ahí.
+    p_estimados: si cargás params calculados con los mismos datos (p. ej. μ = x̄ y σ = S), poné cuántos son
+    (Normal 2, Exponencial 1…) para que ν = k − 1 − p salga bien. Si params queda vacío, se cuenta solo."""
+    k = len(frecuencias)
+    if len(limites) == k + 1:  # se cargaron todos los límites de la tabla (100, 150, …, 350)
+        if extremos is None:
+            extremos = [limites[0], limites[-1]]
+        limites = limites[1:-1]
+    elif len(limites) != k - 1:
+        raise ValueError(f"Con {k} clases van {k - 1} límites internos o los {k + 1} límites de la tabla; "
+                         f"se cargaron {len(limites)}.")
+    p_est = 0 if p_estimados is None else int(p_estimados)
     if params is None:
+        if datos is None and marcas is None:
+            marcas = [(a + b) / 2 for a, b in zip([extremos[0]] + list(limites), list(limites) + [extremos[1]])] \
+                if extremos is not None else None
+            if marcas is None:
+                raise ValueError("Para estimar los parámetros hacen falta los datos, las marcas de clase "
+                                 "o todos los límites de la tabla.")
         if datos is not None:
             xb, S = _s.mean(datos), _s.stdev(datos)
         else:

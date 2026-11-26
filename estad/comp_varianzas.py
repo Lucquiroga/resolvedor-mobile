@@ -30,22 +30,39 @@ def ensayo(S1: float, n1: int, S2: float, n2: int, caso: str, alpha: float, phi0
     """caso 'I': H0 φ ≤ φ0 (rechazo si j > jc); 'II': H0 φ ≥ φ0 (rechazo si j < jc).
     phi0 y phi1 se expresan como relación de desvíos si sobre='desvio' (o de varianzas si 'varianza')."""
     caso = caso.upper()
+    if caso not in ("I", "II", "III"):
+        raise ValueError(f"caso debe ser 'I', 'II' o 'III' (se recibió {caso!r})")
     v1, v2 = n1 - 1, n2 - 1
     f02 = phi0 ** 2 if sobre == "desvio" else phi0
-    p = 1 - alpha if caso == "I" else alpha
-    jc2 = f02 * F(p, v1, v2)
     j2 = S1 ** 2 / S2 ** 2
     r = Resultado(f"Ensayo de comparación de {'desvíos' if sobre == 'desvio' else 'varianzas'} (caso {caso})")
-    r.plantear("σ1/σ2" if sobre == "desvio" else "σ1²/σ2²", "≤" if caso == "I" else "≥", phi0,
+    r.plantear("σ1/σ2" if sobre == "desvio" else "σ1²/σ2²", {"I": "≤", "II": "≥", "III": "="}[caso], phi0,
                f"α = {fmt(alpha)}; ν1 = {v1}; ν2 = {v2}")
-    r.critico = (f"jc² = φ0²·F({fmt(p, 3)}; {v1}; {v2}) = {fmt(f02)}·{fmt(F(p, v1, v2))} = {fmt(jc2)}"
-                 + (f" → jc = {fmt(math.sqrt(jc2))}" if sobre == "desvio" else ""))
-    r.cr = f"Si j² {'>' if caso == 'I' else '<'} {fmt(jc2)} → R. H0"
-    r.rd = f"Si la relación S1²/S2² de las muestras es {'mayor' if caso == 'I' else 'menor'} que {fmt(jc2)}, se rechaza H0."
-    rej = j2 > jc2 if caso == "I" else j2 < jc2
+    if caso == "III":
+        p1, p2 = alpha / 2, 1 - alpha / 2
+        jc1, jc2b = f02 * F(p1, v1, v2), f02 * F(p2, v1, v2)
+        r.critico = (f"jc1² = φ0²·F({fmt(p1, 3)}; {v1}; {v2}) = {fmt(jc1)}; "
+                     f"jc2² = φ0²·F({fmt(p2, 3)}; {v1}; {v2}) = {fmt(jc2b)}")
+        r.cr = f"Si j² < {fmt(jc1)} o j² > {fmt(jc2b)} → R. H0"
+        r.rd = f"Si la relación S1²/S2² de las muestras queda fuera de [{fmt(jc1)}; {fmt(jc2b)}], se rechaza H0."
+        rej = j2 < jc1 or j2 > jc2b
+        r.paso("Caso III (bilateral): α/2 en cada cola.")
+    else:
+        p = 1 - alpha if caso == "I" else alpha
+        jc2 = f02 * F(p, v1, v2)
+        r.critico = (f"jc² = φ0²·F({fmt(p, 3)}; {v1}; {v2}) = {fmt(f02)}·{fmt(F(p, v1, v2))} = {fmt(jc2)}"
+                     + (f" → jc = {fmt(math.sqrt(jc2))}" if sobre == "desvio" else ""))
+        r.cr = f"Si j² {'>' if caso == 'I' else '<'} {fmt(jc2)} → R. H0"
+        r.rd = f"Si la relación S1²/S2² de las muestras es {'mayor' if caso == 'I' else 'menor'} que {fmt(jc2)}, se rechaza H0."
+        rej = j2 > jc2 if caso == "I" else j2 < jc2
     r.decision = RECHAZA if rej else NO_RECHAZA
     r.paso(f"j² = S1²/S2² = {fmt(j2)} (j = {fmt(math.sqrt(j2))}) → {r.decision}.")
     r.concluir()
+    if caso == "III":
+        r.valores = {"jc1_2": jc1, "jc2_2": jc2b, "j": math.sqrt(j2), "j2": j2}
+        if phi1 is not None:
+            r.paso("β para el caso III no está implementado (el apunte lo calcula para casos I y II).")
+        return r
     r.valores = {"jc": math.sqrt(jc2), "jc2": jc2, "j": math.sqrt(j2), "j2": j2}
     if phi1 is not None:
         f12 = phi1 ** 2 if sobre == "desvio" else phi1

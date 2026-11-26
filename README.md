@@ -73,7 +73,18 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 python -m pytest -q
 ```
 
-Resultado actual: **99 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII.
+Resultado actual: **115 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
+
+Errores de los alumnos que aparecen en esas hojas (el programa da el valor correcto):
+
+| Examen | Qué pasa |
+|---|---|
+| 2.º parcial 2015, Chi² | Suma mal los términos: 63,96. Con los mismos Eᵢⱼ da 64,505. |
+| 2.º parcial 2015, Gumbel | θ = x̄ + β·C (237,68). Para el máximo es θ = x̄ − β·C = 195,15. |
+| 2.º parcial 2017, punto 1 | Bilateral con la condición de rechazo al revés (corregido con R). Se plantea a la luz de los datos. |
+| Final 2016, regresión | Centra el intervalo en ȳ = 38,1; va centrado en ŷ(3,5) = 40,008. |
+| Final 2015, β1 mínimo | Usa ν = 8 con n = 9; es ν = n − 2 = 7 (A = −4,546). |
+| Final 2015, comparación | Hace la F previa al 5 %; el profesor la hace al 10 % y da Welch (misma decisión). |
 
 Cuando la guía no coincide con el apunte, manda el apunte (`docs/convenciones.md`). Diferencias encontradas en la revisión completa de la guía:
 

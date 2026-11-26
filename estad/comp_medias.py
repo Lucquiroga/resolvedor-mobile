@@ -19,6 +19,18 @@ def S_amalgamado(S1, n1, S2, n2) -> float:
     return math.sqrt(((n1 - 1) * S1 ** 2 + (n2 - 1) * S2 ** 2) / (n1 + n2 - 2))
 
 
+_AVISO_III = ("Caso III (bilateral): α/2 en cada cola. Ojo: si la pregunta es «¿existen diferencias?», "
+              "el profesor la plantea a la luz de los datos (caso I o II según el signo de d).")
+
+
+def _signo(caso: str) -> str:
+    """Signo de H0 según el caso; rechaza casos desconocidos en vez de tomarlos como II."""
+    try:
+        return {"I": "≤", "II": "≥", "III": "="}[caso]
+    except KeyError:
+        raise ValueError(f"caso debe ser 'I', 'II' o 'III' (se recibió {caso!r})") from None
+
+
 def _desvio(metodo, S1, n1, S2, n2, h, sigma1, sigma2):
     """Devuelve (σd, ν o None si es Z, texto)."""
     if metodo == "conocidos":
@@ -61,7 +73,7 @@ def comparar(x1: float, S1: float | None, n1: int, x2: float, S2: float | None, 
     r.paso(txt)
     q = (lambda p: Z(p)) if v is None else (lambda p: T(p, v))
     d = x1 - hh * x2
-    signo = "≤" if caso == "I" else "≥"
+    signo = _signo(caso)
     if h is None:
         r.plantear("μ1 − μ2", signo, delta0, f"α = {fmt(alpha)}")
         r.paso(f"δ = μ1 − μ2; d = x̄1 − x̄2 = {fmt(x1)} − {fmt(x2)} = {fmt(d)}.")
@@ -69,16 +81,30 @@ def comparar(x1: float, S1: float | None, n1: int, x2: float, S2: float | None, 
         delta0 = 0.0
         r.plantear(f"μ1 − {fmt(hh)}·μ2", signo, 0, f"α = {fmt(alpha)}")
         r.paso(f"δ* = μ1 − {fmt(hh)}·μ2; d* = x̄1 − h·x̄2 = {fmt(x1)} − {fmt(hh)}·{fmt(x2)} = {fmt(d)}.")
-    dc = delta0 + q(1 - alpha) * sd if caso == "I" else delta0 - q(1 - alpha) * sd
-    rej = d > dc if caso == "I" else d < dc
+    pr = 1 - alpha / 2 if caso == "III" else 1 - alpha
+    cuantil = f"{'Z' if v is None else 't'}({fmt(pr, 3)}{'' if v is None else '; ' + str(v)})"
+    if caso == "III":
+        dc1, dc2 = delta0 - q(pr) * sd, delta0 + q(pr) * sd
+        rej = d < dc1 or d > dc2
+        r.critico = f"dc1; dc2 = δ0 ∓ {cuantil}·σd = {fmt(delta0)} ∓ {fmt(q(pr))}·{fmt(sd)} → dc1 = {fmt(dc1)}; dc2 = {fmt(dc2)}"
+        r.cr = f"Si d < {fmt(dc1)} o d > {fmt(dc2)} → R. H0"
+        r.rd = f"Si la diferencia muestral d queda fuera de [{fmt(dc1)}; {fmt(dc2)}], se rechaza H0."
+        r.paso(_AVISO_III)
+        dc = (dc1, dc2)
+    else:
+        dc = delta0 + q(pr) * sd if caso == "I" else delta0 - q(pr) * sd
+        rej = d > dc if caso == "I" else d < dc
+        r.critico = f"dc = δ0 {'+' if caso == 'I' else '−'} {cuantil}·σd = {fmt(delta0)} {'+' if caso == 'I' else '−'} {fmt(q(pr))}·{fmt(sd)} = {fmt(dc)}"
+        r.cr = f"Si d {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
+        r.rd = f"Si la diferencia muestral d es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
     r.decision = RECHAZA if rej else NO_RECHAZA
-    cuantil = f"{'Z' if v is None else 't'}({fmt(1 - alpha, 3)}{'' if v is None else '; ' + str(v)})"
-    r.critico = f"dc = δ0 {'+' if caso == 'I' else '−'} {cuantil}·σd = {fmt(delta0)} {'+' if caso == 'I' else '−'} {fmt(q(1 - alpha))}·{fmt(sd)} = {fmt(dc)}"
-    r.cr = f"Si d {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
-    r.rd = f"Si la diferencia muestral d es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
     r.paso(f"d = {fmt(d)} → {r.decision}.")
     r.concluir()
-    r.valores.update({"metodo": metodo, "sd": sd, "nu": v if v is not None else "Z", "d": d, "dc": dc})
+    r.valores.update({"metodo": metodo, "sd": sd, "nu": v if v is not None else "Z", "d": d})
+    if caso == "III":
+        r.valores.update({"dc1": dc[0], "dc2": dc[1]})
+    else:
+        r.valores["dc"] = dc
     lim = d - q(1 - alpha) * sd
     r.valores["minimo_garantizado"] = lim
     r.paso(f"Diferencia mínima que se puede garantizar con {fmt((1 - alpha) * 100, 2)} %: d − cuantil·σd = {fmt(lim)}.")
@@ -134,21 +160,36 @@ def apareadas(a: list[float], b: list[float], caso: str = "I", alpha: float = 0.
     r = Resultado("Comparación de medias (muestras apareadas)")
     if h is not None:
         delta0 = 0.0
-    r.plantear("δ" if h is None else "δ*", "≤" if caso == "I" else "≥", delta0,
+    r.plantear("δ" if h is None else "δ*", _signo(caso), delta0,
                f"α = {fmt(alpha)}; n = {n}; ν = {v}")
     r.tabla("Diferencias por unidad", ["i", "x1", "x2", "dᵢ = x1 − x2" if h is None else f"dᵢ = x1 − {fmt(hh)}·x2"],
             [[i, x, y, di] for i, (x, y, di) in enumerate(zip(a, b, d), 1)])
     r.paso(f"d̄ = Σdᵢ/n = {fmt(dm)}; Sd = √(Σ(dᵢ − d̄)²/(n−1)) = {fmt(Sd)}; σd = Sd/√n = {fmt(sd)}; ν = n − 1 = {v}.")
-    dc = delta0 + T(1 - alpha, v) * sd if caso == "I" else delta0 - T(1 - alpha, v) * sd
-    rej = dm > dc if caso == "I" else dm < dc
+    pr = 1 - alpha / 2 if caso == "III" else 1 - alpha
+    tq = T(pr, v)
+    if caso == "III":
+        dc1, dc2 = delta0 - tq * sd, delta0 + tq * sd
+        rej = dm < dc1 or dm > dc2
+        r.critico = (f"d̄c1; d̄c2 = δ0 ∓ t({fmt(pr, 3)}; {v})·Sd/√n = {fmt(delta0)} ∓ {fmt(tq)}·{fmt(Sd)}/√{n}"
+                     f" → d̄c1 = {fmt(dc1)}; d̄c2 = {fmt(dc2)}")
+        r.cr = f"Si d̄ < {fmt(dc1)} o d̄ > {fmt(dc2)} → R. H0"
+        r.rd = f"Si el promedio de las {n} diferencias queda fuera de [{fmt(dc1)}; {fmt(dc2)}], se rechaza H0."
+        r.paso(_AVISO_III)
+    else:
+        dc = delta0 + tq * sd if caso == "I" else delta0 - tq * sd
+        rej = dm > dc if caso == "I" else dm < dc
+        r.critico = (f"d̄c = δ0 {'+' if caso == 'I' else '−'} t({fmt(pr, 3)}; {v})·Sd/√n = {fmt(delta0)} "
+                     f"{'+' if caso == 'I' else '−'} {fmt(tq)}·{fmt(Sd)}/√{n} = {fmt(dc)}")
+        r.cr = f"Si d̄ {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
+        r.rd = f"Si el promedio de las {n} diferencias es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
     r.decision = RECHAZA if rej else NO_RECHAZA
-    r.critico = (f"d̄c = δ0 {'+' if caso == 'I' else '−'} t({fmt(1 - alpha, 3)}; {v})·Sd/√n = {fmt(delta0)} "
-                 f"{'+' if caso == 'I' else '−'} {fmt(T(1 - alpha, v))}·{fmt(Sd)}/√{n} = {fmt(dc)}")
-    r.cr = f"Si d̄ {'>' if caso == 'I' else '<'} {fmt(dc)} → R. H0"
-    r.rd = f"Si el promedio de las {n} diferencias es {'mayor' if caso == 'I' else 'menor'} que {fmt(dc)}, se rechaza H0."
     r.paso(f"d̄ = {fmt(dm)} → {r.decision}.")
     r.concluir()
-    r.valores = {"d_media": dm, "Sd": Sd, "dc": dc, "minimo_garantizado": dm - T(1 - alpha, v) * sd}
+    r.valores = {"d_media": dm, "Sd": Sd, "minimo_garantizado": dm - T(1 - alpha, v) * sd}
+    if caso == "III":
+        r.valores.update({"dc1": dc1, "dc2": dc2})
+    else:
+        r.valores["dc"] = dc
     if conf is not None:
         al = alfa_de_conf(conf)
         e = T(1 - al / 2, v) * sd
