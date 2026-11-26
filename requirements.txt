@@ -1,4 +1,10 @@
-scipy>=1.10
+# Requisitos del resolvedor de Estadística Aplicada (Python 3.10 o más nuevo).
+# Forma fácil: correr  instalar.bat  (Windows) o  sh instalar.sh  (macOS/Linux),
+# o  python instalar.py  desde la terminal de IntelliJ.
+# A mano:  python -m pip install -r requirements.txt
 numpy>=1.24
+scipy>=1.10
 pyyaml>=6
 pytest>=7
+# tkinter (interfaz gráfica) viene con Python en Windows/macOS;
+# en Linux: sudo apt install python3-tk

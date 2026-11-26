@@ -4,11 +4,15 @@ Resuelve los ejercicios de la Guía de Problemas 2026 con las fórmulas y conven
 
 ## Instalación
 
-Necesitás Python 3.10 o más nuevo.
+Necesitás Python 3.10 o más nuevo. El instalador revisa la versión, instala los paquetes (numpy, scipy, pyyaml, pytest) y verifica que el programa y la interfaz gráfica carguen.
 
-```bash
-pip install -r requirements.txt
-```
+- **Windows:** doble clic en `instalar.bat`, o en la terminal de IntelliJ `.\instalar.bat`. Si no hay Python, ofrece instalarlo con winget.
+- **macOS / Linux:** `sh instalar.sh`.
+- **Desde IntelliJ:** abrí `instalar.py` y apretá Run. Se instala en el intérprete del proyecto, así que después todo anda con Run.
+
+Opciones: `--venv` instala en un entorno aislado `.venv` (después hay que elegirlo como intérprete en IntelliJ: *Settings > Project > Python Interpreter > Add Interpreter > Existing*), y `--tests` corre además todos los tests de la guía. Si el Python del sistema no deja instalar paquetes (algunos Linux y Homebrew), el instalador crea `.venv` solo.
+
+A mano: `python -m pip install -r requirements.txt`.
 
 ## Uso
 
