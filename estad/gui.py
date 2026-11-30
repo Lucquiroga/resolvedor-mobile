@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import inspect
 import os
+import re
 import sys
 import tkinter as tk
 import unicodedata
@@ -184,6 +185,12 @@ class App(tk.Tk):
         self._estilos()
         self._armar()
         self.bind("<Control-Return>", lambda e: self.resolver())
+        self.ventana_guia: tk.Toplevel | None = None
+        # Shift+M abre la guía de uso. En los campos de texto el atajo se atiende a nivel de clase y corta
+        # la tecla («break»), así no se escribe una «M» en el campo.
+        self.bind_all("<Shift-KeyPress-M>", self._abrir_guia)
+        for clase in ("TEntry", "TCombobox", "Entry"):
+            self.bind_class(clase, "<Shift-KeyPress-M>", self._abrir_guia)
         self.tema.current(0)
         self._cambiar_tema()
 
@@ -235,6 +242,7 @@ class App(tk.Tk):
         botones.pack(fill="x")
         ttk.Button(botones, text="Resolver  (Ctrl+Enter)", style="Accent.TButton", command=self.resolver).pack(side="left")
         ttk.Button(botones, text="Limpiar campos", command=self._limpiar).pack(side="left", padx=8)
+        ttk.Button(botones, text="Guía de uso  (Shift+M)", command=self._abrir_guia).pack(side="right")
 
         # Derecha: la hoja
         der = ttk.Frame(panel)
@@ -503,6 +511,207 @@ class App(tk.Tk):
         if self.texto_plano:
             self.clipboard_clear()
             self.clipboard_append(self.texto_plano)
+
+    # ---------- guía de uso ----------
+    def _abrir_guia(self, _evento=None):
+        """Abre (o trae al frente) la ventana con la guía de uso."""
+        if self.ventana_guia is not None and self.ventana_guia.winfo_exists():
+            self.ventana_guia.deiconify()
+            self.ventana_guia.lift()
+            self.ventana_guia.focus_set()
+            return "break"
+        try:
+            with open(RUTA_GUIA, encoding="utf-8") as f:
+                texto = f.read()
+        except OSError:
+            messagebox.showerror("Guía de uso", f"No se encontró la guía en:\n{RUTA_GUIA}")
+            return "break"
+        v = tk.Toplevel(self)
+        v.title("Guía de uso – qué hacer según lo que te pregunten")
+        v.geometry("1000x760")
+        v.configure(bg=COLOR_FONDO)
+        self.ventana_guia = v
+        barra = ttk.Frame(v, padding=(12, 8))
+        barra.pack(fill="x")
+        ttk.Label(barra, text="Buscar", style="Campo.TLabel").pack(side="left")
+        buscar = ttk.Entry(barra, width=30)
+        buscar.pack(side="left", padx=6)
+        estado = ttk.Label(barra, style="Ayuda.TLabel")
+        estado.pack(side="left", padx=6)
+        ttk.Label(barra, text="Enter: siguiente · Ctrl+F: buscar · Esc: cerrar", style="Ayuda.TLabel").pack(side="right")
+        marco = tk.Frame(v, bg="#d1d5db")
+        marco.pack(fill="both", expand=True, padx=12, pady=(0, 12))
+        t = tk.Text(marco, wrap="word", bg=COLOR_HOJA, relief="flat", padx=20, pady=14,
+                    font=("Segoe UI", 11), spacing1=2, spacing3=3, cursor="arrow")
+        sb = ttk.Scrollbar(marco, orient="vertical", command=t.yview)
+        t.configure(yscrollcommand=sb.set)
+        sb.pack(side="right", fill="y")
+        t.pack(fill="both", expand=True, padx=1, pady=1)
+        _pintar_markdown(t, texto)
+        t.configure(state="disabled")
+        self.texto_guia = t
+
+        def buscar_siguiente(_e=None):
+            patron = buscar.get().strip()
+            t.tag_remove("hallado", "1.0", "end")
+            if not patron:
+                t.tag_remove("actual", "1.0", "end")
+                estado.configure(text="")
+                return "break"
+            previo = t.tag_ranges("actual")
+            desde = t.index(f"{previo[0]}+1c") if previo else "1.0"
+            t.tag_remove("actual", "1.0", "end")
+            pos = (t.search(patron, desde, nocase=True, stopindex="end")
+                   or t.search(patron, "1.0", nocase=True, stopindex="end"))
+            if not pos:
+                estado.configure(text="sin resultados")
+                return "break"
+            total, i = 0, "1.0"
+            while True:
+                i = t.search(patron, i, nocase=True, stopindex="end")
+                if not i:
+                    break
+                t.tag_add("hallado", i, f"{i}+{len(patron)}c")
+                total += 1
+                i = f"{i}+{len(patron)}c"
+            t.tag_add("actual", pos, f"{pos}+{len(patron)}c")
+            t.see(pos)
+            estado.configure(text=f"{total} resultado{'s' if total != 1 else ''}")
+            return "break"
+
+        buscar.bind("<Return>", buscar_siguiente)
+        v.bind("<Escape>", lambda e: v.destroy())
+        v.bind("<Control-f>", lambda e: (buscar.focus_set(), "break")[1])
+        t.bind("<MouseWheel>", lambda e: t.yview_scroll(int(-e.delta / 120), "units"))
+        v.focus_set()
+        return "break"
+
+
+RUTA_GUIA = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "GUIA_DE_USO.md")
+
+
+def _pintar_markdown(t: tk.Text, texto: str) -> None:
+    """Muestra el Markdown de la guía con formato: títulos, negritas, código, tablas, listas y citas."""
+    t.tag_configure("h1", font=("Segoe UI", 18, "bold"), foreground="#111827", spacing1=6, spacing3=10)
+    t.tag_configure("h2", font=("Segoe UI", 15, "bold"), foreground="#1d4ed8", spacing1=16, spacing3=6)
+    t.tag_configure("h3", font=("Segoe UI", 12, "bold"), foreground="#b45309", spacing1=12, spacing3=4)
+    t.tag_configure("negrita", font=("Segoe UI", 11, "bold"))
+    t.tag_configure("codigo", font=("Consolas", 10), background="#eef2f7", foreground="#9d174d")
+    t.tag_configure("bloque", font=("Consolas", 10), background="#f3f4f6", foreground="#111827",
+                    lmargin1=16, lmargin2=16, spacing1=0, spacing3=0)
+    t.tag_configure("tabla", font=("Consolas", 10), foreground="#111827", lmargin1=8, spacing1=0, spacing3=0)
+    t.tag_configure("tabla_cab", font=("Consolas", 10, "bold"))
+    t.tag_configure("cita", foreground="#374151", font=("Segoe UI", 11, "italic"), lmargin1=16, lmargin2=16)
+    t.tag_configure("lista", lmargin1=14, lmargin2=30)
+    t.tag_configure("lista2", lmargin1=34, lmargin2=50)
+    t.tag_configure("regla", foreground="#d1d5db")
+    t.tag_configure("hallado", background="#fde68a")
+    t.tag_configure("actual", background="#f59e0b")
+
+    def en_linea(linea: str, base: tuple = ()):
+        """**negrita** y `código` dentro de una línea."""
+        for parte in re.split(r"(\*\*[^*]+\*\*|`[^`]+`)", linea):
+            if not parte:
+                continue
+            if parte.startswith("**") and parte.endswith("**") and len(parte) > 4:
+                t.insert("end", parte[2:-2], base + ("negrita",))
+            elif parte.startswith("`") and parte.endswith("`") and len(parte) > 2:
+                t.insert("end", parte[1:-1], base + ("codigo",))
+            else:
+                t.insert("end", parte, base)
+
+    def limpiar(c: str) -> str:
+        return c.replace("**", "").replace("`", "").replace("\\|", "|").strip()
+
+    lineas = texto.splitlines()
+    i = 0
+    while i < len(lineas):
+        ln = lineas[i]
+        if ln.lstrip().startswith("```"):
+            i += 1
+            while i < len(lineas) and not lineas[i].lstrip().startswith("```"):
+                t.insert("end", "  " + lineas[i] + "\n", "bloque")
+                i += 1
+            i += 1
+            continue
+        if ln.startswith("|"):
+            filas = []
+            while i < len(lineas) and lineas[i].startswith("|"):
+                celdas = [limpiar(c) for c in re.split(r"(?<!\\)\|", lineas[i].strip())[1:-1]]
+                if not all(re.fullmatch(r":?-+:?", c) for c in celdas):
+                    filas.append(celdas)
+                i += 1
+            _tabla_markdown(t, filas)
+            continue
+        if re.match(r"^#{1,3} ", ln):
+            nivel, titulo = ln.split(" ", 1)
+            t.insert("end", titulo.replace("`", "").replace("**", "") + "\n", f"h{len(nivel)}")
+        elif ln.strip() == "---":
+            t.insert("end", "─" * 60 + "\n", "regla")
+        elif ln.startswith("> "):
+            en_linea(ln[2:], ("cita",))
+            t.insert("end", "\n", "cita")
+        elif re.match(r"^\s{2,}[-*] ", ln):
+            t.insert("end", "◦ ", ("lista2",))
+            en_linea(ln.strip()[2:], ("lista2",))
+            t.insert("end", "\n", "lista2")
+        elif re.match(r"^[-*] ", ln):
+            caja = ln.startswith("- [ ]")
+            t.insert("end", "☐ " if caja else "• ", ("lista",))
+            en_linea(ln[6:] if caja else ln[2:], ("lista",))
+            t.insert("end", "\n", "lista")
+        elif re.match(r"^\d+\. ", ln):
+            num, cuerpo = ln.split(" ", 1)
+            t.insert("end", num + " ", ("lista", "negrita"))
+            en_linea(cuerpo, ("lista",))
+            t.insert("end", "\n", "lista")
+        else:
+            en_linea(ln)
+            t.insert("end", "\n")
+        i += 1
+
+
+def _tabla_markdown(t: tk.Text, filas: list) -> None:
+    """Tabla con bordes; las celdas largas se parten en varias líneas para que entre en la ventana."""
+    if not filas:
+        return
+    ncol = max(len(f) for f in filas)
+    filas = [f + [""] * (ncol - len(f)) for f in filas]
+    tope = max(14, 100 // ncol)  # ancho máximo por columna, en caracteres
+
+    def partir(c: str, ancho: int) -> list:
+        lineas, actual = [], ""
+        for p in c.split():
+            if actual and _ancho(actual) + 1 + _ancho(p) > ancho:
+                lineas.append(actual)
+                actual = p
+            else:
+                actual = f"{actual} {p}".strip()
+        lineas.append(actual)
+        return lineas
+
+    anchos = []
+    for j in range(ncol):
+        largo = max(_ancho(f[j]) for f in filas)
+        palabra = max((_ancho(w) for f in filas for w in f[j].split()), default=1)
+        anchos.append(max(min(tope, largo), palabra))
+
+    def linea(izq, med, der):
+        return izq + med.join("─" * (a + 2) for a in anchos) + der + "\n"
+
+    t.insert("end", linea("┌", "┬", "┐"), "tabla")
+    for k, f in enumerate(filas):
+        partes = [partir(c, a) for c, a in zip(f, anchos)]
+        for r in range(max(len(p) for p in partes)):
+            celdas = []
+            for p, a in zip(partes, anchos):
+                c = p[r] if r < len(p) else ""
+                celdas.append(f" {c}{' ' * (a - _ancho(c))} ")
+            t.insert("end", "│" + "│".join(celdas) + "│\n", ("tabla", "tabla_cab") if k == 0 else "tabla")
+        if k < len(filas) - 1:
+            t.insert("end", linea("├", "┼", "┤"), "tabla")
+    t.insert("end", linea("└", "┴", "┘"), "tabla")
+    t.insert("end", "\n")
 
 
 def main():

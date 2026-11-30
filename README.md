@@ -26,7 +26,7 @@ A mano: `python -m pip install -r requirements.txt`.
 python -m estad gui
 ```
 
-También se abre ejecutando `estad/gui.py` (botón Run de IntelliJ). Los campos con `*` son obligatorios y cada uno tiene una ayuda debajo. Los datos (marcas, frecuencias, x, y…) se conservan al pasar de un cálculo a otro; las opciones (caso, h, conf, unilateral…) vuelven a su valor por defecto.
+También se abre ejecutando `estad/gui.py` (botón Run de IntelliJ). Con **Shift+M** (o el botón «Guía de uso») se abre una ventana con la guía de uso (`docs/GUIA_DE_USO.md`): qué función usar según lo que pregunten, con buscador. Desde la terminal: `python -m estad ayuda`. Los campos con `*` son obligatorios y cada uno tiene una ayuda debajo. Los datos (marcas, frecuencias, x, y…) se conservan al pasar de un cálculo a otro; las opciones (caso, h, conf, unilateral…) vuelven a su valor por defecto.
 
 **Modo interactivo en consola** (te pregunta tema, cálculo y datos):
 

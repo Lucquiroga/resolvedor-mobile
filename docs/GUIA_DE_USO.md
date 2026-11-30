@@ -9,7 +9,7 @@ Esta guía sirve para el parcial. Para cada tipo de pregunta te dice:
 
 Todo sigue las convenciones del apunte del Ing. Dopazo (ver `docs/convenciones.md`).
 
-> Para verla desde la terminal: `python -m estad ayuda`
+> En la interfaz gráfica se abre con **Shift+M** (o el botón «Guía de uso»). Desde la terminal: `python -m estad ayuda`
 
 ---
 
@@ -213,6 +213,7 @@ En el menú cargás `x`, `y` y la transformación. Después elegís consultas so
 | "Recta de regresión", "¿existe relación?", "¿el modelo es válido?" | (sale sola: `ajuste`) | `campo` (en YAML: `social`, `econometria`, `industrial`, `cualquiera`) | `b0`, `b1`, `r`, `r2`, `tc`, Decisión |
 | "¿Cada $1 en publicidad aumenta las ventas en más de 2,5?" | `ensayo_b1` | `beta10: 2.5, caso: I, alpha` | `b1c`, Decisión |
 | "Estimar cuánto aumenta y por unidad de x" | `ic_b1` | `conf` | `A`, `B` |
+| "Influencia **mínima** (o máxima) de x sobre y" | `ic_b1` | `conf`, `unilateral: inferior` o `superior` | el límite |
 | "Estimar la correlación poblacional" | `ic_rho` | `conf` | `A`, `B` |
 | "Ventas **medias** esperadas si x = 6" | `intervalo_y` | `x0: 6, conf` | `y0`, `A`, `B` |
 | "Ventas de **un** mes / **una** pieza si x = 6" | `intervalo_y` | `x0: 6, conf, prediccion: si` | `A`, `B` |

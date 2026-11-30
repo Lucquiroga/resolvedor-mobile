@@ -63,7 +63,7 @@ Más detalle en `docs/convenciones.md`.
   - `chi2` (VI)
   - `regresion` (VII y VIII)
 - `estad/__main__.py`: menú interactivo (`python -m estad`) y `python -m estad resolver archivo.yaml`. Cada función nueva se agrega al dict `TEMAS`. El menú pide los parámetros leyendo la firma de la función, así que no uses `**kwargs` en funciones públicas.
-- `estad/gui.py`: interfaz gráfica en tkinter (`python -m estad gui`). Arma el formulario con la firma de cada función, igual que el menú; las opciones de los desplegables y las ayudas están en `OPCIONES` y `AYUDA`.
+- `estad/gui.py`: interfaz gráfica en tkinter (`python -m estad gui`). Arma el formulario con la firma de cada función, igual que el menú; las opciones de los desplegables y las ayudas están en `OPCIONES` y `AYUDA`. Shift+M abre `docs/GUIA_DE_USO.md` en una ventana (Markdown simple pintado en un `tk.Text`); si se agregan funciones u opciones, actualizar también esa guía.
 - `tests/test_guia.py` y `tests/test_guia_completa.py`: cada test reproduce un ejercicio de la guía con su respuesta; entre los dos cubren todos los ejercicios con respuesta. `tests/test_parciales.py`: parciales y finales reales corregidos. En total 115 pasan y 1 xfail. Correr `python -m pytest -q` después de cada cambio.
 - `caso` acepta I, II y III en todos los ensayos (III = bilateral, α/2 por cola). Un caso desconocido da `ValueError`: nunca se toma en silencio como otro caso.
 - `docs/GUIA_DE_USO.md`: guía para el alumno por tipo de pregunta (`python -m estad ayuda`). Si agregás o cambiás una función, actualizala.
