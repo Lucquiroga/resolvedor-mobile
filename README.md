@@ -14,6 +14,10 @@ Opciones: `--venv` instala en un entorno aislado `.venv` (después hay que elegi
 
 A mano: `python -m pip install -r requirements.txt`.
 
+## Guía por tipo de pregunta
+
+**`docs/GUIA_DE_USO.md`**: qué función usar según lo que te pregunten ("¿existen diferencias?", "diferencia mínima esperada", "¿se ajusta a una Gamma?", etc.), qué cargar, qué línea mirar y qué escribir. También se ve con `python -m estad ayuda`.
+
 ## Uso
 
 **Interfaz gráfica** (recomendada): elegís tema y cálculo, cargás los datos y muestra los pasos para copiar en la hoja, con H0 en azul, la condición de rechazo en naranja y la decisión en un recuadro.
@@ -36,6 +40,7 @@ python -m estad
 - Enter deja el valor por defecto o lo saltea (por ejemplo, `sigma` vacío = σ desconocido).
 - `caso` es `I` (H0 con ≤, cola derecha), `II` (H0 con ≥, cola izquierda) o `III` (bilateral).
 - `conf` acepta `0.95` o `95`.
+- En comparación de medias, si cargás `conf` y dejás vacíos `caso` y `alpha`, el programa **solo estima** (no hace el ensayo).
 
 **Desde un archivo YAML** (varios problemas juntos):
 

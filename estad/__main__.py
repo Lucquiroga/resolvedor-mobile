@@ -146,6 +146,11 @@ def resolver(ruta: str):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("ayuda", "guia", "guía", "help"):
+        from pathlib import Path
+        guia = Path(__file__).resolve().parent.parent / "docs" / "GUIA_DE_USO.md"
+        print(guia.read_text(encoding="utf-8") if guia.exists() else "No se encontró docs/GUIA_DE_USO.md")
+        return
     if argv and argv[0] == "gui":
         if __package__:
             from .gui import main as abrir_gui

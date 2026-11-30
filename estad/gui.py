@@ -49,7 +49,7 @@ AYUDA = {
     "alpha": "Riesgo / nivel de significación, ej. 0,05",
     "beta": "Riesgo β, ej. 0,10",
     "beta_": "Riesgo β, ej. 0,10",
-    "conf": "Nivel de confianza: 0,95 o 95",
+    "conf": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
     "h": "«Supera en X %» → 1 + X/100 (ej. 1,01). Vacío = diferencia común",
     "delta0": "Diferencia de la H0 (vacío = 0)",
     "unilateral": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",

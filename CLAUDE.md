@@ -66,6 +66,8 @@ Más detalle en `docs/convenciones.md`.
 - `estad/gui.py`: interfaz gráfica en tkinter (`python -m estad gui`). Arma el formulario con la firma de cada función, igual que el menú; las opciones de los desplegables y las ayudas están en `OPCIONES` y `AYUDA`.
 - `tests/test_guia.py` y `tests/test_guia_completa.py`: cada test reproduce un ejercicio de la guía con su respuesta; entre los dos cubren todos los ejercicios con respuesta. `tests/test_parciales.py`: parciales y finales reales corregidos. En total 115 pasan y 1 xfail. Correr `python -m pytest -q` después de cada cambio.
 - `caso` acepta I, II y III en todos los ensayos (III = bilateral, α/2 por cola). Un caso desconocido da `ValueError`: nunca se toma en silencio como otro caso.
+- `docs/GUIA_DE_USO.md`: guía para el alumno por tipo de pregunta (`python -m estad ayuda`). Si agregás o cambiás una función, actualizala.
+- En `comp_medias.comparar`, `comparar_agrupados` y `apareadas`, `caso` y `alpha` valen `None` por defecto: con `conf` y sin ellos solo se estima; sin `conf` el ensayo usa caso I y α = 0,05.
 - `ejemplos/*.yaml`: ejemplos de los parciales. `parcial_alternativo.yaml` es un parcial real resuelto.
 
 ## Material del profesor
