@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pruebas en Pyodide</title>
+<style>
+  :root { --f: #fff; --t: #111; } @media (prefers-color-scheme: dark) { :root { --f: #0b0f19; --t: #e5e7eb; } }
+  body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 16px; background: var(--f); color: var(--t); }
+  pre { white-space: pre-wrap; font-size: 12px; } button { font-size: 16px; padding: 10px 14px; }
+</style>
+</head>
+<body>
+<h1>Tests del resolvedor dentro de Pyodide</h1>
+<p>Corre la misma suite de <code>pytest</code> (guía, guía completa, parciales y app) con el Python y el scipy que usa el celular.
+Tarda varios minutos.</p>
+<button id="b" disabled>Esperando a Python…</button>
+<p id="e"></p>
+<pre id="s"></pre>
+<script>
+const RAIZ = new URL("../", location.href).href;
+const ARCHIVOS = ["tests/test_guia.py", "tests/test_guia_completa.py", "tests/test_parciales.py", "tests/test_web.py",
+  "web/generar.py", "web/catalogo.json", "web/examenes.json", "web/archivos.json"];
+const w = new Worker("py-worker.js");
+const s = document.getElementById("s"), e = document.getElementById("e"), b = document.getElementById("b");
+w.onmessage = ev => {
+  const m = ev.data;
+  if (m.tipo === "estado") e.textContent = m.texto;
+  if (m.tipo === "error") e.textContent = "Error: " + m.texto;
+  if (m.tipo === "listo") { e.textContent = `Python listo en ${m.segundos.toFixed(1)} s`; b.disabled = false; b.textContent = "Correr tests"; }
+  if (m.tipo === "pytest-linea") s.textContent += m.texto + "\n";
+  if (m.tipo === "pytest-fin") { e.textContent = "Terminó (código " + m.codigo + ")"; window.RESULTADO = m; b.disabled = false; }
+};
+w.postMessage({ tipo: "iniciar", raiz: RAIZ });
+b.onclick = () => {
+  b.disabled = true; s.textContent = ""; e.textContent = "Corriendo…";
+  const args = new URLSearchParams(location.search).getAll("k").flatMap(k => ["-k", k]);
+  w.postMessage({ tipo: "pytest", archivos: ARCHIVOS, args: ["tests", ...args] });
+};
+</script>
+</body>
+</html>

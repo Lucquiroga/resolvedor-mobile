@@ -28,6 +28,12 @@ python -m estad gui
 
 También se abre ejecutando `estad/gui.py` (botón Run de IntelliJ). Con **Shift+M** (o el botón «Guía de uso») se abre una ventana con la guía de uso (`docs/GUIA_DE_USO.md`): qué función usar según lo que pregunten, con buscador. Desde la terminal: `python -m estad ayuda`. Los campos con `*` son obligatorios y cada uno tiene una ayuda debajo. Los datos (marcas, frecuencias, x, y…) se conservan al pasar de un cálculo a otro; las opciones (caso, h, conf, unilateral…) vuelven a su valor por defecto.
 
+**App del celular** (carpeta `web/`): la misma interfaz para el celular, instalable desde Safari con «Agregar a pantalla de inicio» y usable sin conexión. Corre **el mismo paquete Python** con [Pyodide](https://pyodide.org) (Python + numpy + scipy compilados para el navegador) dentro de un worker que arranca apenas se abre la app. El formulario, las opciones y las ayudas salen de `estad/meta.py`, el mismo módulo que usa la interfaz de escritorio, y `estad/web.py` hace de puente. Se publica con GitHub Pages desde la raíz de `main` (`index.html` redirige a `web/`).
+
+- Después de cambiar una función, una opción o un YAML de `ejemplos/`, correr `python web/generar.py` (regenera `web/catalogo.json`, `examenes.json` y `archivos.json`). `tests/test_web.py` falla si quedaron desactualizados.
+- Probar en la compu: `python -m http.server 8765` desde la raíz del repo y abrir `http://localhost:8765/web/`.
+- `web/pruebas.html` corre toda la suite de `pytest` dentro de Pyodide, con el mismo numpy y scipy que usa el celular.
+
 **Modo interactivo en consola** (te pregunta tema, cálculo y datos):
 
 ```bash
@@ -78,7 +84,7 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 python -m pytest -q
 ```
 
-Resultado actual: **115 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
+Resultado actual: **117 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
 
 Errores de los alumnos que aparecen en esas hojas (el programa da el valor correcto):
 

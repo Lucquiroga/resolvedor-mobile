@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estadística Aplicada</title>
+<meta name="description" content="Resolvedor de Estadística Aplicada (cátedra Dopazo), funciona sin conexión.">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Estadística">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icono-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<header class="barra">
+  <button class="icono" id="btn-atras" aria-label="Atrás" hidden>‹</button>
+  <div class="barra-titulo">
+    <h1 id="titulo">Estadística Aplicada</h1>
+    <div id="estado-py" class="estado cargando"><span class="punto"></span><span id="estado-texto">Preparando Python…</span></div>
+  </div>
+  <button class="icono" id="btn-examenes" aria-label="Exámenes guardados" title="Exámenes guardados">📁</button>
+  <button class="icono" id="btn-guia" aria-label="Guía de uso" title="Guía de uso">?</button>
+</header>
+<div class="progreso" id="progreso"><div id="progreso-barra"></div></div>
+
+<main id="vista"></main>
+
+<section id="guia" class="hoja-completa" hidden aria-label="Guía de uso">
+  <header class="barra">
+    <button class="icono" id="guia-cerrar" aria-label="Cerrar guía">✕</button>
+    <div class="barra-titulo"><h1>Guía de uso</h1></div>
+    <button class="icono" id="guia-indice-btn" aria-label="Índice">☰</button>
+  </header>
+  <div class="guia-buscar">
+    <input id="guia-q" type="search" placeholder="Buscar en la guía (ej. Welch, caso, García)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button id="guia-ant" aria-label="Anterior">↑</button>
+    <button id="guia-sig" aria-label="Siguiente">↓</button>
+    <span id="guia-cuenta"></span>
+  </div>
+  <nav id="guia-indice" hidden></nav>
+  <article id="guia-texto" class="md"></article>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

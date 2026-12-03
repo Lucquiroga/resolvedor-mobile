@@ -1,0 +1,3032 @@
+[
+ {
+  "nombre": "Tema I – Media",
+  "calculos": [
+   {
+    "interno": "intervalo",
+    "nombre": "Intervalo de confianza",
+    "doc": "Intervalo de confianza para μ.\n\nsigma conocido → Z; si no, S → t(ν = n−1). N: población finita (factor √((N−n)/N)).\nunilateral: None (bilateral), 'inferior' (mínimo garantizado) o 'superior' (máximo).",
+    "params": [
+     {
+      "nombre": "xbar",
+      "simbolo": "x̄",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "N",
+      "simbolo": "N",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la población (vacío si es infinita)",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_para_error",
+    "nombre": "Tamaño de muestra n para un error e",
+    "doc": "Tamaño de muestra para estimar μ con un error e.",
+    "params": [
+     {
+      "nombre": "e",
+      "simbolo": "e",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Error máximo admitido",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "N",
+      "simbolo": "N",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la población (vacío si es infinita)",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ensayo",
+    "nombre": "Ensayo de hipótesis",
+    "doc": "Ensayo de hipótesis a priori para μ.\n\ncaso: 'I' (H0: μ ≤ μ0, cola derecha), 'II' (H0: μ ≥ μ0, cola izquierda), 'III' (H0: μ = μ0, bilateral).\nSi se da mu1 y σ es conocido, calcula β y potencia.",
+    "params": [
+     {
+      "nombre": "mu0",
+      "simbolo": "μ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "xbar",
+      "simbolo": "x̄",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "N",
+      "simbolo": "N",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la población (vacío si es infinita)",
+      "dato": false
+     },
+     {
+      "nombre": "criterio",
+      "simbolo": "Criterio",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "optimista",
+       "pesimista"
+      ],
+      "ayuda": "Control o recepción → optimista · inversión → pesimista",
+      "dato": false
+     },
+     {
+      "nombre": "mu1",
+      "simbolo": "μ1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "beta",
+    "nombre": "Error de tipo II (β) y potencia (1 − β)",
+    "doc": "β y potencia (σ conocido).",
+    "params": [
+     {
+      "nombre": "mu0",
+      "simbolo": "μ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "mu1",
+      "simbolo": "μ1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "N",
+      "simbolo": "N",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la población (vacío si es infinita)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_alfa_beta",
+    "nombre": "Tamaño de muestra n para α y β",
+    "doc": "n para α y β dados (σ conocido). caso 'III' usa Z(1−α/2). Devuelve también x̄c.",
+    "params": [
+     {
+      "nombre": "mu0",
+      "simbolo": "μ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "mu1",
+      "simbolo": "μ1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta_",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": false,
+      "defecto": "auto",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "alfa_posteriori",
+    "nombre": "Riesgo a posteriori α*",
+    "doc": "α* (riesgo a posteriori): con qué riesgo se rechazaría H0 con la muestra obtenida.",
+    "params": [
+     {
+      "nombre": "mu0",
+      "simbolo": "μ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "xbar",
+      "simbolo": "x̄",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sigma",
+      "simbolo": "σ",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "σ poblacional (vacío si es desconocido)",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "N",
+      "simbolo": "N",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la población (vacío si es infinita)",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Tema II – Varianza / desvío",
+  "calculos": [
+   {
+    "interno": "intervalo",
+    "nombre": "Intervalo de confianza",
+    "doc": "IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo.",
+    "params": [
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_relacion",
+    "nombre": "Tamaño de muestra n por relación entre límites R",
+    "doc": "n para que B/A = R. Si sobre='desvio', R es la relación entre los límites de σ (se eleva al cuadrado).",
+    "params": [
+     {
+      "nombre": "R",
+      "simbolo": "R",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ensayo",
+    "nombre": "Ensayo de hipótesis",
+    "doc": "Ensayo a priori sobre σ. caso 'I': H0 σ ≤ σ0 (rechazo si S > Sc); 'II': H0 σ ≥ σ0 (rechazo si S < Sc).",
+    "params": [
+     {
+      "nombre": "sigma0",
+      "simbolo": "σ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "S",
+      "simbolo": "S",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Desvío muestral S",
+      "dato": false
+     },
+     {
+      "nombre": "sigma1",
+      "simbolo": "σ1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "criterio",
+      "simbolo": "Criterio",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "optimista",
+       "pesimista"
+      ],
+      "ayuda": "Control o recepción → optimista · inversión → pesimista",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_alfa_beta",
+    "nombre": "Tamaño de muestra n para α y β",
+    "doc": "n por α y β (García, variante de ensayos). El caso sale de comparar σ1 con σ0.",
+    "params": [
+     {
+      "nombre": "sigma0",
+      "simbolo": "σ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sigma1",
+      "simbolo": "σ1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Tema III – Bernoulli",
+  "calculos": [
+   {
+    "interno": "intervalo",
+    "nombre": "Intervalo de confianza",
+    "doc": "IC exacto para p.\n\nr0_alfa: con r = 0, el apunte usa Fb(0/n;B) = α ('apunte'); la guía (III-3 b) usa α/2 ('guia').\nunilateral='superior': fracción máxima, Fb(r/n;B) = α. 'inferior': fracción mínima, Gb(r/n;A) = α.",
+    "params": [
+     {
+      "nombre": "r",
+      "simbolo": "r",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Cantidad de éxitos (lo que se cuenta)",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     },
+     {
+      "nombre": "r0_alfa",
+      "simbolo": "Si r = 0, usar",
+      "obligatorio": false,
+      "defecto": "apunte",
+      "opciones": [
+       "apunte",
+       "guia"
+      ],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "elegir_aproximacion",
+    "nombre": "Elegir aproximación (Normal, Poisson, Mermoz)",
+    "doc": "Normal, Poisson o criterio de Mermoz.",
+    "params": [
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "p",
+      "simbolo": "p",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_estimar",
+    "nombre": "Tamaño de muestra n para estimar p con error e",
+    "doc": "n para estimar p con error e (aproximación Normal con n − 1): n = (Z/e)²·p̂(1−p̂) + 1.",
+    "params": [
+     {
+      "nombre": "e",
+      "simbolo": "e",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Error máximo admitido",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "p_hat",
+      "simbolo": "p̂",
+      "obligatorio": false,
+      "defecto": "0.5",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_relacion",
+    "nombre": "Tamaño de muestra n por relación entre límites R",
+    "doc": "n para que la relación entre límites del intervalo de p sea R = B/A (guía III-15 d).\n\nmetodo='normal': n = [(R + 1)·Z(1−α/2)/(R − 1)]²·(1/p̂ − 1) + 1\nmetodo='poisson': si p̂ < 0,5, r = n·p̂ con R = χ²(1−α/2; 2r+2)/χ²(α/2; 2r);\n  si p̂ ≥ 0,5 se trabaja con los fracasos: R = (2n − χ²(α/2; 2n(1−p̂)))/(2n − χ²(1−α/2; 2n(1−p̂)+2)).\n  Se prueban valores de n hasta alcanzar R.",
+    "params": [
+     {
+      "nombre": "R",
+      "simbolo": "R",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "p_hat",
+      "simbolo": "p̂",
+      "obligatorio": false,
+      "defecto": "0.5",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "metodo",
+      "simbolo": "Método",
+      "obligatorio": false,
+      "defecto": "normal",
+      "opciones": [
+       "normal",
+       "poisson"
+      ],
+      "ayuda": "auto = hace la prueba F previa y elige amalgamado o Welch",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ensayo",
+    "nombre": "Ensayo de hipótesis",
+    "doc": "Ensayo exacto. caso 'I': H0 p ≤ p0 (rechazo si r ≥ rc); 'II': H0 p ≥ p0 (rechazo si r ≤ rc).",
+    "params": [
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción de la H0, ej. 0,07",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "r",
+      "simbolo": "r",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Cantidad de éxitos (lo que se cuenta)",
+      "dato": false
+     },
+     {
+      "nombre": "p1",
+      "simbolo": "p1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción alternativa (solo para calcular β)",
+      "dato": false
+     },
+     {
+      "nombre": "criterio",
+      "simbolo": "Criterio",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "optimista",
+       "pesimista"
+      ],
+      "ayuda": "Control o recepción → optimista · inversión → pesimista",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "alfa_posteriori",
+    "nombre": "Riesgo a posteriori α*",
+    "doc": "",
+    "params": [
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción de la H0, ej. 0,07",
+      "dato": false
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "r",
+      "simbolo": "r",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Cantidad de éxitos (lo que se cuenta)",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "plan_exacto",
+    "nombre": "Plan de muestreo exacto (n; rc)",
+    "doc": "Plan (n, rc) exacto que cumple α real ≤ α y β real ≤ β.\n\ncriterio='guia' (por defecto): entre todos los (n, rc) que cumplen, el que minimiza |α real − α| + |β real − β|\n  (la \"solución óptima\" de la guía; reproduce III-10, 11c, 12, 14, 16, 17, 22 y 26).\n  Busca hasta n_hasta (por defecto 1,5 × el n mínimo + 50).\ncriterio='minimo': el primer n que cumple.",
+    "params": [
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción de la H0, ej. 0,07",
+      "dato": false
+     },
+     {
+      "nombre": "p1",
+      "simbolo": "p1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción alternativa (solo para calcular β)",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     },
+     {
+      "nombre": "criterio",
+      "simbolo": "Criterio",
+      "obligatorio": false,
+      "defecto": "guia",
+      "opciones": [
+       "",
+       "optimista",
+       "pesimista"
+      ],
+      "ayuda": "Control o recepción → optimista · inversión → pesimista",
+      "dato": false
+     },
+     {
+      "nombre": "n_desde",
+      "simbolo": "n desde",
+      "obligatorio": false,
+      "defecto": "1",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n_hasta",
+      "simbolo": "n hasta",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_normal",
+    "nombre": "Plan por aproximación Normal (n; rc)",
+    "doc": "n por aproximación Normal; luego rc exacto con ese n.",
+    "params": [
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción de la H0, ej. 0,07",
+      "dato": false
+     },
+     {
+      "nombre": "p1",
+      "simbolo": "p1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción alternativa (solo para calcular β)",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_poisson",
+    "nombre": "Plan por aproximación de Poisson (n; rc)",
+    "doc": "n por aproximación de Poisson con la ecuación de García (apunte, Ensayos de Hipótesis, pp. 46‑47).\n\nvariante='libro' (por defecto) usa la \"a\" que el apunte da para cada caso:\n  caso I  (p1 > p0, R = p1/p0): a = (Z(1−β) + Z(1−α)·∛R) / (2(∛R − 1)); ν = 2·rc.\n  caso II (p1 < p0, R = p0/p1): a = (Z(1−α) + Z(1−β)·∛R) / (2(∛R − 1)); ν = 2·rc + 2.\n('poisson' o 'varianza' fuerzan una de las dos fórmulas para los dos casos.)\nredondeo_rc='libro': el apunte no dice cómo redondear rc; la guía (III‑11c, 17, 22a y 22b) toma\n  rc = ⌊ν/2⌋ en el caso I y rc = ⌈(ν−2)/2⌉ en el caso II. Con ese ν se calcula n (el mayor de los dos)\n  y después se informa el rc crítico para el n obtenido, como hace la guía.",
+    "params": [
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción de la H0, ej. 0,07",
+      "dato": false
+     },
+     {
+      "nombre": "p1",
+      "simbolo": "p1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Proporción alternativa (solo para calcular β)",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     },
+     {
+      "nombre": "variante",
+      "simbolo": "Variante de «a»",
+      "obligatorio": false,
+      "defecto": "libro",
+      "opciones": [
+       "poisson",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "redondeo_rc",
+      "simbolo": "Redondeo de rc",
+      "obligatorio": false,
+      "defecto": "libro",
+      "opciones": [
+       "arriba",
+       "abajo",
+       "normal"
+      ],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "aql_ltpd",
+    "nombre": "AQL (p0) y LTPD (p1) de un plan",
+    "doc": "Para un plan (n, rc) de caso I: AQL con Gb(rc/n;p0) = α y LTPD con Fb(rc−1/n;p1) = β.",
+    "params": [
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "rc",
+      "simbolo": "rc",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Tema IV – Comparación de varianzas",
+  "calculos": [
+   {
+    "interno": "intervalo",
+    "nombre": "Intervalo de confianza",
+    "doc": "",
+    "params": [
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ensayo",
+    "nombre": "Ensayo de hipótesis",
+    "doc": "caso 'I': H0 φ ≤ φ0 (rechazo si j > jc); 'II': H0 φ ≥ φ0 (rechazo si j < jc).\nphi0 y phi1 se expresan como relación de desvíos si sobre='desvio' (o de varianzas si 'varianza').",
+    "params": [
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "phi0",
+      "simbolo": "φ0",
+      "obligatorio": false,
+      "defecto": "1.0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "phi1",
+      "simbolo": "φ1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "prueba_F_previa",
+    "nombre": "Prueba F previa (σ1 = σ2)",
+    "doc": "Paso previo a comparar medias: H0 σ_mayor ≤ σ_menor, S mayor arriba, α = 10 %.",
+    "params": [
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.1",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_alfa_beta",
+    "nombre": "Tamaño de muestra n para α y β",
+    "doc": "n igual en ambas poblaciones para α y β (iterando con t).",
+    "params": [
+     {
+      "nombre": "phi0",
+      "simbolo": "φ0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "phi1",
+      "simbolo": "φ1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "beta",
+      "simbolo": "β",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo β, ej. 0,10",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_relacion",
+    "nombre": "Tamaño de muestra n por relación entre límites R",
+    "doc": "n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio').",
+    "params": [
+     {
+      "nombre": "R",
+      "simbolo": "R",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "sobre",
+      "simbolo": "Sobre",
+      "obligatorio": false,
+      "defecto": "desvio",
+      "opciones": [
+       "desvio",
+       "varianza"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "n_actual",
+      "simbolo": "n actual",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Tema V – Comparación de medias",
+  "calculos": [
+   {
+    "interno": "comparar",
+    "nombre": "Comparar μ1 y μ2 (con x̄ y S)",
+    "doc": "Muestras independientes.\n\nconf: nivel de confianza del intervalo de δ. unilateral='superior' da la diferencia MÁXIMA esperada\n(d + cuantil(conf)·σd); 'inferior' da la mínima garantizada.\n\nSin h: δ = μ1 − μ2, H0 δ ≤ δ0 (caso I) o δ ≥ δ0 (caso II).\nCon h: δ* = μ1 − h·μ2, H0 δ* ≤ 0 (caso I) o δ* ≥ 0 (caso II) (\"μ1 supera en un X % a μ2\" → h = 1 + X/100).\nmetodo: 'auto' (prueba F previa al 10 %), 'amalgamado', 'welch' o 'conocidos' (con sigma1 y sigma2).\nSi se da conf y NO se dan caso ni alpha, solo se estima (no se hace el ensayo).\nSi no se da ninguno, el ensayo usa caso I y α = 0,05.",
+    "params": [
+     {
+      "nombre": "x1",
+      "simbolo": "x̄1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "x2",
+      "simbolo": "x̄2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "delta0",
+      "simbolo": "δ0",
+      "obligatorio": false,
+      "defecto": "0.0",
+      "opciones": [],
+      "ayuda": "Diferencia de la H0 (vacío = 0)",
+      "dato": false
+     },
+     {
+      "nombre": "h",
+      "simbolo": "h",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "«Supera en X %» → 1 + X/100 (ej. 1,01). Vacío = diferencia común",
+      "dato": false
+     },
+     {
+      "nombre": "metodo",
+      "simbolo": "Método",
+      "obligatorio": false,
+      "defecto": "auto",
+      "opciones": [
+       "auto",
+       "amalgamado",
+       "welch",
+       "conocidos"
+      ],
+      "ayuda": "auto = hace la prueba F previa y elige amalgamado o Welch",
+      "dato": false
+     },
+     {
+      "nombre": "sigma1",
+      "simbolo": "σ1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sigma2",
+      "simbolo": "σ2",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "comparar_agrupados",
+    "nombre": "Comparar μ1 y μ2 (tabla de frecuencias)",
+    "doc": "Igual que comparar(), pero a partir de una tabla de frecuencias con las mismas marcas de clase.\nCalcula x̄ y S (cuasi desvío) de cada población con las marcas de clase.",
+    "params": [
+     {
+      "nombre": "marcas",
+      "simbolo": "Marcas de clase (xᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Marcas de clase separadas por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "frec1",
+      "simbolo": "Frecuencias 1 (Foᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Frecuencias de la población 1 (si falta una clase, 0)",
+      "dato": true
+     },
+     {
+      "nombre": "frec2",
+      "simbolo": "Frecuencias 2 (Foᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Frecuencias de la población 2 (si falta una clase, 0)",
+      "dato": true
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "delta0",
+      "simbolo": "δ0",
+      "obligatorio": false,
+      "defecto": "0.0",
+      "opciones": [],
+      "ayuda": "Diferencia de la H0 (vacío = 0)",
+      "dato": false
+     },
+     {
+      "nombre": "h",
+      "simbolo": "h",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "«Supera en X %» → 1 + X/100 (ej. 1,01). Vacío = diferencia común",
+      "dato": false
+     },
+     {
+      "nombre": "metodo",
+      "simbolo": "Método",
+      "obligatorio": false,
+      "defecto": "auto",
+      "opciones": [
+       "auto",
+       "amalgamado",
+       "welch",
+       "conocidos"
+      ],
+      "ayuda": "auto = hace la prueba F previa y elige amalgamado o Welch",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "apareadas",
+    "nombre": "Comparar μ1 y μ2 (muestras apareadas)",
+    "doc": "Muestras apareadas: dᵢ = aᵢ − h·bᵢ (h = 1 si no se indica).\nSi se da conf y NO se dan caso ni alpha, solo se estima. unilateral: 'inferior' (mínimo) o 'superior' (máximo).",
+    "params": [
+     {
+      "nombre": "a",
+      "simbolo": "a",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "b",
+      "simbolo": "b",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "delta0",
+      "simbolo": "δ0",
+      "obligatorio": false,
+      "defecto": "0.0",
+      "opciones": [],
+      "ayuda": "Diferencia de la H0 (vacío = 0)",
+      "dato": false
+     },
+     {
+      "nombre": "h",
+      "simbolo": "h",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "«Supera en X %» → 1 + X/100 (ej. 1,01). Vacío = diferencia común",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "h_minimo",
+    "nombre": "Porcentaje mínimo garantizado (h)",
+    "doc": "Porcentaje mínimo garantizado: h tal que d* = d*c (caso I). Con Welch, ν se recalcula con cada h.",
+    "params": [
+     {
+      "nombre": "x1",
+      "simbolo": "x̄1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "x2",
+      "simbolo": "x̄2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "metodo",
+      "simbolo": "Método",
+      "obligatorio": false,
+      "defecto": "auto",
+      "opciones": [
+       "auto",
+       "amalgamado",
+       "welch",
+       "conocidos"
+      ],
+      "ayuda": "auto = hace la prueba F previa y elige amalgamado o Welch",
+      "dato": false
+     },
+     {
+      "nombre": "sigma1",
+      "simbolo": "σ1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sigma2",
+      "simbolo": "σ2",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "n_para_error",
+    "nombre": "Tamaño de muestra n para un error e",
+    "doc": "n (igual en ambas) para un error e. metodo: 'amalgamado' (S1, S2, n1, n2 para Sa), 'welch' o 'apareadas' (Sd).",
+    "params": [
+     {
+      "nombre": "e",
+      "simbolo": "e",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Error máximo admitido",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "S1",
+      "simbolo": "S1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "S2",
+      "simbolo": "S2",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "Sd",
+      "simbolo": "Sd",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "metodo",
+      "simbolo": "Método",
+      "obligatorio": false,
+      "defecto": "amalgamado",
+      "opciones": [
+       "amalgamado",
+       "welch",
+       "apareadas"
+      ],
+      "ayuda": "auto = hace la prueba F previa y elige amalgamado o Welch",
+      "dato": false
+     },
+     {
+      "nombre": "n1",
+      "simbolo": "n1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "n2",
+      "simbolo": "n2",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Tema VI – Chi-Cuadrado",
+  "calculos": [
+   {
+    "interno": "contingencia",
+    "nombre": "Tabla de contingencia (independencia o consistencia)",
+    "doc": "Tabla de contingencia (independencia) o prueba de consistencia (k proporciones). Mismo cálculo.",
+    "params": [
+     {
+      "nombre": "tabla",
+      "simbolo": "Tabla (Foᵢⱼ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Filas separadas por ;  ej. 10 22; 20 12",
+      "dato": true
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "tipo",
+      "simbolo": "Tipo",
+      "obligatorio": false,
+      "defecto": "independencia",
+      "opciones": [
+       "independencia",
+       "consistencia"
+      ],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "bondad_ajuste",
+    "nombre": "Bondad de ajuste con P(kᵢ) dadas",
+    "doc": "Bondad de ajuste con probabilidades por clase (deben sumar 1: usar colas abiertas en las clases extremas).",
+    "params": [
+     {
+      "nombre": "observadas",
+      "simbolo": "Observadas (Foᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "probabilidades",
+      "simbolo": "P(kᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "p_estimados",
+      "simbolo": "p (estimados)",
+      "obligatorio": false,
+      "defecto": "0",
+      "opciones": [],
+      "ayuda": "Solo si cargaste params calculados con estos datos: cuántos (Normal 2, Exponencial 1)",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "etiquetas",
+      "simbolo": "Etiquetas",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "modelo",
+      "simbolo": "Modelo",
+      "obligatorio": false,
+      "defecto": "el modelo propuesto",
+      "opciones": [
+       "normal",
+       "lognormal",
+       "exponencial",
+       "gamma",
+       "pareto",
+       "gumbel_max",
+       "gumbel_min",
+       "weibull",
+       "uniforme"
+      ],
+      "ayuda": "",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ajuste_poisson",
+    "nombre": "Ajuste al modelo de Poisson",
+    "doc": "Ajuste a Poisson estimando m = x̄ (p = 1). La última clase se toma como '≥ último valor'.",
+    "params": [
+     {
+      "nombre": "valores",
+      "simbolo": "Valores de r",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "frecuencias",
+      "simbolo": "Frecuencias (Foᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Frecuencias observadas de cada clase",
+      "dato": true
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "ajuste_continuo",
+    "nombre": "Ajuste a un modelo continuo",
+    "doc": "Ajuste a un modelo continuo. Si no se dan params, se estiman por momentos (con datos crudos o marcas de clase).\n\nlimites: límites internos de las clases. extremos: [límite inferior de la 1ª clase, límite superior de la última];\nsi no se dan, se deducen de las marcas. Con los extremos se agregan, como en el apunte (VI‑14), las clases de las\ncolas \"x ≤ extremo inferior\" y \"x > extremo superior\" con Fo = 0; si su Fe es chica se amalgaman con la vecina\n(equivale a ajustar la 1ª y la última clase). Sin extremos ni marcas, la 1ª y la última clase quedan abiertas.\nlimites también acepta todos los límites de la tabla (k + 1 valores): los extremos salen de ahí.\np_estimados: si cargás params calculados con los mismos datos (p. ej. μ = x̄ y σ = S), poné cuántos son\n(Normal 2, Exponencial 1…) para que ν = k − 1 − p salga bien. Si params queda vacío, se cuenta solo.",
+    "params": [
+     {
+      "nombre": "limites",
+      "simbolo": "Límites",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Todos los límites de la tabla (100 150 … 350) o solo los internos",
+      "dato": true
+     },
+     {
+      "nombre": "frecuencias",
+      "simbolo": "Frecuencias (Foᵢ)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Frecuencias observadas de cada clase",
+      "dato": true
+     },
+     {
+      "nombre": "modelo",
+      "simbolo": "Modelo",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "normal",
+       "lognormal",
+       "exponencial",
+       "gamma",
+       "pareto",
+       "gumbel_max",
+       "gumbel_min",
+       "weibull",
+       "uniforme"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "params",
+      "simbolo": "Parámetros",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Dejar vacío: estima los parámetros por momentos",
+      "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos (vacío si cargaste marcas)",
+      "dato": true
+     },
+     {
+      "nombre": "marcas",
+      "simbolo": "Marcas de clase (xᵢ)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Marcas de clase separadas por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "theta",
+      "simbolo": "θ",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Solo para Pareto",
+      "dato": false
+     },
+     {
+      "nombre": "extremos",
+      "simbolo": "Extremos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Límite inferior de la 1.ª clase y superior de la última (vacío: se deducen de las marcas)",
+      "dato": true
+     },
+     {
+      "nombre": "p_estimados",
+      "simbolo": "p (estimados)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Solo si cargaste params calculados con estos datos: cuántos (Normal 2, Exponencial 1)",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "nombre": "Temas VII/VIII – Regresión",
+  "calculos": [
+   {
+    "interno": "simple → ajuste",
+    "nombre": "Simple: recta ŷ = b0 + b1·x y validación",
+    "doc": "",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sx",
+      "simbolo": "Σx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sy",
+      "simbolo": "Σy",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxx",
+      "simbolo": "Σx²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "syy",
+      "simbolo": "Σy²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxy",
+      "simbolo": "Σyx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "transformacion",
+      "simbolo": "Transformación",
+      "obligatorio": false,
+      "defecto": "lineal",
+      "opciones": [
+       "lineal",
+       "doble_log",
+       "log_lineal",
+       "lineal_log"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     },
+     {
+      "nombre": "campo",
+      "simbolo": "Campo (r² mín.)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "social",
+       "econometria",
+       "industrial",
+       "cualquiera"
+      ],
+      "ayuda": "Para el r² mínimo: social 0,4 · econometría 0,6 · industrial 0,8 · cualquiera 0,9",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "simple → ic_rho",
+    "nombre": "Simple: intervalo para ρ y ρ²",
+    "doc": "",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sx",
+      "simbolo": "Σx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sy",
+      "simbolo": "Σy",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxx",
+      "simbolo": "Σx²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "syy",
+      "simbolo": "Σy²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxy",
+      "simbolo": "Σyx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "transformacion",
+      "simbolo": "Transformación",
+      "obligatorio": false,
+      "defecto": "lineal",
+      "opciones": [
+       "lineal",
+       "doble_log",
+       "log_lineal",
+       "lineal_log"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "simple → ic_b1",
+    "nombre": "Simple: intervalo para β1",
+    "doc": "unilateral 'inferior' (valor mínimo de β1) o 'superior' (máximo): un solo límite con t(1−α; n−2).",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sx",
+      "simbolo": "Σx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sy",
+      "simbolo": "Σy",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxx",
+      "simbolo": "Σx²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "syy",
+      "simbolo": "Σy²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxy",
+      "simbolo": "Σyx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "transformacion",
+      "simbolo": "Transformación",
+      "obligatorio": false,
+      "defecto": "lineal",
+      "opciones": [
+       "lineal",
+       "doble_log",
+       "log_lineal",
+       "lineal_log"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "simple → ensayo_b1",
+    "nombre": "Simple: ensayo sobre β1",
+    "doc": "caso 'I': H0 β1 ≤ β10; 'II': H0 β1 ≥ β10; 'III': H0 β1 = β10 (bilateral).",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sx",
+      "simbolo": "Σx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sy",
+      "simbolo": "Σy",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxx",
+      "simbolo": "Σx²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "syy",
+      "simbolo": "Σy²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxy",
+      "simbolo": "Σyx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "transformacion",
+      "simbolo": "Transformación",
+      "obligatorio": false,
+      "defecto": "lineal",
+      "opciones": [
+       "lineal",
+       "doble_log",
+       "log_lineal",
+       "lineal_log"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "beta10",
+      "simbolo": "β10",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "caso",
+      "simbolo": "Caso",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [
+       "I",
+       "II",
+       "III"
+      ],
+      "ayuda": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
+      "dato": false
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "simple → intervalo_y",
+    "nombre": "Simple: intervalo para y (media o predicción)",
+    "doc": "Media de y en x0 (prediccion=False) o valor individual (True). unilateral 'inferior'/'superior'.",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "n",
+      "simbolo": "n",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Tamaño de la muestra",
+      "dato": false
+     },
+     {
+      "nombre": "sx",
+      "simbolo": "Σx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sy",
+      "simbolo": "Σy",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxx",
+      "simbolo": "Σx²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "syy",
+      "simbolo": "Σy²",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "sxy",
+      "simbolo": "Σyx",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "transformacion",
+      "simbolo": "Transformación",
+      "obligatorio": false,
+      "defecto": "lineal",
+      "opciones": [
+       "lineal",
+       "doble_log",
+       "log_lineal",
+       "lineal_log"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "x0",
+      "simbolo": "x0",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "conf",
+      "simbolo": "1 − α",
+      "obligatorio": false,
+      "defecto": "0.95",
+      "opciones": [],
+      "ayuda": "Nivel de confianza: 0,95 o 95. En comparación de medias: con conf y SIN caso ni α, solo estima",
+      "dato": false
+     },
+     {
+      "nombre": "prediccion",
+      "simbolo": "¿Predicción?",
+      "obligatorio": false,
+      "defecto": "no",
+      "opciones": [
+       "no",
+       "si"
+      ],
+      "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "unilateral",
+      "simbolo": "Un solo límite",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [
+       "",
+       "superior",
+       "inferior"
+      ],
+      "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
+      "dato": false
+     }
+    ]
+   },
+   {
+    "interno": "comparar_modelos",
+    "nombre": "Comparar modelos linealizables",
+    "doc": "Ajusta lineal, doble log, log-lineal y lineal-log; se elige el de mayor |r|.",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     }
+    ]
+   },
+   {
+    "interno": "por_origen",
+    "nombre": "Recta por el origen (b0 = 0)",
+    "doc": "",
+    "params": [
+     {
+      "nombre": "x",
+      "simbolo": "x",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de x separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     }
+    ]
+   },
+   {
+    "interno": "multiple",
+    "nombre": "Regresión múltiple",
+    "doc": "X: una lista por variable (columnas). Hace el exploratorio con todos los modelos y el confirmatorio del completo.",
+    "params": [
+     {
+      "nombre": "X",
+      "simbolo": "X (x1; x2; …)",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Una fila por variable, separadas por ;",
+      "dato": true
+     },
+     {
+      "nombre": "y",
+      "simbolo": "y",
+      "obligatorio": true,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Valores de y separados por espacio",
+      "dato": true
+     },
+     {
+      "nombre": "nombres",
+      "simbolo": "Nombres",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "",
+      "dato": true
+     },
+     {
+      "nombre": "alpha",
+      "simbolo": "α",
+      "obligatorio": false,
+      "defecto": "0.05",
+      "opciones": [],
+      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "dato": false
+     }
+    ]
+   }
+  ]
+ }
+]

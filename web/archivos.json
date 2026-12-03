@@ -1,0 +1,17 @@
+[
+ "estad/__init__.py",
+ "estad/__main__.py",
+ "estad/bernoulli.py",
+ "estad/chi2.py",
+ "estad/comp_medias.py",
+ "estad/comp_varianzas.py",
+ "estad/core.py",
+ "estad/media.py",
+ "estad/meta.py",
+ "estad/regresion.py",
+ "estad/varianza.py",
+ "estad/web.py",
+ "ejemplos/parcial1_ejemplos.yaml",
+ "ejemplos/parcial2_ejemplos.yaml",
+ "ejemplos/parcial_alternativo.yaml"
+]

@@ -18,9 +18,21 @@ Todo sigue las convenciones del apunte del Ing. Dopazo (ver `docs/convenciones.m
 | Forma | Comando | Cuándo conviene |
 |---|---|---|
 | Interfaz gráfica (recomendada) | `python -m estad gui` | Elegís tema y cálculo y completás un formulario. Cada campo tiene una ayuda debajo; los nombres son los mismos de esta guía. |
+| App del celular | Abrir la página de GitHub Pages y «Agregar a pantalla de inicio» | Lo mismo que la interfaz gráfica, en el celular y sin conexión. Corre el mismo código Python. |
 | Menú interactivo | `python -m estad` | Un ejercicio suelto. Te pide los datos de a uno. |
 | Archivo YAML | `python -m estad resolver mi_parcial.yaml` | Un parcial entero: cargás todo una vez y lo corrés. |
 | Python | `from estad import comp_medias` … | Cuando necesitás algo que el menú no pide (por ejemplo, `params` de un modelo). |
+
+### La app del celular
+
+- **Instalarla (iPhone):** abrir la página en **Safari**, tocar **Compartir → Agregar a pantalla de inicio**. La primera vez tiene que haber conexión: baja Python, numpy y scipy (unos 30 MB) y los guarda. Desde ahí abre sin conexión.
+- **El punto de arriba** indica el estado de Python. Amarillo: cargando (podés ir eligiendo tema y cargando datos). Verde «Listo · sin conexión ✓»: ya se puede resolver.
+- **Tema → cálculo → formulario → Resolver.** Abajo aparece lo que va en la hoja: hipótesis, tablas, valor crítico, CR, RD, desarrollo, conclusión y valores. «Copiar todo» lo copia como texto.
+- **Listas y tablas:** en las listas, un número por espacio o por renglón. En `tabla` y `X`, **una fila por renglón** (equivale al `;`).
+- **Lo cargado se guarda** en cada cálculo, y los datos (`x`, `y`, `n1`, `x1`, `tabla`…) pasan de un cálculo a otro, igual que en la interfaz gráfica.
+- **📁 Exámenes guardados:** los parciales de `ejemplos/*.yaml`. «Ver resolución» los resuelve tal cual. «Cargar en el formulario» los pasa al formulario para **cambiarles los números** si te toman uno parecido. También se puede pegar o abrir un YAML propio.
+- **Guía:** el botón **?** (o Shift+M con teclado). Tiene buscador e índice (☰). En cada cálculo, «Ver en la guía» busca esa función.
+- **Si iOS cerró la app**, al volver a abrirla Python se carga de nuevo desde el celular, sin internet; tarda unos segundos.
 
 ### Cómo se cargan los datos (en la interfaz, el menú y el YAML)
 

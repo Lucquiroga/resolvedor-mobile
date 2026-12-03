@@ -1,0 +1,347 @@
+[
+ {
+  "archivo": "parcial1_ejemplos.yaml",
+  "descripcion": "Ejemplos del 1er parcial. Correr con:  python -m estad resolver ejemplos/parcial1_ejemplos.yaml",
+  "problemas": [
+   {
+    "indice": 0,
+    "titulo": "Guía I-1 a — Intervalo 90 % con σ conocido",
+    "cargas": [
+     {
+      "tema": 0,
+      "interno": "intervalo",
+      "textos": {
+       "xbar": "246",
+       "n": "10",
+       "conf": "0,9",
+       "sigma": "15"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 1,
+    "titulo": "Guía I-14 a — n, x̄c (criterio pesimista)",
+    "cargas": [
+     {
+      "tema": 0,
+      "interno": "n_alfa_beta",
+      "textos": {
+       "mu0": "580",
+       "mu1": "522",
+       "sigma": "72",
+       "alpha": "0,05",
+       "beta_": "0,1"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 2,
+    "titulo": "Guía II-12 — Control del desvío de suelas",
+    "cargas": [
+     {
+      "tema": 1,
+      "interno": "ensayo",
+      "textos": {
+       "sigma0": "5",
+       "caso": "I",
+       "alpha": "0,05",
+       "n": "10",
+       "sigma1": "8",
+       "criterio": "optimista"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 3,
+    "titulo": "Guía III-8 c/d — Catálogo",
+    "cargas": [
+     {
+      "tema": 2,
+      "interno": "ensayo",
+      "textos": {
+       "p0": "0,1",
+       "caso": "I",
+       "alpha": "0,05",
+       "n": "100",
+       "r": "14",
+       "p1": "0,12",
+       "criterio": "pesimista"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 4,
+    "titulo": "Guía III-12 — Plan de recepción (aprox. Normal + rc exacto)",
+    "cargas": [
+     {
+      "tema": 2,
+      "interno": "n_normal",
+      "textos": {
+       "p0": "0,11",
+       "p1": "0,16",
+       "alpha": "0,05",
+       "beta": "0,01"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "archivo": "parcial2_ejemplos.yaml",
+  "descripcion": "Ejemplos del 2do parcial. Correr con:  python -m estad resolver ejemplos/parcial2_ejemplos.yaml",
+  "problemas": [
+   {
+    "indice": 0,
+    "titulo": "Guía IV-2 — ¿Se cambia la aleación? (H0: σP/σA ≥ 0,8)",
+    "cargas": [
+     {
+      "tema": 3,
+      "interno": "ensayo",
+      "textos": {
+       "S1": "0,06",
+       "n1": "13",
+       "S2": "0,084",
+       "n2": "21",
+       "caso": "II",
+       "alpha": "0,1",
+       "phi0": "0,8",
+       "phi1": "0,7"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 1,
+    "titulo": "Guía V-4 a — ¿El aditivo reduce el consumo en 0,5 L al menos?",
+    "cargas": [
+     {
+      "tema": 4,
+      "interno": "comparar",
+      "textos": {
+       "x1": "5,25",
+       "S1": "0,63",
+       "n1": "10",
+       "x2": "4,2",
+       "S2": "0,58",
+       "n2": "10",
+       "caso": "I",
+       "alpha": "0,05",
+       "delta0": "0,5"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 2,
+    "titulo": "Guía V-8 d — Porcentaje mínimo garantizado",
+    "cargas": [
+     {
+      "tema": 4,
+      "interno": "h_minimo",
+      "textos": {
+       "x1": "8,5",
+       "S1": "1,2",
+       "n1": "21",
+       "x2": "7,6",
+       "S2": "1,25",
+       "n2": "61",
+       "alpha": "0,05"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 3,
+    "titulo": "Guía V-12 — Trigo, muestras apareadas",
+    "cargas": [
+     {
+      "tema": 4,
+      "interno": "apareadas",
+      "textos": {
+       "a": "86 87 56 93 84 93 75 79",
+       "b": "80 79 58 91 77 82 74 66",
+       "caso": "I",
+       "alpha": "0,05",
+       "delta0": "2",
+       "conf": "0,9"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 4,
+    "titulo": "Guía VI-10 — ¿Dado cargado?",
+    "cargas": [
+     {
+      "tema": 5,
+      "interno": "bondad_ajuste",
+      "textos": {
+       "observadas": "14 6 6 13 16 5",
+       "probabilidades": "0,1666667 0,1666667 0,1666667 0,1666667 0,1666667 0,1666665",
+       "modelo": "un dado equilibrado (uniforme)"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 5,
+    "titulo": "Guía VI-6 — Calidad por turno (contingencia)",
+    "cargas": [
+     {
+      "tema": 5,
+      "interno": "contingencia",
+      "textos": {
+       "tabla": "450 680 320; 45 80 40; 5 40 40",
+       "alpha": "0,01"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 6,
+    "titulo": "Guía VII-6 — Publicidad y ventas",
+    "cargas": [
+     {
+      "tema": 6,
+      "interno": "simple → ajuste",
+      "textos": {
+       "x": "5 7,2 6,3 4,2 5,4 6,8",
+       "y": "72 79 73 59 67 69"
+      }
+     },
+     {
+      "tema": 6,
+      "interno": "simple → ensayo_b1",
+      "textos": {
+       "x": "5 7,2 6,3 4,2 5,4 6,8",
+       "y": "72 79 73 59 67 69",
+       "beta10": "2,5",
+       "caso": "I",
+       "alpha": "0,05"
+      }
+     },
+     {
+      "tema": 6,
+      "interno": "simple → intervalo_y",
+      "textos": {
+       "x": "5 7,2 6,3 4,2 5,4 6,8",
+       "y": "72 79 73 59 67 69",
+       "x0": "0",
+       "conf": "0,95"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 7,
+    "titulo": "Guía VIII-1 — Regresión múltiple",
+    "cargas": [
+     {
+      "tema": 6,
+      "interno": "multiple",
+      "textos": {
+       "X": "61 175 111 124 130 173 169 169 160 244 257 333 199; 13 21 24 23 64 38 33 61 39 71 112 88 54",
+       "y": "4 18 14 18 26 26 21 30 28 36 65 62 40",
+       "nombres": "x1 x2"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "archivo": "parcial_alternativo.yaml",
+  "descripcion": "Parcial alternativo – resolver con:  python -m estad resolver ejemplos/parcial_alternativo.yaml",
+  "problemas": [
+   {
+    "indice": 0,
+    "titulo": "1 a) ¿Diferencia de más del 1 % de A respecto de B? (α = 5 %)",
+    "cargas": [
+     {
+      "tema": 4,
+      "interno": "comparar_agrupados",
+      "textos": {
+       "marcas": "175 225 275 325 375",
+       "frec1": "7 41 55 16 9",
+       "frec2": "0 48 40 8 7",
+       "caso": "I",
+       "alpha": "0,05",
+       "h": "1,01"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 1,
+    "titulo": "1 b) Diferencia máxima esperada (kg) de A respecto de B, NC 90 %",
+    "cargas": [
+     {
+      "tema": 4,
+      "interno": "comparar_agrupados",
+      "textos": {
+       "marcas": "175 225 275 325 375",
+       "frec1": "7 41 55 16 9",
+       "frec2": "0 48 40 8 7",
+       "conf": "0,9",
+       "unilateral": "superior"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 2,
+    "titulo": "1 c) ¿La producción del equipo A se ajusta a una Gamma? (α = 5 %)",
+    "cargas": [
+     {
+      "tema": 5,
+      "interno": "ajuste_continuo",
+      "textos": {
+       "limites": "200 250 300 350",
+       "frecuencias": "7 41 55 16 9",
+       "marcas": "175 225 275 325 375",
+       "modelo": "gamma"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 3,
+    "titulo": "2 a) ¿El proceso cumple la especificación de 7 % de fallas? (riesgo 5 %)",
+    "cargas": [
+     {
+      "tema": 2,
+      "interno": "ensayo",
+      "textos": {
+       "p0": "0,07",
+       "caso": "I",
+       "alpha": "0,05",
+       "n": "95",
+       "r": "9",
+       "criterio": "optimista"
+      }
+     }
+    ]
+   },
+   {
+    "indice": 4,
+    "titulo": "2 b) Porcentaje de unidades NO falladas (95 %): r = 95 − 9 = 86",
+    "cargas": [
+     {
+      "tema": 2,
+      "interno": "intervalo",
+      "textos": {
+       "r": "86",
+       "n": "95",
+       "conf": "0,95"
+      }
+     }
+    ]
+   }
+  ]
+ }
+]
