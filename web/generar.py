@@ -1,4 +1,6 @@
-"""Genera los JSON que usa la app del celular: catálogo de cálculos, exámenes guardados y lista de archivos.
+"""Genera los JSON que usa la app del celular: catálogo de cálculos, firmas de las funciones (para
+llamarlas desde JavaScript con nombres), exámenes guardados y valores de referencia del diagnóstico
+(scipy de la compu).
 
 Correr después de agregar o cambiar una función, una opción o un YAML de ejemplos/:
     python web/generar.py
@@ -14,21 +16,14 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(RAIZ, "web")
 
 
-def archivos() -> list[str]:
-    """Archivos que el worker copia al sistema de archivos de Pyodide (rutas relativas a la raíz)."""
-    lista = sorted(f"estad/{n}" for n in os.listdir(os.path.join(RAIZ, "estad"))
-                   if n.endswith(".py") and n != "gui.py")
-    lista += sorted(f"ejemplos/{n}" for n in os.listdir(os.path.join(RAIZ, "ejemplos")) if n.endswith((".yaml", ".yml")))
-    return lista
-
-
 def contenidos() -> dict[str, str]:
     sys.path.insert(0, RAIZ)
     from estad import web
     return {
         "catalogo.json": json.dumps(json.loads(web.catalogo()), ensure_ascii=False, indent=1),
         "examenes.json": json.dumps(json.loads(web.examenes()), ensure_ascii=False, indent=1),
-        "archivos.json": json.dumps(archivos(), ensure_ascii=False, indent=1),
+        "firmas.json": json.dumps(json.loads(web.firmas()), ensure_ascii=False, indent=1),
+        "diagnostico.json": json.dumps(web.esperados_diagnostico(), ensure_ascii=False),
     }
 
 

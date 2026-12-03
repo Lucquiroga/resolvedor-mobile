@@ -1,7 +1,8 @@
 /* App del celular: elige tema y cálculo, arma el formulario y muestra lo que va en la hoja.
- * Los cálculos los hace el paquete estad (Python) dentro de py-worker.js, sin tocar nada de la lógica.
+ * Los cálculos los hace web/js/ (el paquete estad traducido a JavaScript, verificado contra toda la suite
+ * de pytest con web/pruebas.html).
  */
-"use strict";
+import * as E from "./js/estad.js";
 
 const RAIZ = new URL("../", location.href).href;   // carpeta del repo (estad/, docs/, ejemplos/, web/)
 const $ = s => document.querySelector(s);
@@ -22,10 +23,7 @@ let memoria = leerLS("estad-memoria", {});      // {"tema|interno": {param: text
 let datosComunes = leerLS("estad-datos", {});    // {param: texto} solo para los parámetros «dato»
 let ultimo = leerLS("estad-ultimo", {});         // {"tema|interno": json del último resultado}
 
-// ---------- worker de Python ----------
-let worker = null, pyListo = false, idLlamada = 0;
-const pendientes = new Map();
-const esperandoPython = [];
+// ---------- cálculos (web/js/, traducción a JavaScript del paquete estad) ----------
 
 function ponerEstado(texto, clase, pct) {
   $("#estado-texto").textContent = texto;
@@ -34,44 +32,13 @@ function ponerEstado(texto, clase, pct) {
   $("#progreso").style.display = clase === "cargando" ? "" : "none";
 }
 
-async function iniciarPython() {
-  try {
-    // El worker se crea desde su texto (lo entrega el service worker si no hay conexión).
-    const codigo = await (await fetch("py-worker.js")).text();
-    worker = new Worker(URL.createObjectURL(new Blob([codigo], { type: "text/javascript" })));
-  } catch (e) {
-    ponerEstado("No se pudo iniciar Python: " + e.message, "error");
-    return;
-  }
-  worker.onmessage = ev => {
-    const m = ev.data;
-    if (m.tipo === "estado") ponerEstado(m.texto, "cargando", m.pct);
-    else if (m.tipo === "listo") {
-      pyListo = true;
-      ponerEstado(`Listo · sin conexión ✓ (${m.segundos.toFixed(1)} s)`, "listo");
-      esperandoPython.splice(0).forEach(f => f());
-      document.querySelectorAll("[data-espera-python]").forEach(b => { b.disabled = false; b.textContent = b.dataset.esperaPython; });
-    } else if (m.tipo === "error") {
-      ponerEstado(navigator.onLine ? "Error al cargar Python: " + m.texto
-        : "Sin conexión: abrí la app una vez con internet para guardar Python", "error");
-    } else if (m.tipo === "respuesta") {
-      const p = pendientes.get(m.id);
-      pendientes.delete(m.id);
-      if (p) p(JSON.parse(m.json));
-    }
-  };
-  worker.postMessage({ tipo: "iniciar", raiz: RAIZ });
-}
-
+// Devuelve una promesa y deja pasar un cuadro antes de calcular, así se ve «Calculando…» en los cálculos largos.
 function llamar(fn, ...args) {
-  return new Promise(res => {
-    const go = () => {
-      const id = ++idLlamada;
-      pendientes.set(id, res);
-      worker.postMessage({ tipo: "llamar", id, fn, args });
-    };
-    pyListo ? go() : esperandoPython.push(go);
-  });
+  return new Promise(res => requestAnimationFrame(() => setTimeout(() => {
+    if (fn === "resolver") res(E.resolver(...args));
+    else if (fn === "resolver_examen") res(E.resolverExamen(...args));
+    else if (fn === "resolver_yaml") res(E.resolverYaml(...args));
+  }, 0)));
 }
 
 // ---------- utilidades ----------
@@ -108,6 +75,7 @@ function render() {
   if (partes[0] === "tema") return verTema(+partes[1]);
   if (partes[0] === "calc") return verCalculo(+partes[1], partes.slice(2).join("/"));
   if (partes[0] === "examenes") return verExamenes();
+  if (partes[0] === "diagnostico") return verDiagnostico();
   return verInicio();
 }
 
@@ -134,6 +102,11 @@ function verInicio() {
         el("span", { class: "num" }, "📁"),
         el("span", { class: "txt" }, el("div", { class: "t1" }, "Exámenes guardados"),
           el("div", { class: "t2" }, "Parciales resueltos (ejemplos/*.yaml) y pegar un YAML")),
+        el("span", { class: "flecha" }, "›"))),
+      el("li", {}, el("button", { class: "item", onclick: () => ir("#diagnostico") },
+        el("span", { class: "num" }, "✓"),
+        el("span", { class: "txt" }, el("div", { class: "t1" }, "Verificar cálculos en este celular"),
+          el("div", { class: "t2" }, "Compara Z, t, χ², F, binomial y Poisson con la compu")),
         el("span", { class: "flecha" }, "›"))),
       el("li", {}, el("button", { class: "item", onclick: abrirGuia },
         el("span", { class: "num" }, "?"),
@@ -219,13 +192,12 @@ function verCalculo(i, interno) {
 
   const salida = el("div", { id: "salida" });
   const btn = el("button", { class: "boton principal", type: "button", onclick: resolver }, "Resolver");
-  if (!pyListo) { btn.disabled = true; btn.dataset.esperaPython = "Resolver"; btn.textContent = "Esperando a Python…"; }
 
   async function resolver() {
     guardar();
     for (const e of document.activeElement ? [document.activeElement] : []) e.blur();
     salida.replaceChildren(el("div", { class: "aviso" }, el("span", { class: "girando" }), "Calculando…"));
-    const r = await llamar("resolver", i, interno, JSON.stringify(textos()));
+    const r = await llamar("resolver", i, interno, textos());
     ultimo[clave] = r;
     guardarLS("estad-ultimo", ultimo);
     mostrar(r, salida);
@@ -263,7 +235,9 @@ function mostrar(r, destino) {
 }
 
 function hoja(res) {
-  const h = el("section", { class: "hoja" }, el("h2", {}, res.titulo));
+  const h = el("section", { class: "hoja" },
+    res.aviso ? el("div", { class: "caja rechaza" }, "⚠ " + res.aviso) : null,
+    el("h2", {}, res.titulo));
   res.hipotesis.forEach((x, k) => h.append(el("div", { class: "hip" }, x,
     k === 0 && res.riesgo ? el("span", { class: "riesgo" }, res.riesgo) : null)));
   for (const tab of res.tablas) {
@@ -294,6 +268,31 @@ function hoja(res) {
   return h;
 }
 
+// ---------- diagnóstico ----------
+async function verDiagnostico() {
+  cabecera("Verificar cálculos", true);
+  const salida = el("div", {}, el("div", { class: "aviso" }, el("span", { class: "girando" }), "Comparando…"));
+  vista.replaceChildren(
+    el("div", { class: "doc" }, "Calcula en este celular unos 600 valores (fractiles Z, t, χ², F; binomial y Poisson " +
+      "acumuladas; Gamma; beta) y los compara con los que da scipy en la compu. Para probar todo el resolvedor " +
+      "(los mismos casos que la suite de pytest), abrí «Pruebas completas»."),
+    salida,
+    el("div", { class: "fila-botones" }, el("a", { class: "boton chico", href: "pruebas.html" }, "Pruebas completas")));
+  let esperados;
+  try { esperados = await (await fetch("diagnostico.json")).json(); }
+  catch { salida.replaceChildren(el("div", { class: "error-caja" }, "No se pudo leer diagnostico.json")); return; }
+  await new Promise(ok => setTimeout(ok, 30));
+  const r = E.diagnostico(esperados);
+  const resumen = r.distintos.length === 0
+    ? el("div", { class: "caja norechaza" }, `✓ Los ${r.total} valores dan igual que scipy en la compu.`)
+    : el("div", { class: "caja rechaza" },
+        `⚠ ${r.distintos.length} de ${r.total} valores dan distinto en este celular: mandale una captura a Claude.`);
+  const lista = r.distintos.length ? el("section", { class: "hoja" },
+    el("div", { class: "sub" }, "Valores distintos (celular · compu)"),
+    el("div", { class: "valores" }, r.distintos.flatMap(([e, a, b]) => [el("span", { class: "k" }, e), el("span", {}, a + " · " + b)]))) : null;
+  salida.replaceChildren(resumen, ...(lista ? [lista] : []));
+}
+
 // ---------- exámenes guardados ----------
 function verExamenes() {
   cabecera("Exámenes guardados", true);
@@ -304,8 +303,8 @@ function verExamenes() {
     for (const p of ex.problemas) {
       const salida = el("div");
       const ver = el("button", { class: "boton chico", type: "button", onclick: async () => {
-        salida.replaceChildren(el("div", { class: "aviso" }, el("span", { class: "girando" }), pyListo ? "Calculando…" : "Esperando a Python…"));
-        mostrar(await llamar("resolver_examen", ex.archivo, p.indice), salida);
+        salida.replaceChildren(el("div", { class: "aviso" }, el("span", { class: "girando" }), "Calculando…"));
+        mostrar(await llamar("resolver_examen", p.problema), salida);
       } }, "Ver resolución");
       const cargas = p.cargas.map(cg => el("button", { class: "boton chico", type: "button", onclick: () => {
         memoria[claveCalc(cg.tema, cg.interno)] = cg.textos;
@@ -496,9 +495,11 @@ async function arrancar() {
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
-  iniciarPython();   // Python empieza a cargar ya, mientras elegís el tema
+  let firmas;
   try {
-    [CATALOGO, EXAMENES] = await Promise.all(["catalogo.json", "examenes.json"].map(a => fetch(a).then(r => r.json())));
+    [CATALOGO, EXAMENES, firmas] = await Promise.all(["catalogo.json", "examenes.json", "firmas.json"].map(a => fetch(a).then(r => r.json())));
+    E.iniciar(firmas, CATALOGO);
+    ponerEstado("Listo · funciona sin conexión ✓", "listo");
   } catch {
     vista.replaceChildren(el("div", { class: "error-caja" }, "No se pudo cargar la app. Abrila una vez con conexión."));
     return;

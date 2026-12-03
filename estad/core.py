@@ -1,6 +1,7 @@
 """Núcleo: distribuciones con la notación del apunte, redondeos y el objeto Resultado."""
 from __future__ import annotations
 
+import functools
 import math
 from dataclasses import dataclass, field
 
@@ -51,22 +52,98 @@ def FF(x: float, v1: float, v2: float) -> float:
     return float(_st.f.cdf(x, v1, v2))
 
 
+# Respaldo exacto de las acumuladas discretas. En el iPhone (Safari), el scipy de la app del celular
+# devuelve nan en algunos casos (p. ej. Fb(199/200; 0,8)) que en la compu da bien. Si scipy devuelve
+# algo que no es un número, se suma la misma cola término a término (C(n,k)·pᵏ·qⁿ⁻ᵏ o e⁻ᵐ·mᵏ/k!, con
+# logaritmos para no desbordar). Es la misma probabilidad; donde scipy anda, se sigue usando scipy.
+
+def _log_pmf_binom(k: int, n: int, p: float) -> float:
+    if p <= 0.0:
+        return 0.0 if k == 0 else -math.inf
+    if p >= 1.0:
+        return 0.0 if k == n else -math.inf
+    return (math.lgamma(n + 1) - math.lgamma(k + 1) - math.lgamma(n - k + 1)
+            + k * math.log(p) + (n - k) * math.log1p(-p))
+
+
+@functools.lru_cache(maxsize=4096)
+def _tablas_binom(n: int, p: float):
+    """Para un (n, p): P(R ≤ k) y P(R > k) para k = 0..n, sumando cada cola desde su extremo."""
+    import numpy as np
+    pmf = np.array([math.exp(_log_pmf_binom(k, n, p)) for k in range(n + 1)])
+    izq = np.minimum(np.cumsum(pmf), 1.0)
+    der = np.minimum(np.concatenate((np.cumsum(pmf[::-1])[::-1][1:], [0.0])), 1.0)
+    return izq, der
+
+
+def binom_cola_exacta(r, n: int, p: float, izquierda: bool) -> float:
+    """P(R ≤ r) si izquierda, si no P(R > r), sumando la binomial término a término."""
+    n, r = int(n), math.floor(r)
+    if r < 0:
+        return 0.0 if izquierda else 1.0
+    if r >= n:
+        return 1.0 if izquierda else 0.0
+    izq, der = _tablas_binom(n, float(p))
+    return float(izq[r] if izquierda else der[r])
+
+
+def poisson_cola_exacta(r, m: float, izquierda: bool) -> float:
+    """P(R ≤ r) si izquierda, si no P(R > r), sumando la Poisson término a término."""
+    r = math.floor(r)
+    if m <= 0:
+        return (1.0 if r >= 0 else 0.0) if izquierda else (0.0 if r >= 0 else 1.0)
+    def t(k):
+        return math.exp(-m + k * math.log(m) - math.lgamma(k + 1))
+    if izquierda:
+        return min(1.0, math.fsum(t(k) for k in range(0, r + 1))) if r >= 0 else 0.0
+    if r < 0:
+        return 1.0
+    # cola derecha: se suma hasta que los términos ya no aportan (más allá de m + 40·√m son < 1e-300)
+    tope = max(int(m + 40 * math.sqrt(m) + 60), r + 60)
+    return min(1.0, math.fsum(t(k) for k in range(r + 1, tope + 1)))
+
+
+def _con_respaldo(valor, respaldo, r, *args):
+    """Devuelve el valor de scipy; donde no es un número finito, usa el respaldo exacto (escalar o array)."""
+    import numpy as np
+    v = np.asarray(valor, dtype=float)
+    if np.all(np.isfinite(v)):
+        return valor
+    if v.ndim == 0:
+        return respaldo(r, *args)
+    v = v.copy()
+    rr = np.broadcast_to(np.asarray(r), v.shape)
+    for i in zip(*np.nonzero(~np.isfinite(v))):
+        v[i] = respaldo(int(rr[i]), *args)
+    return v
+
+
+def binom_cdf(r, n, p):
+    """P(R ≤ r), escalar o array (scipy, con respaldo exacto si da nan)."""
+    return _con_respaldo(_st.binom.cdf(r, n, p), lambda k, n, p: binom_cola_exacta(k, n, p, True), r, n, p)
+
+
+def binom_sf(r, n, p):
+    """P(R > r), escalar o array (scipy, con respaldo exacto si da nan)."""
+    return _con_respaldo(_st.binom.sf(r, n, p), lambda k, n, p: binom_cola_exacta(k, n, p, False), r, n, p)
+
+
 def Fb(r: int, n: int, p: float) -> float:
     """Binomial acumulada izquierda: P(R ≤ r)."""
-    return float(_st.binom.cdf(r, n, p))
+    return float(binom_cdf(r, n, p))
 
 
 def Gb(r: int, n: int, p: float) -> float:
     """Binomial acumulada derecha: P(R ≥ r)."""
-    return float(_st.binom.sf(r - 1, n, p))
+    return float(binom_sf(r - 1, n, p))
 
 
 def Fp(r: int, m: float) -> float:
-    return float(_st.poisson.cdf(r, m))
+    return float(_con_respaldo(_st.poisson.cdf(r, m), lambda k, m: poisson_cola_exacta(k, m, True), r, m))
 
 
 def Gp(r: int, m: float) -> float:
-    return float(_st.poisson.sf(r - 1, m))
+    return float(_con_respaldo(_st.poisson.sf(r - 1, m), lambda k, m: poisson_cola_exacta(k, m, False), r - 1, m))
 
 
 def resolver_p(f, objetivo: float) -> float:

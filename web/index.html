@@ -13,14 +13,14 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icono-192.png">
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 <header class="barra">
   <button class="icono" id="btn-atras" aria-label="Atrás" hidden>‹</button>
   <div class="barra-titulo">
     <h1 id="titulo">Estadística Aplicada</h1>
-    <div id="estado-py" class="estado cargando"><span class="punto"></span><span id="estado-texto">Preparando Python…</span></div>
+    <div id="estado-py" class="estado cargando"><span class="punto"></span><span id="estado-texto">Cargando…</span></div>
   </div>
   <button class="icono" id="btn-examenes" aria-label="Exámenes guardados" title="Exámenes guardados">📁</button>
   <button class="icono" id="btn-guia" aria-label="Guía de uso" title="Guía de uso">?</button>
@@ -45,6 +45,6 @@
   <article id="guia-texto" class="md"></article>
 </section>
 
-<script src="app.js"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ from scipy import stats as _st
 from scipy.optimize import brentq
 from scipy.special import gamma as _G
 
-from .core import NO_RECHAZA, RECHAZA, C, Resultado, fmt
+from .core import NO_RECHAZA, RECHAZA, C, Gp, Resultado, binom_sf, fmt
 
 EULER = 0.5772156649
 _SIMBOLO_PARAM = {"lam": "λ", "mu": "μ", "sigma": "σ", "theta": "θ", "beta": "β", "delta": "δ", "D": "D", "m": "m"}
@@ -124,11 +124,11 @@ def probs_discreto(valores: list[int], pmf, sf) -> list[float]:
 
 
 def probs_poisson(valores: list[int], m: float) -> list[float]:
-    return probs_discreto(valores, lambda x: _st.poisson.pmf(x, m), lambda x: _st.poisson.sf(x, m))
+    return probs_discreto(valores, lambda x: _st.poisson.pmf(x, m), lambda x: Gp(x + 1, m))
 
 
 def probs_binomial(valores: list[int], n: int, p: float) -> list[float]:
-    return probs_discreto(valores, lambda x: _st.binom.pmf(x, n, p), lambda x: _st.binom.sf(x, n, p))
+    return probs_discreto(valores, lambda x: _st.binom.pmf(x, n, p), lambda x: binom_sf(x, n, p))
 
 
 def distribucion(modelo: str, **par):
@@ -200,7 +200,7 @@ def ajuste_poisson(valores: list[int], frecuencias: list[int], alpha: float = 0.
     m = sum(v * f for v, f in zip(valores, frecuencias)) / n
     # Como en el apunte (dominio 0 ≤ r < ∞): se agrega la clase "último + 1 o más" con Fo = 0.
     ult = valores[-1]
-    probs = [float(_st.poisson.pmf(v, m)) for v in valores] + [float(_st.poisson.sf(ult, m))]
+    probs = [float(_st.poisson.pmf(v, m)) for v in valores] + [Gp(ult + 1, m)]
     r = bondad_ajuste(list(frecuencias) + [0], probs, 1, alpha, [str(v) for v in valores] + [f"{ult + 1} o más"],
                       f"una Poisson con m̂ = {fmt(m)}")
     r.pasos.insert(0, f"m̂ = x̄ = {fmt(m)} (1 parámetro estimado).")

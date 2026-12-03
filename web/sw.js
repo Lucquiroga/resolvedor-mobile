@@ -1,12 +1,14 @@
 /* Service worker: guarda la app (HTML, JS, CSS, guía, JSON) para abrirla sin conexión.
- * Estrategia: responde con lo guardado y lo actualiza en segundo plano (la próxima vez que abrís, ya está la versión nueva).
- * Python (Pyodide) y los .py los guarda el propio py-worker.js en su caché.
- * Subir VERSION cuando cambie la lista de archivos.
+ * Estrategia: con conexión trae la versión nueva (y la guarda); sin conexión, responde con lo guardado.
+ * Los cálculos son JavaScript (js/): no hace falta nada más para usarla sin conexión.
+ * Subir VERSION cuando cambie la lista de archivos, y el ?v= de app.js y estilos.css en index.html en cada cambio.
  */
-const VERSION = "estad-shell-v1";
+const VERSION = "estad-shell-v3";
 const ARCHIVOS = [
-  "./", "index.html", "app.js", "estilos.css", "py-worker.js", "manifest.webmanifest",
-  "catalogo.json", "examenes.json", "archivos.json",
+  "./", "index.html", "app.js", "estilos.css", "manifest.webmanifest",
+  "catalogo.json", "examenes.json", "firmas.json", "diagnostico.json",
+  "js/core.js", "js/media.js", "js/varianza.js", "js/bernoulli.js", "js/comp_varianzas.js", "js/comp_medias.js",
+  "js/chi2.js", "js/regresion.js", "js/estad.js", "js/yaml.js",
   "icono-192.png", "icono-512.png", "apple-touch-icon.png",
   "../docs/GUIA_DE_USO.md",
 ];
@@ -18,7 +20,8 @@ self.addEventListener("install", ev => {
 
 self.addEventListener("activate", ev => {
   ev.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith("estad-shell-") && k !== VERSION) await caches.delete(k);
+    // también borra lo que guardaba la versión con Python (Pyodide, unos 30 MB)
+    for (const k of await caches.keys()) if (k.startsWith("estad-") && k !== VERSION) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -26,20 +29,24 @@ self.addEventListener("activate", ev => {
 self.addEventListener("fetch", ev => {
   const req = ev.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== location.origin) return;  // Pyodide (CDN) lo maneja el worker
-  if (url.pathname.endsWith("/pruebas.html")) return;
+  if (req.method !== "GET" || url.origin !== location.origin) return;
+  if (url.pathname.endsWith("/pruebas.html") || url.pathname.endsWith("/casos.json") || url.pathname.endsWith("/pruebas.js")) return;
   ev.respondWith((async () => {
+    // Con conexión: la versión nueva (si responde en 5 s). Sin conexión: la guardada.
     const cache = await caches.open(VERSION);
     const clave = req.mode === "navigate" ? new URL("index.html", self.registration.scope).href : req;
-    const guardado = await cache.match(clave, { ignoreSearch: true });
-    const red = fetch(req, { cache: "no-cache" }).then(r => {
-      if (r.ok) cache.put(clave, r.clone());
-      return r;
-    });
-    if (guardado) {
-      ev.waitUntil(red.catch(() => {}));
-      return guardado;
+    try {
+      const control = new AbortController();
+      const t = setTimeout(() => control.abort(), 5000);
+      const r = await fetch(req, { cache: "no-cache", signal: control.signal });
+      clearTimeout(t);
+      if (r.ok) { await cache.put(clave, r.clone()); return r; }
+      const guardado = await cache.match(clave, { ignoreSearch: true });
+      return guardado || r;
+    } catch {
+      const guardado = await cache.match(clave, { ignoreSearch: true });
+      if (guardado) return guardado;
+      throw new Error("sin conexión");
     }
-    return red;
   })());
 });

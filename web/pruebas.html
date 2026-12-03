@@ -3,40 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pruebas en Pyodide</title>
+<title>Pruebas del resolvedor</title>
 <style>
-  :root { --f: #fff; --t: #111; } @media (prefers-color-scheme: dark) { :root { --f: #0b0f19; --t: #e5e7eb; } }
+  :root { --f: #fff; --t: #111; --ok: #15803d; --mal: #b91c1c; } @media (prefers-color-scheme: dark) { :root { --f: #0b0f19; --t: #e5e7eb; --ok: #4ade80; --mal: #f87171; } }
   body { font-family: -apple-system, "Segoe UI", sans-serif; margin: 0; padding: 16px; background: var(--f); color: var(--t); }
   pre { white-space: pre-wrap; font-size: 12px; } button { font-size: 16px; padding: 10px 14px; }
+  .ok { color: var(--ok); font-weight: 600; } .mal { color: var(--mal); font-weight: 600; }
 </style>
 </head>
 <body>
-<h1>Tests del resolvedor dentro de Pyodide</h1>
-<p>Corre la misma suite de <code>pytest</code> (guía, guía completa, parciales y app) con el Python y el scipy que usa el celular.
-Tarda varios minutos.</p>
-<button id="b" disabled>Esperando a Python…</button>
+<h1>Pruebas del resolvedor (JavaScript)</h1>
+<p>Corre en este dispositivo todos los casos de la suite de <code>pytest</code> (guía, guía completa, parciales y app),
+las distribuciones contra scipy y los exámenes guardados. Cada caso tiene que dar el mismo texto para la hoja
+y los mismos valores que Python.</p>
+<button id="b">Correr pruebas</button>
 <p id="e"></p>
 <pre id="s"></pre>
-<script>
-const RAIZ = new URL("../", location.href).href;
-const ARCHIVOS = ["tests/test_guia.py", "tests/test_guia_completa.py", "tests/test_parciales.py", "tests/test_web.py",
-  "web/generar.py", "web/catalogo.json", "web/examenes.json", "web/archivos.json"];
-const w = new Worker("py-worker.js");
+<script type="module">
+import { correr } from "./js/pruebas.js";
 const s = document.getElementById("s"), e = document.getElementById("e"), b = document.getElementById("b");
-w.onmessage = ev => {
-  const m = ev.data;
-  if (m.tipo === "estado") e.textContent = m.texto;
-  if (m.tipo === "error") e.textContent = "Error: " + m.texto;
-  if (m.tipo === "listo") { e.textContent = `Python listo en ${m.segundos.toFixed(1)} s`; b.disabled = false; b.textContent = "Correr tests"; }
-  if (m.tipo === "pytest-linea") s.textContent += m.texto + "\n";
-  if (m.tipo === "pytest-fin") { e.textContent = "Terminó (código " + m.codigo + ")"; window.RESULTADO = m; b.disabled = false; }
-};
-w.postMessage({ tipo: "iniciar", raiz: RAIZ });
-b.onclick = () => {
+async function ir() {
   b.disabled = true; s.textContent = ""; e.textContent = "Corriendo…";
-  const args = new URLSearchParams(location.search).getAll("k").flatMap(k => ["-k", k]);
-  w.postMessage({ tipo: "pytest", archivos: ARCHIVOS, args: ["tests", ...args] });
-};
+  try {
+    const r = await correr((t) => { e.textContent = t; });
+    window.RESULTADO = r;
+    const bien = r.total - r.fallas.length;
+    e.innerHTML = `<span class="${r.fallas.length ? "mal" : "ok"}">${bien} de ${r.total} pruebas dan igual que Python` +
+      `${r.fallas.length ? ` · ${r.fallas.length} distintas` : ""}</span> (${(r.ms / 1000).toFixed(1)} s)`;
+    s.textContent = r.fallas.map(([c, m]) => `✗ ${c.fn} ${JSON.stringify(c.args).slice(0, 160)}\n${m}`).join("\n\n");
+  } catch (err) {
+    e.innerHTML = `<span class="mal">Error: ${err.message}</span>`;
+    s.textContent = err.stack || "";
+  }
+  b.disabled = false;
+}
+b.onclick = ir;
+if (new URLSearchParams(location.search).has("auto")) ir();
 </script>
 </body>
 </html>

@@ -25,14 +25,16 @@ Todo sigue las convenciones del apunte del Ing. Dopazo (ver `docs/convenciones.m
 
 ### La app del celular
 
-- **Instalarla (iPhone):** abrir la página en **Safari**, tocar **Compartir → Agregar a pantalla de inicio**. La primera vez tiene que haber conexión: baja Python, numpy y scipy (unos 30 MB) y los guarda. Desde ahí abre sin conexión.
-- **El punto de arriba** indica el estado de Python. Amarillo: cargando (podés ir eligiendo tema y cargando datos). Verde «Listo · sin conexión ✓»: ya se puede resolver.
+- **Instalarla (iPhone):** abrir la página en **Safari**, tocar **Compartir → Agregar a pantalla de inicio**. La primera vez tiene que haber conexión (baja menos de 1 MB). Desde ahí abre sin conexión.
+- **Los cálculos** son el mismo resolvedor traducido a JavaScript: abre al instante y no necesita Python. Verde «Listo · funciona sin conexión ✓»: ya se puede resolver.
 - **Tema → cálculo → formulario → Resolver.** Abajo aparece lo que va en la hoja: hipótesis, tablas, valor crítico, CR, RD, desarrollo, conclusión y valores. «Copiar todo» lo copia como texto.
 - **Listas y tablas:** en las listas, un número por espacio o por renglón. En `tabla` y `X`, **una fila por renglón** (equivale al `;`).
 - **Lo cargado se guarda** en cada cálculo, y los datos (`x`, `y`, `n1`, `x1`, `tabla`…) pasan de un cálculo a otro, igual que en la interfaz gráfica.
 - **📁 Exámenes guardados:** los parciales de `ejemplos/*.yaml`. «Ver resolución» los resuelve tal cual. «Cargar en el formulario» los pasa al formulario para **cambiarles los números** si te toman uno parecido. También se puede pegar o abrir un YAML propio.
 - **Guía:** el botón **?** (o Shift+M con teclado). Tiene buscador e índice (☰). En cada cálculo, «Ver en la guía» busca esa función.
-- **Si iOS cerró la app**, al volver a abrirla Python se carga de nuevo desde el celular, sin internet; tarda unos segundos.
+- **✓ Verificar cálculos en este celular** (en el inicio, abajo de todo): compara unos 600 valores de Z, t, χ², F, binomial y Poisson con los de scipy en la compu. Si dice que todo da igual, los cálculos del celular son los mismos. «Pruebas completas» corre en el celular los 2.597 casos de la suite de tests (tiene que decir 2597 de 2597).
+- **Si un resultado sale con «nan»**, la app pone un aviso rojo arriba: ese resultado no se copia. (Pasó en el iPhone con la binomial cuando la app usaba el scipy del celular; por eso ahora los cálculos son JavaScript.)
+- **Actualizaciones:** con conexión, la app baja la versión nueva al abrirse. Si recién se corrigió algo, abrila con conexión, cerrala del todo y volvé a abrirla.
 
 ### Cómo se cargan los datos (en la interfaz, el menú y el YAML)
 

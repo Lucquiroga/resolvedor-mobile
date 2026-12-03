@@ -188,7 +188,7 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
     criterio='minimo': el primer n que cumple.
     """
     import numpy as np
-    from scipy import stats as _st
+    from .core import binom_cdf, binom_sf
     caso = "I" if p1 > p0 else "II"
     res = Resultado(f"Plan de muestreo exacto (caso {caso})")
     n = max(1, n_desde)
@@ -206,11 +206,11 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
         for nn in range(n_min, tope + 1):
             r = np.arange(0, nn + 1)
             if caso == "I":
-                al = _st.binom.sf(r - 1, nn, p0)      # Gb(r/n;p0)
-                be = _st.binom.cdf(r - 1, nn, p1)     # Fb(r−1/n;p1)
+                al = binom_sf(r - 1, nn, p0)      # Gb(r/n;p0)
+                be = binom_cdf(r - 1, nn, p1)     # Fb(r−1/n;p1)
             else:
-                al = _st.binom.cdf(r, nn, p0)         # Fb(r/n;p0)
-                be = _st.binom.sf(r, nn, p1)          # Gb(r+1/n;p1)
+                al = binom_cdf(r, nn, p0)         # Fb(r/n;p0)
+                be = binom_sf(r, nn, p1)          # Gb(r+1/n;p1)
             ok = (al <= alpha) & (be <= beta)
             if ok.any():
                 d = np.where(ok, np.abs(al - alpha) + np.abs(be - beta), np.inf)

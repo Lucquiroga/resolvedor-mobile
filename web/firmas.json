@@ -1,0 +1,1832 @@
+{
+ "core.Z": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Phi": [
+  {
+   "n": "z",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.T": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Ft": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.C": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.C_aprox": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Fchi": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.F": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v2",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.FF": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v2",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.binom_cola_exacta": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "izquierda",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.poisson_cola_exacta": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "m",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "izquierda",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.binom_cdf": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.binom_sf": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Fb": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Gb": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Fp": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "m",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.Gp": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "m",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.resolver_p": [
+  {
+   "n": "f",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "objetivo",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.arriba": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.iterar_n": [
+  {
+   "n": "f",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "inicio",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "max_iter",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "core.garcia": [
+  {
+   "n": "R",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "z_a",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "z_b",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "variante",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "core.alfa_de_conf": [
+  {
+   "n": "conf",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.fmt": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "d",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "core.nc": [
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "core.texto_criterio": [
+  {
+   "n": "criterio",
+   "o": true,
+   "t": "str"
+  }
+ ],
+ "media.describir": [
+  {
+   "n": "datos",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "media.intervalo": [
+  {
+   "n": "xbar",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "N",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "media.n_para_error": [
+  {
+   "n": "e",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "N",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "media.ensayo": [
+  {
+   "n": "mu0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "xbar",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "N",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "criterio",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "mu1",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "media.beta": [
+  {
+   "n": "mu0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "mu1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "N",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "media.n_alfa_beta": [
+  {
+   "n": "mu0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "mu1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta_",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "media.alfa_posteriori": [
+  {
+   "n": "mu0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "xbar",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sigma",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "N",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "varianza.intervalo": [
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "varianza.n_relacion": [
+  {
+   "n": "R",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "varianza.ensayo": [
+  {
+   "n": "sigma0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sigma1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "criterio",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "varianza.n_alfa_beta": [
+  {
+   "n": "sigma0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sigma1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.intervalo": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "r0_alfa",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "bernoulli.elegir_aproximacion": [
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.n_estimar": [
+  {
+   "n": "e",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p_hat",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.rc_exacto": [
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  }
+ ],
+ "bernoulli.ensayo": [
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "r",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "criterio",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "bernoulli.alfa_posteriori": [
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  }
+ ],
+ "bernoulli.plan_exacto": [
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "criterio",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "n_desde",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "n_hasta",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.n_normal": [
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.n_poisson": [
+  {
+   "n": "p0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "variante",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "redondeo_rc",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "bernoulli.aql_ltpd": [
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "rc",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "bernoulli.n_relacion": [
+  {
+   "n": "R",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p_hat",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "metodo",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "comp_varianzas.intervalo": [
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "comp_varianzas.ensayo": [
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "phi0",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "phi1",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_varianzas.prueba_F_previa": [
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_varianzas.n_alfa_beta": [
+  {
+   "n": "phi0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "phi1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_varianzas.n_relacion": [
+  {
+   "n": "R",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sobre",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_medias.nu_welch": [
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "h",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_medias.S_amalgamado": [
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "comp_medias.comparar": [
+  {
+   "n": "x1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "x2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "delta0",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "h",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "metodo",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "sigma1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sigma2",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "comp_medias.comparar_agrupados": [
+  {
+   "n": "marcas",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "frec1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "frec2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "delta0",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "h",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "metodo",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "comp_medias.apareadas": [
+  {
+   "n": "a",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "b",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "delta0",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "h",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "comp_medias.h_minimo": [
+  {
+   "n": "x1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n1",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "x2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "metodo",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "sigma1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sigma2",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "comp_medias.n_para_error": [
+  {
+   "n": "e",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "S2",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "Sd",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "metodo",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "n1",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "n2",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "chi2.contingencia": [
+  {
+   "n": "tabla",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "tipo",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "chi2.amalgamar": [
+  {
+   "n": "obs",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "esp",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "etiquetas",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "minimo",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "chi2.bondad_ajuste": [
+  {
+   "n": "observadas",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "probabilidades",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p_estimados",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "etiquetas",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "modelo",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "chi2.probs_discreto": [
+  {
+   "n": "valores",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "pmf",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "sf",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.probs_poisson": [
+  {
+   "n": "valores",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "m",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.probs_binomial": [
+  {
+   "n": "valores",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.distribucion": [
+  {
+   "n": "modelo",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "par",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.probs_continuo": [
+  {
+   "n": "limites",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "cdf",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.momentos": [
+  {
+   "n": "modelo",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "xbar",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "S",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "theta",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "chi2.media_desvio_agrupados": [
+  {
+   "n": "marcas",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "frecuencias",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "chi2.ajuste_poisson": [
+  {
+   "n": "valores",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "frecuencias",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "chi2.ajuste_continuo": [
+  {
+   "n": "limites",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "frecuencias",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "modelo",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "params",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "datos",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "marcas",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "theta",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "extremos",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p_estimados",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "regresion.por_origen": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "y",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "regresion.comparar_modelos": [
+  {
+   "n": "x",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "y",
+   "o": true,
+   "t": "otro"
+  }
+ ],
+ "regresion.multiple": [
+  {
+   "n": "X",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "y",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "nombres",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "regresion.Simple": [
+  {
+   "n": "x",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "y",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sx",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sy",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sxx",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "syy",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "sxy",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "transformacion",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "regresion.Simple.ajuste": [
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "campo",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "regresion.Simple.ic_rho": [
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "regresion.Simple.ic_b1": [
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ],
+ "regresion.Simple.ensayo_b1": [
+  {
+   "n": "beta10",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "caso",
+   "o": true,
+   "t": "str"
+  },
+  {
+   "n": "alpha",
+   "o": false,
+   "t": "otro"
+  }
+ ],
+ "regresion.Simple.intervalo_y": [
+  {
+   "n": "x0",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "conf",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "prediccion",
+   "o": false,
+   "t": "bool"
+  },
+  {
+   "n": "unilateral",
+   "o": false,
+   "t": "str"
+  }
+ ]
+}

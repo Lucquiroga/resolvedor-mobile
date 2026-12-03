@@ -1,7 +1,7 @@
 """Metadatos de los cálculos, compartidos por la interfaz de escritorio (gui.py) y la app web (web.py).
 
 Nombres, símbolos, opciones de los desplegables y ayudas de cada parámetro, más la lectura de los campos
-de texto y la ejecución de un cálculo. No importa tkinter, así que también corre en el navegador (Pyodide).
+de texto y la ejecución de un cálculo. No importa tkinter. La app del celular usa estos datos a través de web/catalogo.json y web/firmas.json.
 """
 from __future__ import annotations
 
