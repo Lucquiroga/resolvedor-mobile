@@ -4,40 +4,63 @@ import { nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, f
 
 const nada = (x) => x === null || x === undefined;
 
+function _datos(r, ...pares) { r.paso("Datos: " + pares.filter((t) => t).join("; ") + "."); }
+function _pct(a) { return fmt((1 - a) * 100, 2); }
+
 /** IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo. */
 export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null) {
   const a = alfa_de_conf(conf);
   const v = n - 1;
-  const r = new Resultado(`Intervalo de confianza para ${sobre === "desvio" ? "σ" : "σ²"}`);
-  r.paso(`(n−1)S²/σ² ~ χ² con ν = ${v}. S² = ${fmt(S * S)}.`);
+  const par = sobre === "desvio" ? "σ" : "σ²";
+  const r = new Resultado(`Intervalo de confianza para ${par}`);
+  _datos(r, `n = ${n}`, `S = ${fmt(S)}`, `1 − α = ${nc(a)} → α = ${fmt(a)}`, `se pide el intervalo para ${par}`);
+  r.paso(`Para la varianza se usa la Chi-Cuadrado: (n−1)S²/σ² ~ χ² con ν = n − 1 = ${v} grados de libertad.`);
+  r.paso(`S² = ${fmt(S)}² = ${fmt(S * S)}; (n−1)S² = ${v}·${fmt(S * S)} = ${fmt(v * S * S)}.`);
   if (![null, undefined, "", "superior", "inferior"].includes(unilateral)) {
     throw ValueError(`unilateral debe ser 'superior' o 'inferior' (se recibió ${pyRepr(unilateral)})`);
   }
-  const par = sobre === "desvio" ? "σ" : "σ²";
   if (unilateral === "inferior") {
-    const A = v * S * S / C(1 - a, v);
-    r.paso(`Un solo límite: A = (n−1)S²/χ²(1−α; ν) = ${fmt(v * S * S)}/${fmt(C(1 - a, v))} = ${fmt(A)}.`);
+    const q = C(1 - a, v);
+    const A = v * S * S / q;
+    r.paso(`Se pide solo el mínimo → un solo límite, todo α en una cola. Cuantil: χ²(1−α; ν) = ` +
+      `χ²(${fmt(1 - a, 3)}; ${v}) = ${fmt(q)}.`);
+    r.paso(`A = (n−1)S²/χ²(1−α; ν) = ${fmt(v * S * S)}/${fmt(q)} = ${fmt(A)}.`);
     r.valores = { A: sobre === "desvio" ? Math.sqrt(A) : A };
+    if (sobre === "desvio") r.paso(`Para σ se saca la raíz: √A = √${fmt(A)} = ${fmt(Math.sqrt(A))}.`);
     r.conclusion = `P(${par} ≥ ${fmt(r.valores.A)}) = ${nc(a)}`;
+    r.paso(`Se interpreta: con ${_pct(a)} % de confianza, ${par} es como mínimo ${fmt(r.valores.A)}.`);
     return r;
   }
   if (unilateral === "superior") {
-    const B = v * S * S / C(a, v);
-    r.paso(`Un solo límite: B = (n−1)S²/χ²(α; ν) = ${fmt(v * S * S)}/${fmt(C(a, v))} = ${fmt(B)}.`);
+    const q = C(a, v);
+    const B = v * S * S / q;
+    r.paso(`Se pide solo el máximo → un solo límite, todo α en una cola. Cuantil: χ²(α; ν) = ` +
+      `χ²(${fmt(a, 3)}; ${v}) = ${fmt(q)}.`);
+    r.paso(`B = (n−1)S²/χ²(α; ν) = ${fmt(v * S * S)}/${fmt(q)} = ${fmt(B)}.`);
     r.valores = { B: sobre === "desvio" ? Math.sqrt(B) : B };
+    if (sobre === "desvio") r.paso(`Para σ se saca la raíz: √B = √${fmt(B)} = ${fmt(Math.sqrt(B))}.`);
     r.conclusion = `P(${par} ≤ ${fmt(r.valores.B)}) = ${nc(a)}`;
+    r.paso(`Se interpreta: con ${_pct(a)} % de confianza, ${par} es como máximo ${fmt(r.valores.B)}.`);
   } else {
-    const A = v * S * S / C(1 - a / 2, v);
-    const B = v * S * S / C(a / 2, v);
-    r.paso(`A = (n−1)S²/χ²(1−α/2; ν) = ${fmt(v * S * S)}/${fmt(C(1 - a / 2, v))} = ${fmt(A)}.`);
-    r.paso(`B = (n−1)S²/χ²(α/2; ν) = ${fmt(v * S * S)}/${fmt(C(a / 2, v))} = ${fmt(B)}.`);
+    const q1 = C(a / 2, v), q2 = C(1 - a / 2, v);
+    const A = v * S * S / q2;
+    const B = v * S * S / q1;
+    r.paso(`Intervalo bilateral: α/2 = ${fmt(a / 2)} en cada cola → cuantiles χ²(α/2; ν) = χ²(${fmt(a / 2, 3)}; ${v}) = ` +
+      `${fmt(q1)} y χ²(1−α/2; ν) = χ²(${fmt(1 - a / 2, 3)}; ${v}) = ${fmt(q2)}.`);
+    r.paso(`A = (n−1)S²/χ²(1−α/2; ν) = ${fmt(v * S * S)}/${fmt(q2)} = ${fmt(A)} ` +
+      `(el cuantil más grande da el límite inferior).`);
+    r.paso(`B = (n−1)S²/χ²(α/2; ν) = ${fmt(v * S * S)}/${fmt(q1)} = ${fmt(B)}.`);
     if (sobre === "desvio") {
-      r.paso(`Para σ: A' = √A = ${fmt(Math.sqrt(A))}; B' = √B = ${fmt(Math.sqrt(B))}.`);
+      r.paso(`Para σ se saca la raíz de cada límite: A' = √A = √${fmt(A)} = ${fmt(Math.sqrt(A))}; ` +
+        `B' = √B = √${fmt(B)} = ${fmt(Math.sqrt(B))}.`);
       r.valores = { "A'": Math.sqrt(A), "B'": Math.sqrt(B) };
       r.conclusion = `P(${fmt(Math.sqrt(A))} ≤ σ ≤ ${fmt(Math.sqrt(B))}) = ${nc(a)}`;
+      r.paso(`Se interpreta: con ${_pct(a)} % de confianza, el desvío de la población está entre ` +
+        `${fmt(Math.sqrt(A))} y ${fmt(Math.sqrt(B))}.`);
     } else {
       r.valores = { A, B };
       r.conclusion = `P(${fmt(A)} ≤ σ² ≤ ${fmt(B)}) = ${nc(a)}`;
+      r.paso(`Se interpreta: con ${_pct(a)} % de confianza, la varianza de la población está entre ${fmt(A)} y ${fmt(B)}.`);
     }
   }
   return r;
@@ -47,18 +70,34 @@ export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null
 export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
   const a = alfa_de_conf(conf);
   const Rv = sobre === "desvio" ? R * R : R;
-  const [aa, v] = garcia(Rv, Z(1 - a / 2));
+  const z = Z(1 - a / 2);
+  const [aa, v] = garcia(Rv, z);
   const n = arriba(v + 1);
+  const c = Rv ** (1 / 3);
   const r = new Resultado("Tamaño de muestra por relación entre límites (García)");
-  if (sobre === "desvio") r.paso(`R' = ${fmt(R)} para σ → R = R'² = ${fmt(Rv)} para σ².`);
-  r.paso(`a = Z(1−α/2)(∛R + 1)/(2(∛R − 1)) = ${fmt(aa)}; ν = (2/9)(a + √(a²+1))² = ${fmt(v)}.`);
-  r.paso(`n = ν + 1 = ${fmt(v + 1)} → ${n}.`);
+  _datos(r, `R = ${fmt(R)} (relación B/A entre los límites de ${sobre === "desvio" ? "σ" : "σ²"})`,
+    `1 − α = ${nc(a)} → α = ${fmt(a)}`, n_actual ? `ya se tienen ${n_actual}` : "");
+  r.paso("En el intervalo para σ², B/A = χ²(1−α/2; ν)/χ²(α/2; ν): se busca el ν que da esa relación " +
+    "con la ecuación de García.");
+  if (sobre === "desvio") r.paso(`R' = ${fmt(R)} es para σ → para σ² se eleva al cuadrado: R = R'² = ${fmt(R)}² = ${fmt(Rv)}.`);
+  r.paso(`Cuantil: Z(1−α/2) = Z(${fmt(1 - a / 2, 3)}) = ${fmt(z)}; ∛R = ∛${fmt(Rv)} = ${fmt(c)}.`);
+  r.paso(`a = Z(1−α/2)(∛R + 1)/(2(∛R − 1)) = ${fmt(z)}·(${fmt(c)} + 1)/(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
+  r.paso(`ν = (2/9)(a + √(a²+1))² = (2/9)(${fmt(aa)} + ${fmt(Math.sqrt(aa * aa + 1))})² = ${fmt(v)}.`);
+  r.paso(`n = ν + 1 = ${fmt(v + 1)} → n siempre se redondea hacia arriba: ${n}.`);
   r.valores = { nu: v, n };
   if (n_actual) {
     r.valores.adicionales = n - n_actual;
     r.paso(`Adicionales: ${n} − ${n_actual} = ${n - n_actual}.`);
   }
   return r;
+}
+
+function _texto_caso(caso, alpha) {
+  if (caso === "I") return `Caso I (H0 con ≤): se rechaza H0 si S² sale bastante mayor que σ0² → zona de rechazo en la ` +
+    `cola derecha, con todo α = ${fmt(alpha)} en esa cola.`;
+  if (caso === "II") return `Caso II (H0 con ≥): se rechaza H0 si S² sale bastante menor que σ0² → zona de rechazo en la ` +
+    `cola izquierda, con todo α = ${fmt(alpha)} en esa cola.`;
+  return `Caso III (H0 con =): se rechaza H0 si S² se aleja de σ0² hacia cualquier lado → α/2 = ${fmt(alpha / 2)} en cada cola.`;
 }
 
 /** Ensayo a priori sobre σ. caso 'I': H0 σ ≤ σ0 (rechazo si S > Sc); 'II': H0 σ ≥ σ0 (rechazo si S < Sc). */
@@ -68,48 +107,75 @@ export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio
   const v = n - 1;
   const r = new Resultado(`Ensayo de hipótesis para σ (caso ${caso})`);
   if (criterio) r.paso(texto_criterio(criterio));
+  const s0 = sigma0 ** 2;
+  _datos(r, `σ0 = ${fmt(sigma0)} → σ0² = ${fmt(s0)}`, `n = ${n}`, `α = ${fmt(alpha)}`,
+    !nada(S) ? `S = ${fmt(S)} → S² = ${fmt(S * S)}` : "", !nada(sigma1) ? `σ1 = ${fmt(sigma1)}` : "");
+  r.paso(_texto_caso(caso, alpha));
+  r.paso(`Si H0 es cierta con σ = σ0: (n−1)S²/σ0² ~ χ² con ν = n − 1 = ${v} → el valor crítico de S² sale de ` +
+    `Sc² = σ0²·χ²/(n−1).`);
   if (caso === "III") {
     const c1 = C(alpha / 2, v), c2 = C(1 - alpha / 2, v);
-    const S1c2 = c1 * sigma0 ** 2 / v, S2c2 = c2 * sigma0 ** 2 / v;
-    r.plantear("σ²", "=", sigma0 ** 2, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
-    r.paso("Caso III (bilateral): α/2 en cada cola.");
+    const S1c2 = c1 * s0 / v, S2c2 = c2 * s0 / v;
+    r.plantear("σ²", "=", s0, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
+    r.paso(`Cuantiles: χ²(${fmt(alpha / 2, 3)}; ${v}) = ${fmt(c1)}; χ²(${fmt(1 - alpha / 2, 3)}; ${v}) = ${fmt(c2)}.`);
+    r.paso(`S1c² = ${fmt(s0)}·${fmt(c1)}/${v} = ${fmt(S1c2)}; S2c² = ${fmt(s0)}·${fmt(c2)}/${v} = ${fmt(S2c2)}.`);
     r.critico = `S1c² = σ0²·χ²(${fmt(alpha / 2, 3)}; ${v})/(n−1) = ${fmt(S1c2)}; ` +
       `S2c² = σ0²·χ²(${fmt(1 - alpha / 2, 3)}; ${v})/(n−1) = ${fmt(S2c2)}`;
     r.cr = `Si S² < ${fmt(S1c2)} o S² > ${fmt(S2c2)} → R. H0`;
     r.rd = `Si en ${n} observaciones la varianza muestral queda fuera de [${fmt(S1c2)}; ${fmt(S2c2)}], se rechaza H0.`;
     r.valores = { S1c2, S2c2 };
     if (!nada(S)) {
-      r.decision = (S * S < S1c2 || S * S > S2c2) ? RECHAZA : NO_RECHAZA;
-      r.paso(`Muestra: S² = ${fmt(S * S)} (S = ${fmt(S)}) → ${r.decision}.`);
+      const S2 = S * S;
+      r.decision = (S2 < S1c2 || S2 > S2c2) ? RECHAZA : NO_RECHAZA;
+      let cmp;
+      if (S2 < S1c2) cmp = `S² = ${fmt(S2)} < S1c² = ${fmt(S1c2)} → cae en la zona de rechazo`;
+      else if (S2 > S2c2) cmp = `S² = ${fmt(S2)} > S2c² = ${fmt(S2c2)} → cae en la zona de rechazo`;
+      else cmp = `S² = ${fmt(S2)} está dentro de [${fmt(S1c2)}; ${fmt(S2c2)}] → no cae en la zona de rechazo`;
+      r.paso(`Muestra: ${cmp} → ${r.decision}.`);
       r.concluir();
     }
     if (!nada(sigma1)) {
-      const b = Fchi(v * S2c2 / sigma1 ** 2, v) - Fchi(v * S1c2 / sigma1 ** 2, v);
+      const x1 = v * S1c2 / sigma1 ** 2, x2 = v * S2c2 / sigma1 ** 2;
+      const b = Fchi(x2, v) - Fchi(x1, v);
       Object.assign(r.valores, { beta: b, potencia: 1 - b });
-      r.paso(`β = Fχ²((n−1)S2c²/σ1²) − Fχ²((n−1)S1c²/σ1²) = ${fmt(b)}; potencia = ${fmt(1 - b)}.`);
+      r.paso(`β = probabilidad de NO rechazar H0 si en realidad σ = σ1 = ${fmt(sigma1)}: β = P(S1c² ≤ S² ≤ S2c² | σ1).`);
+      r.paso(`(n−1)S1c²/σ1² = ${v}·${fmt(S1c2)}/${fmt(sigma1 ** 2)} = ${fmt(x1)}; ` +
+        `(n−1)S2c²/σ1² = ${v}·${fmt(S2c2)}/${fmt(sigma1 ** 2)} = ${fmt(x2)}.`);
+      r.paso(`β = Fχ²(${fmt(x2)}; ${v}) − Fχ²(${fmt(x1)}; ${v}) = ${fmt(Fchi(x2, v))} − ${fmt(Fchi(x1, v))} = ` +
+        `${fmt(b)}; potencia 1 − β = ${fmt(1 - b)}.`);
     }
     return r;
   }
   const p = caso === "I" ? 1 - alpha : alpha;
-  const Sc2 = C(p, v) * sigma0 ** 2 / v;
+  const q = C(p, v);
+  const Sc2 = q * s0 / v;
   const Sc = Math.sqrt(Sc2);
-  r.plantear("σ²", caso === "I" ? "≤" : "≥", sigma0 ** 2, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
-  r.critico = `Sc² = σ0²·χ²(${fmt(p, 3)}; ${v})/(n−1) = ${fmt(sigma0 ** 2)}·${fmt(C(p, v))}/${v} = ${fmt(Sc2)} (Sc = ${fmt(Sc)})`;
+  r.plantear("σ²", caso === "I" ? "≤" : "≥", s0, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
+  r.paso(`Cuantil: χ²(${caso === "I" ? "1−α" : "α"}; ν) = χ²(${fmt(p, 3)}; ${v}) = ${fmt(q)}.`);
+  r.paso(`Valor crítico: Sc² = σ0²·χ²(${fmt(p, 3)}; ${v})/(n−1) = ${fmt(s0)}·${fmt(q)}/${v} = ${fmt(Sc2)} ` +
+    `→ Sc = √${fmt(Sc2)} = ${fmt(Sc)}.`);
+  r.critico = `Sc² = σ0²·χ²(${fmt(p, 3)}; ${v})/(n−1) = ${fmt(s0)}·${fmt(q)}/${v} = ${fmt(Sc2)} (Sc = ${fmt(Sc)})`;
   r.cr = `Si S² ${caso === "I" ? ">" : "<"} ${fmt(Sc2)} → R. H0`;
   r.rd = `Si en ${n} observaciones la varianza muestral es ${caso === "I" ? "mayor" : "menor"} que ${fmt(Sc2)}, se rechaza H0.`;
   r.valores = { Sc, Sc2 };
   if (!nada(S)) {
     const rej = caso === "I" ? S > Sc : S < Sc;
     r.decision = rej ? RECHAZA : NO_RECHAZA;
-    r.paso(`Muestra: S² = ${fmt(S * S)} (S = ${fmt(S)}) → ${r.decision}.`);
+    const cmp = rej
+      ? `S² = ${fmt(S * S)} ${caso === "I" ? ">" : "<"} Sc² = ${fmt(Sc2)} → cae en la zona de rechazo`
+      : `S² = ${fmt(S * S)} ${caso === "I" ? "≤" : "≥"} Sc² = ${fmt(Sc2)} → no cae en la zona de rechazo`;
+    r.paso(`Muestra: ${cmp} → ${r.decision}.`);
     r.concluir();
   }
   if (!nada(sigma1)) {
     const x = v * Sc2 / sigma1 ** 2;
     const b = caso === "I" ? Fchi(x, v) : 1 - Fchi(x, v);
     Object.assign(r.valores, { beta: b, potencia: 1 - b });
-    const uno = caso === "I" ? "" : "1 − ";
-    r.paso(`β = ${uno}Fχ²((n−1)Sc²/σ1²; ν) = ${uno}Fχ²(${fmt(x)}; ${v}) = ${fmt(b)}; potencia = ${fmt(1 - b)}.`);
+    r.paso(`β = probabilidad de NO rechazar H0 si en realidad σ = σ1 = ${fmt(sigma1)}: ` +
+      `β = P(S² ${caso === "I" ? "≤" : "≥"} Sc² | σ1).`);
+    r.paso(`(n−1)Sc²/σ1² = ${v}·${fmt(Sc2)}/${fmt(sigma1 ** 2)} = ${fmt(x)}.`);
+    if (caso === "I") r.paso(`β = Fχ²(${fmt(x)}; ${v}) = ${fmt(b)}; potencia 1 − β = ${fmt(1 - b)}.`);
+    else r.paso(`β = 1 − Fχ²(${fmt(x)}; ${v}) = 1 − ${fmt(Fchi(x, v))} = ${fmt(b)}; potencia 1 − β = ${fmt(1 - b)}.`);
   }
   return r;
 }
@@ -118,15 +184,27 @@ export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio
 export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
   const caso = sigma1 > sigma0 ? "I" : "II";
   const R = caso === "I" ? (sigma1 / sigma0) ** 2 : (sigma0 / sigma1) ** 2;
-  const [aa, v] = garcia(R, Z(1 - alpha), Z(1 - beta));
+  const za = Z(1 - alpha), zb = Z(1 - beta);
+  const [aa, v] = garcia(R, za, zb);
   const n = arriba(v + 1);
+  const c = R ** (1 / 3);
   const r = new Resultado("Tamaño de muestra para α y β (García)");
-  r.paso(`Caso ${caso}: R = ${caso === "I" ? "σ1²/σ0²" : "σ0²/σ1²"} = ${fmt(R)}.`);
-  r.paso(`a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = ${fmt(aa)}; ν = ${fmt(v)}; n = ν + 1 → ${n}.`);
+  _datos(r, `σ0 = ${fmt(sigma0)}`, `σ1 = ${fmt(sigma1)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`,
+    n_actual ? `ya se tienen ${n_actual}` : "");
+  if (caso === "I") r.paso(`σ1 = ${fmt(sigma1)} > σ0 = ${fmt(sigma0)} → caso I. R = σ1²/σ0² = ${fmt(sigma1 ** 2)}/${fmt(sigma0 ** 2)} = ${fmt(R)}.`);
+  else r.paso(`σ1 = ${fmt(sigma1)} < σ0 = ${fmt(sigma0)} → caso II. R = σ0²/σ1² = ${fmt(sigma0 ** 2)}/${fmt(sigma1 ** 2)} = ${fmt(R)}.`);
+  r.paso(`Cuantiles: Z(1−α) = Z(${fmt(1 - alpha, 3)}) = ${fmt(za)}; Z(1−β) = Z(${fmt(1 - beta, 3)}) = ${fmt(zb)}; ` +
+    `∛R = ∛${fmt(R)} = ${fmt(c)}.`);
+  r.paso(`Ecuación de García: a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = (${fmt(za)} + ${fmt(zb)}·${fmt(c)})/` +
+    `(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
+  r.paso(`ν = (2/9)(a + √(a²+1))² = ${fmt(v)}; n = ν + 1 = ${fmt(v + 1)} → n siempre se redondea hacia arriba: ${n}.`);
   r.valores = { R, nu: v, n };
-  if (n_actual) r.valores.adicionales = n - n_actual;
+  if (n_actual) {
+    r.valores.adicionales = n - n_actual;
+    r.paso(`Ya se tienen ${n_actual} → faltan ${n} − ${n_actual} = ${n - n_actual}.`);
+  }
   const e = ensayo(sigma0, caso, alpha, n);
   r.valores.Sc = e.get("Sc");
-  r.paso(`Con n = ${n}: Sc = ${fmt(e.get("Sc"))}.`);
+  r.paso(`Con n = ${n}: ${e.critico}.`);
   return r;
 }

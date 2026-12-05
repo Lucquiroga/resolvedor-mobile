@@ -5,7 +5,7 @@
    {
     "interno": "intervalo",
     "nombre": "Intervalo de confianza",
-    "doc": "Intervalo de confianza para μ.\n\nsigma conocido → Z; si no, S → t(ν = n−1). N: población finita (factor √((N−n)/N)).\nunilateral: None (bilateral), 'inferior' (mínimo garantizado) o 'superior' (máximo).",
+    "doc": "**Para qué sirve:** estimar la media μ de la población con un intervalo de confianza.\n\n**Cuándo usarlo:** «estime con 95 % de confianza el peso medio», «¿cuál es el valor máximo/mínimo de μ?».\n\n**Qué necesitás:** x̄, n, la confianza y σ (si es conocido) o S (si se calculó de la muestra). Si la población es chica, N.\n\n**Cómo se resuelve:**\n1. Con σ conocido se usa la Normal (Z); con S, la t de Student con ν = n − 1.\n2. Intervalo: α/2 en cada cola → Z(1−α/2). Solo máximo o solo mínimo: todo α en una cola → Z(1−α).\n3. Desvío del estimador: σx̄ = σ/√n (con N, se multiplica por √((N−n)/N)).\n4. Error muestral: e = Z·σx̄. Límites: x̄ − e y x̄ + e.\n\n**Qué da:** A y B (o un solo límite) y el error e.",
     "params": [
      {
       "nombre": "xbar",
@@ -79,7 +79,7 @@
    {
     "interno": "n_para_error",
     "nombre": "Tamaño de muestra n para un error e",
-    "doc": "Tamaño de muestra para estimar μ con un error e.",
+    "doc": "**Para qué sirve:** calcular cuántas observaciones hacen falta para estimar μ con un error máximo e.\n\n**Cuándo usarlo:** «¿cuántas piezas hay que medir para que el error no supere 0,5 mm con 95 % de confianza?».\n\n**Qué necesitás:** el error e, la confianza y σ (o S de una muestra piloto). Si hay población finita, N. Si ya tenés una muestra, cuántas observaciones tiene.\n\n**Cómo se resuelve:**\n1. Se despeja n de e = Z(1−α/2)·σ/√n → n = (Z·σ/e)².\n2. Con S, como t depende de n, se itera hasta que n se repite.\n3. Con N: n = N·n∞/(N + n∞).\n4. n siempre se redondea hacia arriba.\n\n**Qué da:** n y cuántas observaciones faltan.",
     "params": [
      {
       "nombre": "e",
@@ -140,7 +140,7 @@
    {
     "interno": "ensayo",
     "nombre": "Ensayo de hipótesis",
-    "doc": "Ensayo de hipótesis a priori para μ.\n\ncaso: 'I' (H0: μ ≤ μ0, cola derecha), 'II' (H0: μ ≥ μ0, cola izquierda), 'III' (H0: μ = μ0, bilateral).\nSi se da mu1 y σ es conocido, calcula β y potencia.",
+    "doc": "**Para qué sirve:** decidir si la media μ cumple lo que se afirma (por ejemplo, «el contenido medio es de al menos 500 g»).\n\n**Cuándo usarlo:** cuando hay que aceptar o rechazar una afirmación sobre μ con un riesgo α.\n\n**Qué necesitás:** μ0, el caso, α, n y σ o S. Para decidir, x̄. Para β, el valor alternativo μ1.\n\n**Cómo se elige el caso:**\n- **Caso I** (H0: μ ≤ μ0): se rechaza si x̄ sale muy grande (cola derecha).\n- **Caso II** (H0: μ ≥ μ0): se rechaza si x̄ sale muy chico (cola izquierda).\n- **Caso III** (H0: μ = μ0): se rechaza si x̄ se aleja hacia cualquier lado (α/2 por cola).\n\n**Cómo se resuelve:**\n1. Valor crítico a priori: x̄c = μ0 ± Z(1−α)·σ/√n.\n2. Se compara x̄ con x̄c y se decide.\n3. β = probabilidad de no rechazar si en realidad μ = μ1.\n\n**Qué da:** H0 y H1, x̄c, la condición de rechazo, la decisión y β si se pide.",
     "params": [
      {
       "nombre": "mu0",
@@ -245,7 +245,7 @@
    {
     "interno": "beta",
     "nombre": "Error de tipo II (β) y potencia (1 − β)",
-    "doc": "β y potencia (σ conocido).",
+    "doc": "**Para qué sirve:** calcular el error de tipo II (β) y la potencia (1 − β) de un ensayo sobre μ.\n\n**Cuándo usarlo:** «¿cuál es la probabilidad de no detectar que la media bajó a 492?».\n\n**Qué necesitás:** μ0, el caso, α, n, σ y el valor alternativo μ1.\n\n**Cómo se resuelve:**\n1. Se calcula el valor crítico x̄c con μ0.\n2. β = probabilidad de que x̄ caiga en la zona de aceptación si μ = μ1: se estandariza z = (x̄c − μ1)/σx̄ y se busca en la tabla Normal.\n\n**Qué da:** β y la potencia 1 − β.",
     "params": [
      {
       "nombre": "mu0",
@@ -319,7 +319,7 @@
    {
     "interno": "n_alfa_beta",
     "nombre": "Tamaño de muestra n para α y β",
-    "doc": "n para α y β dados (σ conocido). caso 'III' usa Z(1−α/2). Devuelve también x̄c.",
+    "doc": "**Para qué sirve:** calcular el n que asegura a la vez el riesgo α (con μ0) y el riesgo β (con μ1).\n\n**Cuándo usarlo:** «¿qué tamaño de muestra hace falta para que α = 5 % y, si la media fuera 492, β = 10 %?».\n\n**Qué necesitás:** μ0, μ1, σ, α y β.\n\n**Cómo se resuelve:**\n1. El caso sale de comparar μ1 con μ0.\n2. Se pide que el mismo x̄c deje α del lado de μ0 y β del lado de μ1.\n3. Despejando: n = [(Z(1−α) + Z(1−β))·σ/(μ1 − μ0)]², redondeado hacia arriba.\n\n**Qué da:** n y el valor crítico x̄c con ese n.",
     "params": [
      {
       "nombre": "mu0",
@@ -384,7 +384,7 @@
    {
     "interno": "alfa_posteriori",
     "nombre": "Riesgo a posteriori α*",
-    "doc": "α* (riesgo a posteriori): con qué riesgo se rechazaría H0 con la muestra obtenida.",
+    "doc": "**Para qué sirve:** calcular el riesgo a posteriori α*: el α más chico con el que se rechazaría H0 con la muestra obtenida.\n\n**Cuándo usarlo:** «¿con qué riesgo se podría afirmar que la media es menor que 250?».\n\n**Qué necesitás:** μ0, x̄, n y σ o S.\n\n**Cómo se resuelve:**\n1. Se estandariza la distancia entre x̄ y μ0: Z (o t) = |x̄ − μ0|/σx̄.\n2. α* es la probabilidad de la cola más allá de ese valor.\n\n**Qué da:** α*. Con cualquier α ≥ α* se rechaza H0.",
     "params": [
      {
       "nombre": "mu0",
@@ -450,7 +450,7 @@
    {
     "interno": "intervalo",
     "nombre": "Intervalo de confianza",
-    "doc": "IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo.",
+    "doc": "**Para qué sirve:** estimar la varianza σ² o el desvío σ de la población con un intervalo de confianza.\n\n**Cuándo usarlo:** «estime con 95 % de confianza la variabilidad del proceso», «¿cuál es el desvío máximo?».\n\n**Qué necesitás:** n, S y la confianza. Elegí si el intervalo es para σ (desvío) o para σ² (varianza).\n\n**Cómo se resuelve:**\n1. (n−1)S²/σ² sigue una Chi-Cuadrado con ν = n − 1.\n2. A = (n−1)S²/χ²(1−α/2; ν) y B = (n−1)S²/χ²(α/2; ν).\n3. Para σ, se saca la raíz de los dos límites.\n\n**Qué da:** los límites del intervalo (o uno solo si se pide máximo o mínimo).",
     "params": [
      {
       "nombre": "n",
@@ -509,7 +509,7 @@
    {
     "interno": "n_relacion",
     "nombre": "Tamaño de muestra n por relación entre límites R",
-    "doc": "n para que B/A = R. Si sobre='desvio', R es la relación entre los límites de σ (se eleva al cuadrado).",
+    "doc": "**Para qué sirve:** calcular el n para que el intervalo de σ (o σ²) tenga una relación R = B/A entre sus límites.\n\n**Cuándo usarlo:** «¿qué n hace falta para que el límite superior no supere el doble del inferior?».\n\n**Qué necesitás:** R, la confianza y si R es para σ o para σ².\n\n**Cómo se resuelve:**\n1. Si R es para σ, se eleva al cuadrado (para σ²).\n2. Ecuación de García: a = Z(1−α/2)(∛R + 1)/(2(∛R − 1)); ν = (2/9)(a + √(a²+1))².\n3. n = ν + 1, redondeado hacia arriba.\n\n**Qué da:** ν, n y cuántas observaciones faltan.",
     "params": [
      {
       "nombre": "R",
@@ -555,7 +555,7 @@
    {
     "interno": "ensayo",
     "nombre": "Ensayo de hipótesis",
-    "doc": "Ensayo a priori sobre σ. caso 'I': H0 σ ≤ σ0 (rechazo si S > Sc); 'II': H0 σ ≥ σ0 (rechazo si S < Sc).",
+    "doc": "**Para qué sirve:** decidir si la variabilidad (σ o σ²) cumple lo que se afirma.\n\n**Cuándo usarlo:** «la especificación exige σ ≤ 2,5: ¿se cumple con α = 5 %?».\n\n**Qué necesitás:** σ0, el caso, α y n. Para decidir, S. Para β, el valor alternativo σ1.\n\n**Cómo se elige el caso:**\n- **Caso I** (H0: σ ≤ σ0): se rechaza si S² sale muy grande.\n- **Caso II** (H0: σ ≥ σ0): se rechaza si S² sale muy chico.\n- **Caso III** (H0: σ = σ0): α/2 en cada cola.\n\n**Cómo se resuelve:**\n1. Valor crítico: Sc² = σ0²·χ²/(n−1), con χ²(1−α; ν) en el caso I o χ²(α; ν) en el caso II.\n2. Se compara S² con Sc².\n3. β con la Chi-Cuadrado usando σ1.\n\n**Qué da:** Sc² (y Sc), la condición de rechazo, la decisión y β si se pide.",
     "params": [
      {
       "nombre": "sigma0",
@@ -633,7 +633,7 @@
    {
     "interno": "n_alfa_beta",
     "nombre": "Tamaño de muestra n para α y β",
-    "doc": "n por α y β (García, variante de ensayos). El caso sale de comparar σ1 con σ0.",
+    "doc": "**Para qué sirve:** calcular el n de un ensayo sobre σ que cumpla α (con σ0) y β (con σ1).\n\n**Cuándo usarlo:** «¿cuántas piezas hay que medir para detectar con β = 5 % que el desvío subió a 4?».\n\n**Qué necesitás:** σ0, σ1, α y β.\n\n**Cómo se resuelve:**\n1. El caso sale de comparar σ1 con σ0; R = cociente de las varianzas (mayor sobre menor).\n2. Ecuación de García: a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)); ν = (2/9)(a + √(a²+1))².\n3. n = ν + 1, redondeado hacia arriba.\n\n**Qué da:** n y el valor crítico Sc con ese n.",
     "params": [
      {
       "nombre": "sigma0",
@@ -690,7 +690,7 @@
    {
     "interno": "intervalo",
     "nombre": "Intervalo de confianza",
-    "doc": "IC exacto para p.\n\nr0_alfa: con r = 0, el apunte usa Fb(0/n;B) = α ('apunte'); la guía (III-3 b) usa α/2 ('guia').\nunilateral='superior': fracción máxima, Fb(r/n;B) = α. 'inferior': fracción mínima, Gb(r/n;A) = α.",
+    "doc": "**Para qué sirve:** estimar la proporción p (de defectuosos, de éxitos) con un intervalo de confianza exacto.\n\n**Cuándo usarlo:** «en 80 piezas hubo 6 defectuosas: estime la proporción de defectuosos».\n\n**Qué necesitás:** r (cantidad de éxitos), n y la confianza.\n\n**Cómo se resuelve:**\n1. Se usa la binomial exacta (Fb y Gb), como indica el apunte.\n2. A: el p con el que sacar r o más tiene probabilidad α/2 → Gb(r/n; A) = α/2.\n3. B: el p con el que sacar r o menos tiene probabilidad α/2 → Fb(r/n; B) = α/2.\n4. Se verifica con la F de Snedecor.\n5. Con r = 0: A = 0 y, según el apunte, Fb(0/n; B) = α.\n\n**Qué da:** A y B (o un solo límite si se pide máximo o mínimo).",
     "params": [
      {
       "nombre": "r",
@@ -749,7 +749,7 @@
    {
     "interno": "elegir_aproximacion",
     "nombre": "Elegir aproximación (Normal, Poisson, Mermoz)",
-    "doc": "Normal, Poisson o criterio de Mermoz.",
+    "doc": "**Para qué sirve:** decidir si se aproxima la binomial con la Normal o con Poisson.\n\n**Cuándo usarlo:** antes de calcular un tamaño de muestra con una aproximación.\n\n**Qué necesitás:** n y p.\n\n**Cómo se resuelve:**\n1. Normal si np > 10 y n(1−p) > 10.\n2. Poisson si p ≤ 0,005.\n3. Si se cumplen las dos o ninguna, criterio de Mermoz: n0 = 0,23(1−p)²/p³; si n > n0, Normal; si no, Poisson.\n\n**Qué da:** la aproximación que corresponde.",
     "params": [
      {
       "nombre": "n",
@@ -774,7 +774,7 @@
    {
     "interno": "n_estimar",
     "nombre": "Tamaño de muestra n para estimar p con error e",
-    "doc": "n para estimar p con error e (aproximación Normal con n − 1): n = (Z/e)²·p̂(1−p̂) + 1.",
+    "doc": "**Para qué sirve:** calcular cuántas unidades hay que revisar para estimar p con un error máximo e.\n\n**Cuándo usarlo:** «¿cuántas piezas revisar para estimar la proporción de defectuosos con un error de 0,03?».\n\n**Qué necesitás:** e, la confianza y una estimación previa p̂ (si no hay, 0,5, que es el peor caso).\n\n**Cómo se resuelve:**\n1. Aproximación Normal: n = (Z(1−α/2)/e)²·p̂(1−p̂) + 1.\n2. n se redondea hacia arriba.\n\n**Qué da:** n y cuántas unidades faltan.",
     "params": [
      {
       "nombre": "e",
@@ -817,7 +817,7 @@
    {
     "interno": "n_relacion",
     "nombre": "Tamaño de muestra n por relación entre límites R",
-    "doc": "n para que la relación entre límites del intervalo de p sea R = B/A (guía III-15 d).\n\nmetodo='normal': n = [(R + 1)·Z(1−α/2)/(R − 1)]²·(1/p̂ − 1) + 1\nmetodo='poisson': si p̂ < 0,5, r = n·p̂ con R = χ²(1−α/2; 2r+2)/χ²(α/2; 2r);\n  si p̂ ≥ 0,5 se trabaja con los fracasos: R = (2n − χ²(α/2; 2n(1−p̂)))/(2n − χ²(1−α/2; 2n(1−p̂)+2)).\n  Se prueban valores de n hasta alcanzar R.",
+    "doc": "**Para qué sirve:** calcular el n para que el intervalo de p tenga una relación R = B/A entre sus límites.\n\n**Cuándo usarlo:** «¿qué n hace falta para que el límite superior sea a lo sumo el triple del inferior?».\n\n**Qué necesitás:** R, la confianza, una estimación p̂ y el método (Normal o Poisson).\n\n**Cómo se resuelve:**\n1. Normal: n = [(R + 1)·Z(1−α/2)/(R − 1)]²·(1/p̂ − 1) + 1.\n2. Poisson: se prueban valores hasta que el cociente de las χ² alcanza R.\n\n**Qué da:** n.",
     "params": [
      {
       "nombre": "R",
@@ -863,7 +863,7 @@
    {
     "interno": "ensayo",
     "nombre": "Ensayo de hipótesis",
-    "doc": "Ensayo exacto. caso 'I': H0 p ≤ p0 (rechazo si r ≥ rc); 'II': H0 p ≥ p0 (rechazo si r ≤ rc).",
+    "doc": "**Para qué sirve:** decidir si la proporción p cumple lo que se afirma, con la binomial exacta.\n\n**Cuándo usarlo:** «el proveedor asegura a lo sumo 5 % de defectuosos: en 100 hubo 9, ¿se rechaza el lote?».\n\n**Qué necesitás:** p0, el caso, α y n. Para decidir, r. Para β, el valor alternativo p1.\n\n**Cómo se elige el caso:**\n- **Caso I** (H0: p ≤ p0): se rechaza con muchos éxitos; rc es el menor r con Gb(r/n; p0) ≤ α.\n- **Caso II** (H0: p ≥ p0): se rechaza con pocos éxitos; rc es el mayor r con Fb(r/n; p0) ≤ α.\n- **Caso III** (H0: p = p0): α/2 en cada cola.\n\n**Cómo se resuelve:**\n1. Se busca rc probando valores de r en la binomial.\n2. Se compara r con rc.\n3. β con la binomial usando p1.\n\n**Qué da:** rc, el α real, la decisión y β si se pide.",
     "params": [
      {
       "nombre": "p0",
@@ -941,7 +941,7 @@
    {
     "interno": "alfa_posteriori",
     "nombre": "Riesgo a posteriori α*",
-    "doc": "",
+    "doc": "**Para qué sirve:** calcular el riesgo a posteriori α*: el α más chico con el que se rechazaría H0 con la muestra obtenida.\n\n**Cuándo usarlo:** «¿con qué riesgo se puede afirmar que hay más de 10 % de defectuosos?».\n\n**Qué necesitás:** p0, n, r y el caso.\n\n**Cómo se resuelve:**\n1. Caso I: α* = Gb(r/n; p0), la probabilidad de r o más si p = p0.\n2. Caso II: α* = Fb(r/n; p0), la probabilidad de r o menos.\n\n**Qué da:** α*. Con cualquier α ≥ α* se rechaza H0.",
     "params": [
      {
       "nombre": "p0",
@@ -988,7 +988,7 @@
    {
     "interno": "plan_exacto",
     "nombre": "Plan de muestreo exacto (n; rc)",
-    "doc": "Plan (n, rc) exacto que cumple α real ≤ α y β real ≤ β.\n\ncriterio='guia' (por defecto): entre todos los (n, rc) que cumplen, el que minimiza |α real − α| + |β real − β|\n  (la \"solución óptima\" de la guía; reproduce III-10, 11c, 12, 14, 16, 17, 22 y 26).\n  Busca hasta n_hasta (por defecto 1,5 × el n mínimo + 50).\ncriterio='minimo': el primer n que cumple.",
+    "doc": "**Para qué sirve:** diseñar un plan de muestreo (n; rc) con la binomial exacta que cumpla α y β.\n\n**Cuándo usarlo:** «diseñe un plan que acepte lotes con 2 % de defectuosos con α = 5 % y rechace los de 8 % con β = 10 %».\n\n**Qué necesitás:** p0, p1, α y β.\n\n**Cómo se resuelve:**\n1. El caso sale de comparar p1 con p0.\n2. Se prueba n = 1, 2, 3, …: para cada n se calcula el rc exacto y se verifica que α real ≤ α y β real ≤ β.\n3. La guía toma como «solución óptima» el plan cuyos α y β reales quedan más cerca de los pedidos.\n\n**Qué da:** n, rc, α real y β real, y también el primer n que cumple.",
     "params": [
      {
       "nombre": "p0",
@@ -1062,7 +1062,7 @@
    {
     "interno": "n_normal",
     "nombre": "Plan por aproximación Normal (n; rc)",
-    "doc": "n por aproximación Normal; luego rc exacto con ese n.",
+    "doc": "**Para qué sirve:** calcular un plan (n; rc) con la aproximación Normal.\n\n**Cuándo usarlo:** cuando la aproximación que corresponde es la Normal (np > 10 y n(1−p) > 10).\n\n**Qué necesitás:** p0, p1, α y β.\n\n**Cómo se resuelve:**\n1. n = [(Z(1−α)√(p0q0) + Z(1−β)√(p1q1))/(p1 − p0)]², redondeado hacia arriba.\n2. Con ese n, rc se busca con la binomial exacta.\n\n**Qué da:** n, rc y el β real.",
     "params": [
      {
       "nombre": "p0",
@@ -1105,7 +1105,7 @@
    {
     "interno": "n_poisson",
     "nombre": "Plan por aproximación de Poisson (n; rc)",
-    "doc": "n por aproximación de Poisson con la ecuación de García (apunte, Ensayos de Hipótesis, pp. 46‑47).\n\nvariante='libro' (por defecto) usa la \"a\" que el apunte da para cada caso:\n  caso I  (p1 > p0, R = p1/p0): a = (Z(1−β) + Z(1−α)·∛R) / (2(∛R − 1)); ν = 2·rc.\n  caso II (p1 < p0, R = p0/p1): a = (Z(1−α) + Z(1−β)·∛R) / (2(∛R − 1)); ν = 2·rc + 2.\n('poisson' o 'varianza' fuerzan una de las dos fórmulas para los dos casos.)\nredondeo_rc='libro': el apunte no dice cómo redondear rc; la guía (III‑11c, 17, 22a y 22b) toma\n  rc = ⌊ν/2⌋ en el caso I y rc = ⌈(ν−2)/2⌉ en el caso II. Con ese ν se calcula n (el mayor de los dos)\n  y después se informa el rc crítico para el n obtenido, como hace la guía.",
+    "doc": "**Para qué sirve:** calcular un plan (n; rc) con la aproximación de Poisson (p chico).\n\n**Cuándo usarlo:** cuando la aproximación que corresponde es Poisson (p ≤ 0,005 o por Mermoz).\n\n**Qué necesitás:** p0, p1, α y β.\n\n**Cómo se resuelve:**\n1. R = cociente entre p1 y p0 (mayor sobre menor).\n2. Ecuación de García (apunte, pp. 46-47) para ν.\n3. rc sale de ν; n = máx de los dos cocientes χ²/(2p).\n4. Con ese n, se informa el rc crítico exacto.\n\n**Qué da:** ν, n y rc.",
     "params": [
      {
       "nombre": "p0",
@@ -1173,7 +1173,7 @@
    {
     "interno": "aql_ltpd",
     "nombre": "AQL (p0) y LTPD (p1) de un plan",
-    "doc": "Para un plan (n, rc) de caso I: AQL con Gb(rc/n;p0) = α y LTPD con Fb(rc−1/n;p1) = β.",
+    "doc": "**Para qué sirve:** dado un plan (n; rc), calcular el AQL (p0) y el LTPD (p1).\n\n**Cuándo usarlo:** «para el plan n = 125, rc = 4, ¿qué calidad acepta con α = 5 % y cuál rechaza con β = 10 %?».\n\n**Qué necesitás:** n, rc, α y β.\n\n**Cómo se resuelve:**\n1. AQL: el p con el que el plan rechaza con probabilidad α → Gb(rc/n; p0) = α.\n2. LTPD: el p con el que el plan acepta con probabilidad β → Fb(rc−1/n; p1) = β.\n\n**Qué da:** AQL y LTPD.",
     "params": [
      {
       "nombre": "n",

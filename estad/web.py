@@ -12,6 +12,7 @@ import os
 from . import meta, regresion
 from .__main__ import MODULOS, TEMAS
 from .core import RECHAZA, fmt
+from .explicaciones import explicacion
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -36,7 +37,7 @@ def catalogo() -> str:
             calculos.append({
                 "interno": interno,
                 "nombre": visible,
-                "doc": inspect.getdoc(func) or "",
+                "doc": explicacion(func),
                 "params": [{
                     "nombre": p.name,
                     "simbolo": meta.SIMBOLOS.get(p.name, p.name),

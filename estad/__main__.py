@@ -60,7 +60,8 @@ def _valor(txt: str):
 
 def _pedir_args(func):
     args = {}
-    print(inspect.getdoc(func) or "")
+    from .explicaciones import explicacion, texto_plano
+    print(texto_plano(explicacion(func)))
     print("(Enter = valor por defecto / no aplica. Listas: 3,8 4,1 5 o 3.8 4.1 5. Tablas: filas separadas por ';')")
     for nombre, par in inspect.signature(func).parameters.items():
         if nombre == "self":

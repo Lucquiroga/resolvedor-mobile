@@ -205,7 +205,8 @@ function verCalculo(i, interno) {
   }
 
   vista.replaceChildren(
-    c.doc ? el("details", { class: "doc" }, el("summary", {}, "Qué hace este cálculo"), c.doc) : "",
+    c.doc ? el("details", { class: "doc" }, el("summary", {}, "Qué hace este cálculo"),
+      el("div", { class: "doc-texto", html: markdown(c.doc).html })) : "",
     el("div", { class: "fila-botones" },
       el("button", { class: "boton chico", type: "button", onclick: () => abrirGuia(interno.split("→ ").pop()) }, "Ver en la guía"),
       el("button", { class: "boton chico", type: "button", onclick: () => {

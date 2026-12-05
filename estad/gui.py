@@ -18,11 +18,13 @@ if __package__ in (None, ""):
     from estad.__main__ import TEMAS
     from estad.core import RECHAZA, fmt
     from estad.meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
+    from estad.explicaciones import explicacion, texto_plano
 else:
     from . import meta
     from .__main__ import TEMAS
     from .core import RECHAZA, fmt
     from .meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
+    from .explicaciones import explicacion, texto_plano
 
 
 COLOR_FONDO = "#f4f5f7"
@@ -185,7 +187,7 @@ class App(tk.Tk):
         params, func = self._parametros()
         self.actual = f"{self.tema.current()}|{self._interno()}"
         propios = self.memoria.get(self.actual, {})
-        doc = inspect.getdoc(func) or ""
+        doc = texto_plano(explicacion(func))
         self.doc.configure(text=doc)
         fn = self._interno().split("→ ")[-1]
         fila = 0
