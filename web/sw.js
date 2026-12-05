@@ -3,10 +3,10 @@
  * Los cálculos son JavaScript (js/): no hace falta nada más para usarla sin conexión.
  * Subir VERSION cuando cambie la lista de archivos, y el ?v= de app.js y estilos.css en index.html en cada cambio.
  */
-const VERSION = "estad-shell-v3";
+const VERSION = "estad-shell-v4";
 const ARCHIVOS = [
   "./", "index.html", "app.js", "estilos.css", "manifest.webmanifest",
-  "catalogo.json", "examenes.json", "firmas.json", "diagnostico.json",
+  "catalogo.json", "examenes.json", "firmas.json", "diagnostico.json", "planteo.json",
   "js/core.js", "js/media.js", "js/varianza.js", "js/bernoulli.js", "js/comp_varianzas.js", "js/comp_medias.js",
   "js/chi2.js", "js/regresion.js", "js/estad.js", "js/yaml.js",
   "icono-192.png", "icono-512.png", "apple-touch-icon.png",

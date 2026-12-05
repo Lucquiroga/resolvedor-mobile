@@ -1,0 +1,2426 @@
+{
+ "inicio": "inicio",
+ "modulos": [
+  "media",
+  "varianza",
+  "bernoulli",
+  "comp_varianzas",
+  "comp_medias",
+  "chi2",
+  "regresion"
+ ],
+ "nodos": {
+  "m_ens_dir_opt": {
+   "pregunta": "Control o recepción: ¿qué sería NO cumplir?",
+   "ayuda": "Pensá qué te preocupa detectar: eso va en H1. H0 es «está todo bien».",
+   "opciones": [
+    {
+     "texto": "Que μ real sea MAYOR que μ0 (ej.: impurezas, consumo, tiempo de espera, peso de más)",
+     "porque": "Con criterio optimista H0 supone que se cumple: μ ≤ μ0. Se rechaza solo si la muestra da un valor bastante mayor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    },
+    {
+     "texto": "Que μ real sea MENOR que μ0 (ej.: contenido neto, resistencia, duración, rendimiento)",
+     "porque": "Con criterio optimista H0 supone que se cumple: μ ≥ μ0. Se rechaza solo si la muestra da un valor bastante menor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    }
+   ]
+  },
+  "m_ens_dir_pes": {
+   "pregunta": "Inversión o cambio: ¿qué tendría que pasar para que convenga?",
+   "ayuda": "Lo que justificaría gastar plata o cambiar va en H1: hay que probarlo.",
+   "opciones": [
+    {
+     "texto": "Que μ sea MAYOR que μ0 (ej.: rinde, produce o dura más)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: μ ≤ μ0. Solo se invierte si la muestra prueba que es mayor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    },
+    {
+     "texto": "Que μ sea MENOR que μ0 (ej.: cuesta, consume o tarda menos)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: μ ≥ μ0. Solo se invierte si la muestra prueba que es menor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    }
+   ]
+  },
+  "m_ens_dir_luz": {
+   "pregunta": "«A la luz de los datos»: ¿cómo salió la muestra respecto de μ0?",
+   "ayuda": "Compará x̄, S² o p̂ = r/n con el valor del enunciado.",
+   "opciones": [
+    {
+     "texto": "El estimador de la muestra salió MAYOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «mayor».",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": ""
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    },
+    {
+     "texto": "Salió MENOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": ""
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    }
+   ]
+  },
+  "m_ens_crit": {
+   "pregunta": "¿Desde qué punto de vista se plantea el ensayo?",
+   "ayuda": "Releé el contexto del enunciado: quién decide y qué está en juego.",
+   "opciones": [
+    {
+     "texto": "Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)",
+     "porque": "Control o recepción → criterio optimista: H0 supone que cumple.",
+     "ir": "m_ens_dir_opt"
+    },
+    {
+     "texto": "Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)",
+     "porque": "Inversión → criterio pesimista: H0 supone que no conviene.",
+     "ir": "m_ens_dir_pes"
+    },
+    {
+     "texto": "Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
+     "porque": "Sin criterio claro y con la muestra a la vista → «a la luz de los datos».",
+     "ir": "m_ens_dir_luz"
+    },
+    {
+     "texto": "Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
+     "porque": "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones casi nunca tiene sentido.",
+     "fin": {
+      "modulo": "media",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) μ = μ0   H1) μ ≠ μ0",
+       "Bilateral a priori: se rechaza si se aleja para cualquier lado.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "criterio": ""
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N).",
+       "Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`)."
+      ]
+     }
+    }
+   ]
+  },
+  "m_beta_dir_opt": {
+   "pregunta": "Control o recepción: ¿qué sería NO cumplir? (para calcular β)",
+   "ayuda": "Pensá qué te preocupa detectar: eso va en H1. H0 es «está todo bien».",
+   "opciones": [
+    {
+     "texto": "Que μ real sea MAYOR que μ0 (ej.: impurezas, consumo, tiempo de espera, peso de más)",
+     "porque": "Con criterio optimista H0 supone que se cumple: μ ≤ μ0. Se rechaza solo si la muestra da un valor bastante mayor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    },
+    {
+     "texto": "Que μ real sea MENOR que μ0 (ej.: contenido neto, resistencia, duración, rendimiento)",
+     "porque": "Con criterio optimista H0 supone que se cumple: μ ≥ μ0. Se rechaza solo si la muestra da un valor bastante menor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    }
+   ]
+  },
+  "m_beta_dir_pes": {
+   "pregunta": "Inversión o cambio: ¿qué tendría que pasar para que convenga? (para calcular β)",
+   "ayuda": "Lo que justificaría gastar plata o cambiar va en H1: hay que probarlo.",
+   "opciones": [
+    {
+     "texto": "Que μ sea MAYOR que μ0 (ej.: rinde, produce o dura más)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: μ ≤ μ0. Solo se invierte si la muestra prueba que es mayor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    },
+    {
+     "texto": "Que μ sea MENOR que μ0 (ej.: cuesta, consume o tarda menos)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: μ ≥ μ0. Solo se invierte si la muestra prueba que es menor.",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    }
+   ]
+  },
+  "m_beta_dir_luz": {
+   "pregunta": "«A la luz de los datos»: ¿cómo salió la muestra respecto de μ0? (para calcular β)",
+   "ayuda": "Compará x̄, S² o p̂ = r/n con el valor del enunciado.",
+   "opciones": [
+    {
+     "texto": "El estimador de la muestra salió MAYOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «mayor».",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≤ μ0   H1) μ > μ0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    },
+    {
+     "texto": "Salió MENOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ ≥ μ0   H1) μ < μ0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    }
+   ]
+  },
+  "m_beta_crit": {
+   "pregunta": "¿Desde qué punto de vista se plantea el ensayo? (para calcular β)",
+   "ayuda": "Releé el contexto del enunciado: quién decide y qué está en juego.",
+   "opciones": [
+    {
+     "texto": "Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)",
+     "porque": "Control o recepción → criterio optimista: H0 supone que cumple.",
+     "ir": "m_beta_dir_opt"
+    },
+    {
+     "texto": "Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)",
+     "porque": "Inversión → criterio pesimista: H0 supone que no conviene.",
+     "ir": "m_beta_dir_pes"
+    },
+    {
+     "texto": "Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
+     "porque": "Sin criterio claro y con la muestra a la vista → «a la luz de los datos».",
+     "ir": "m_beta_dir_luz"
+    },
+    {
+     "texto": "Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
+     "porque": "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones casi nunca tiene sentido.",
+     "fin": {
+      "modulo": "media",
+      "interno": "beta",
+      "planteo": [
+       "H0) μ = μ0   H1) μ ≠ μ0",
+       "Bilateral a priori: se rechaza si se aleja para cualquier lado.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III"
+      },
+      "consejos": [
+       "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo. Cargá `mu1` (el valor real supuesto). β necesita σ conocido: con σ desconocido el apunte no lo desarrolla."
+      ]
+     }
+    }
+   ]
+  },
+  "media_obj": {
+   "pregunta": "¿Qué te piden sobre la media?",
+   "ayuda": "Buscá el verbo de la pregunta: estimar, cuántos, ¿se puede asegurar?, probabilidad de detectar…",
+   "opciones": [
+    {
+     "texto": "Estimar entre qué valores está la media (límites de confianza)",
+     "porque": "«Estimar» o «entre qué valores» → intervalo bilateral: α/2 en cada cola.",
+     "fin": {
+      "modulo": "media",
+      "interno": "intervalo",
+      "planteo": [
+       "P(A ≤ μ ≤ B) = 1 − α, con A y B = x̄ ∓ e."
+      ],
+      "cargar": {
+       "unilateral": ""
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N)."
+      ]
+     }
+    },
+    {
+     "texto": "El valor MÍNIMO que se puede garantizar",
+     "porque": "«Como mínimo» → un solo límite (inferior): todo α en una cola, cuantil 1 − α.",
+     "fin": {
+      "modulo": "media",
+      "interno": "intervalo",
+      "planteo": [
+       "P(μ ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "inferior"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N)."
+      ]
+     }
+    },
+    {
+     "texto": "El valor MÁXIMO (como mucho, a lo sumo)",
+     "porque": "«Como máximo» → un solo límite (superior): todo α en una cola, cuantil 1 − α.",
+     "fin": {
+      "modulo": "media",
+      "interno": "intervalo",
+      "planteo": [
+       "P(μ ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "superior"
+      },
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N)."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar el TOTAL de un lote (la suma de todos los valores)",
+     "porque": "El total es N·μ: se estima la media con población finita y se multiplican los límites por N.",
+     "fin": {
+      "modulo": "media",
+      "interno": "intervalo",
+      "planteo": [
+       "P(N·A ≤ τ ≤ N·B) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": ""
+      },
+      "consejos": [
+       "Cargá `N`. Mirá `A_total` y `B_total`.",
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántos datos hacen falta para un error de ±e?",
+     "porque": "El error es la semiamplitud del intervalo: se despeja n de e = Z·σ/√n (o t·S/√n, iterando).",
+     "fin": {
+      "modulo": "media",
+      "interno": "n_para_error",
+      "planteo": [
+       "n = (Z(1−α/2)·σ/e)², hacia arriba."
+      ],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta.",
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1.",
+       "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N)."
+      ]
+     }
+    },
+    {
+     "texto": "¿Se puede afirmar / asegurar / aconsejar algo sobre la media? (ensayo)",
+     "porque": "«¿Se puede asegurar…?» → ensayo de hipótesis a priori (valor crítico x̄c).",
+     "ir": "m_ens_crit"
+    },
+    {
+     "texto": "La probabilidad de detectar (o de no detectar) si la media real fuera μ1 (β y potencia)",
+     "porque": "β = probabilidad de no rechazar H0 cuando es falsa; depende del caso del ensayo.",
+     "ir": "m_beta_crit"
+    },
+    {
+     "texto": "¿Qué n hace falta para detectar μ1 con probabilidad 1 − β?",
+     "porque": "Se igualan los dos valores críticos (desde μ0 con α y desde μ1 con β) y se despeja n.",
+     "fin": {
+      "modulo": "media",
+      "interno": "n_alfa_beta",
+      "planteo": [
+       "n = [(Z(1−α) + Z(1−β))·σ/(μ1 − μ0)]², hacia arriba."
+      ],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta.",
+       "`caso: auto` elige I o II según μ1 > μ0 o μ1 < μ0; si el ensayo es bilateral, cargá `caso: III`."
+      ]
+     }
+    },
+    {
+     "texto": "¿Con qué riesgo se podría afirmar lo que muestra la muestra? (α* a posteriori)",
+     "porque": "α* es la probabilidad de obtener un x̄ tan extremo si H0 fuera cierta.",
+     "fin": {
+      "modulo": "media",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "Se rechazaría H0 con cualquier α mayor que α*."
+      ],
+      "cargar": {},
+      "consejos": [
+       "¿σ o S? Si el enunciado da el desvío poblacional («registros históricos», «σ conocido», «puede considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` y se usa t con ν = n − 1."
+      ]
+     }
+    }
+   ]
+  },
+  "v_ens_dir_opt": {
+   "pregunta": "Control o recepción: ¿qué sería NO cumplir?",
+   "ayuda": "Pensá qué te preocupa detectar: eso va en H1. H0 es «está todo bien».",
+   "opciones": [
+    {
+     "texto": "Que σ² real sea MAYOR que σ0² (ej.: la variabilidad supera lo permitido por la especificación)",
+     "porque": "Con criterio optimista H0 supone que se cumple: σ² ≤ σ0². Se rechaza solo si la muestra da un valor bastante mayor.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≤ σ0²   H1) σ² > σ0²",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    },
+    {
+     "texto": "Que σ² real sea MENOR que σ0² (ej.: hace falta cierta dispersión mínima (es raro))",
+     "porque": "Con criterio optimista H0 supone que se cumple: σ² ≥ σ0². Se rechaza solo si la muestra da un valor bastante menor.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≥ σ0²   H1) σ² < σ0²",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    }
+   ]
+  },
+  "v_ens_dir_pes": {
+   "pregunta": "Inversión o cambio: ¿qué tendría que pasar para que convenga?",
+   "ayuda": "Lo que justificaría gastar plata o cambiar va en H1: hay que probarlo.",
+   "opciones": [
+    {
+     "texto": "Que σ² sea MAYOR que σ0² (ej.: más dispersión conviene (es raro))",
+     "porque": "Con criterio pesimista H0 supone que no conviene: σ² ≤ σ0². Solo se invierte si la muestra prueba que es mayor.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≤ σ0²   H1) σ² > σ0²",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    },
+    {
+     "texto": "Que σ² sea MENOR que σ0² (ej.: la máquina o el método nuevo es más parejo)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: σ² ≥ σ0². Solo se invierte si la muestra prueba que es menor.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≥ σ0²   H1) σ² < σ0²",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    }
+   ]
+  },
+  "v_ens_dir_luz": {
+   "pregunta": "«A la luz de los datos»: ¿cómo salió la muestra respecto de σ0²?",
+   "ayuda": "Compará x̄, S² o p̂ = r/n con el valor del enunciado.",
+   "opciones": [
+    {
+     "texto": "El estimador de la muestra salió MAYOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «mayor».",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≤ σ0²   H1) σ² > σ0²",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": ""
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    },
+    {
+     "texto": "Salió MENOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² ≥ σ0²   H1) σ² < σ0²",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": ""
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    }
+   ]
+  },
+  "v_ens_crit": {
+   "pregunta": "¿Desde qué punto de vista se plantea el ensayo?",
+   "ayuda": "Releé el contexto del enunciado: quién decide y qué está en juego.",
+   "opciones": [
+    {
+     "texto": "Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)",
+     "porque": "Control o recepción → criterio optimista: H0 supone que cumple.",
+     "ir": "v_ens_dir_opt"
+    },
+    {
+     "texto": "Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)",
+     "porque": "Inversión → criterio pesimista: H0 supone que no conviene.",
+     "ir": "v_ens_dir_pes"
+    },
+    {
+     "texto": "Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
+     "porque": "Sin criterio claro y con la muestra a la vista → «a la luz de los datos».",
+     "ir": "v_ens_dir_luz"
+    },
+    {
+     "texto": "Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
+     "porque": "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones casi nunca tiene sentido.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ² = σ0²   H1) σ² ≠ σ0²",
+       "Bilateral a priori: se rechaza si se aleja para cualquier lado.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "criterio": ""
+      },
+      "consejos": [
+       "El ensayo es sobre σ²: cargá σ0 y S, el programa los eleva al cuadrado.",
+       "Si te piden β, cargá además `sigma1`."
+      ]
+     }
+    }
+   ]
+  },
+  "var_obj": {
+   "pregunta": "¿Qué te piden sobre la variabilidad?",
+   "ayuda": "Variabilidad, dispersión, uniformidad, «más parejo» → todo es sobre σ o σ².",
+   "opciones": [
+    {
+     "texto": "Estimar entre qué valores está la varianza o el desvío",
+     "porque": "Intervalo bilateral con la Chi-Cuadrado: (n−1)S²/σ² ~ χ² con ν = n − 1.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "intervalo",
+      "planteo": [
+       "A = (n−1)S²/χ²(1−α/2; ν); B = (n−1)S²/χ²(α/2; ν)."
+      ],
+      "cargar": {
+       "unilateral": ""
+      },
+      "consejos": [
+       "Cargá `sobre: desvio` si el enunciado habla de σ, o `sobre: varianza` si habla de σ²."
+      ]
+     }
+    },
+    {
+     "texto": "El desvío o la varianza MÁXIMA (con riesgo α)",
+     "porque": "«Máximo» → un solo límite superior: B = (n−1)S²/χ²(α; ν).",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "intervalo",
+      "planteo": [
+       "P(σ² ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "superior"
+      },
+      "consejos": [
+       "Cargá `sobre: desvio` si el enunciado habla de σ, o `sobre: varianza` si habla de σ²."
+      ]
+     }
+    },
+    {
+     "texto": "El desvío o la varianza MÍNIMA",
+     "porque": "«Mínimo» → un solo límite inferior: A = (n−1)S²/χ²(1−α; ν).",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "intervalo",
+      "planteo": [
+       "P(σ² ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "inferior"
+      },
+      "consejos": [
+       "Cargá `sobre: desvio` si el enunciado habla de σ, o `sobre: varianza` si habla de σ²."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántos datos para que el límite superior sea R veces el inferior?",
+     "porque": "Con varianzas la precisión se mide con la relación R = B/A; ν sale de la ecuación de García.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "n_relacion",
+      "planteo": [
+       "ν = (2/9)(a + √(a² + 1))²; n = ν + 1, hacia arriba."
+      ],
+      "cargar": {},
+      "consejos": [
+       "Si R es sobre el desvío, cargá `sobre: desvio` y el programa lo eleva al cuadrado.",
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
+     "texto": "¿La variabilidad supera lo permitido? ¿Es más pareja? (ensayo)",
+     "porque": "«¿Se puede asegurar…?» sobre σ → ensayo con la Chi-Cuadrado (valor crítico Sc²).",
+     "ir": "v_ens_crit"
+    },
+    {
+     "texto": "¿Qué n hace falta para detectar σ1 con probabilidad 1 − β?",
+     "porque": "Se usa García con a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) y R = σ1²/σ0² (o al revés).",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "n_alfa_beta",
+      "planteo": [
+       "n = ν + 1, hacia arriba."
+      ],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    }
+   ]
+  },
+  "una_param": {
+   "pregunta": "¿La pregunta es sobre el promedio o sobre la variabilidad?",
+   "ayuda": "",
+   "opciones": [
+    {
+     "texto": "Sobre el promedio (o «un X % más» de algo que se mide)",
+     "porque": "Valores medidos y pregunta sobre el promedio → Tema I (media).",
+     "ir": "media_obj"
+    },
+    {
+     "texto": "Sobre la variabilidad, el desvío o lo «parejo» de los valores",
+     "porque": "Valores medidos y pregunta sobre la dispersión → Tema II (varianza).",
+     "ir": "var_obj"
+    }
+   ]
+  },
+  "b_ens_dir_opt": {
+   "pregunta": "Control o recepción: ¿qué sería NO cumplir?",
+   "ayuda": "Pensá qué te preocupa detectar: eso va en H1. H0 es «está todo bien».",
+   "opciones": [
+    {
+     "texto": "Que p real sea MAYOR que p0 (ej.: porcentaje de defectuosos, de fallas, de reclamos)",
+     "porque": "Con criterio optimista H0 supone que se cumple: p ≤ p0. Se rechaza solo si la muestra da un valor bastante mayor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    },
+    {
+     "texto": "Que p real sea MENOR que p0 (ej.: porcentaje de aprobados, de clientes satisfechos, de piezas buenas)",
+     "porque": "Con criterio optimista H0 supone que se cumple: p ≥ p0. Se rechaza solo si la muestra da un valor bastante menor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "optimista"
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    }
+   ]
+  },
+  "b_ens_dir_pes": {
+   "pregunta": "Inversión o cambio: ¿qué tendría que pasar para que convenga?",
+   "ayuda": "Lo que justificaría gastar plata o cambiar va en H1: hay que probarlo.",
+   "opciones": [
+    {
+     "texto": "Que p sea MAYOR que p0 (ej.: la campaña aumenta el porcentaje de interesados o de compradores)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: p ≤ p0. Solo se invierte si la muestra prueba que es mayor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    },
+    {
+     "texto": "Que p sea MENOR que p0 (ej.: el método nuevo baja el porcentaje de defectuosos)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: p ≥ p0. Solo se invierte si la muestra prueba que es menor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": "pesimista"
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    }
+   ]
+  },
+  "b_ens_dir_luz": {
+   "pregunta": "«A la luz de los datos»: ¿cómo salió la muestra respecto de p0?",
+   "ayuda": "Compará x̄, S² o p̂ = r/n con el valor del enunciado.",
+   "opciones": [
+    {
+     "texto": "El estimador de la muestra salió MAYOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «mayor».",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "criterio": ""
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    },
+    {
+     "texto": "Salió MENOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "criterio": ""
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    }
+   ]
+  },
+  "b_ens_crit": {
+   "pregunta": "¿Desde qué punto de vista se plantea el ensayo?",
+   "ayuda": "Releé el contexto del enunciado: quién decide y qué está en juego.",
+   "opciones": [
+    {
+     "texto": "Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)",
+     "porque": "Control o recepción → criterio optimista: H0 supone que cumple.",
+     "ir": "b_ens_dir_opt"
+    },
+    {
+     "texto": "Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)",
+     "porque": "Inversión → criterio pesimista: H0 supone que no conviene.",
+     "ir": "b_ens_dir_pes"
+    },
+    {
+     "texto": "Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
+     "porque": "Sin criterio claro y con la muestra a la vista → «a la luz de los datos».",
+     "ir": "b_ens_dir_luz"
+    },
+    {
+     "texto": "Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
+     "porque": "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones casi nunca tiene sentido.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) p = p0   H1) p ≠ p0",
+       "Bilateral a priori: se rechaza si se aleja para cualquier lado.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "criterio": ""
+      },
+      "consejos": [
+       "Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
+       "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."
+      ]
+     }
+    }
+   ]
+  },
+  "b_post_dir_opt": {
+   "pregunta": "Control o recepción: ¿qué sería NO cumplir? (para α*)",
+   "ayuda": "Pensá qué te preocupa detectar: eso va en H1. H0 es «está todo bien».",
+   "opciones": [
+    {
+     "texto": "Que p real sea MAYOR que p0 (ej.: porcentaje de defectuosos, de fallas, de reclamos)",
+     "porque": "Con criterio optimista H0 supone que se cumple: p ≤ p0. Se rechaza solo si la muestra da un valor bastante mayor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    },
+    {
+     "texto": "Que p real sea MENOR que p0 (ej.: porcentaje de aprobados, de clientes satisfechos, de piezas buenas)",
+     "porque": "Con criterio optimista H0 supone que se cumple: p ≥ p0. Se rechaza solo si la muestra da un valor bastante menor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "Criterio optimista (control o recepción): H0 supone que el proceso o el lote cumple.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    }
+   ]
+  },
+  "b_post_dir_pes": {
+   "pregunta": "Inversión o cambio: ¿qué tendría que pasar para que convenga? (para α*)",
+   "ayuda": "Lo que justificaría gastar plata o cambiar va en H1: hay que probarlo.",
+   "opciones": [
+    {
+     "texto": "Que p sea MAYOR que p0 (ej.: la campaña aumenta el porcentaje de interesados o de compradores)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: p ≤ p0. Solo se invierte si la muestra prueba que es mayor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    },
+    {
+     "texto": "Que p sea MENOR que p0 (ej.: el método nuevo baja el porcentaje de defectuosos)",
+     "porque": "Con criterio pesimista H0 supone que no conviene: p ≥ p0. Solo se invierte si la muestra prueba que es menor.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "Criterio pesimista (inversión): H0 supone que no conviene; lo que hay que probar va en H1.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    }
+   ]
+  },
+  "b_post_dir_luz": {
+   "pregunta": "«A la luz de los datos»: ¿cómo salió la muestra respecto de p0? (para α*)",
+   "ayuda": "Compará x̄, S² o p̂ = r/n con el valor del enunciado.",
+   "opciones": [
+    {
+     "texto": "El estimador de la muestra salió MAYOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «mayor».",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≤ p0   H1) p > p0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    },
+    {
+     "texto": "Salió MENOR que el valor de referencia",
+     "porque": "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p ≥ p0   H1) p < p0",
+       "«A la luz de los datos»: unilateral hacia donde apunta la muestra.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    }
+   ]
+  },
+  "b_post_crit": {
+   "pregunta": "¿Desde qué punto de vista se plantea el ensayo? (para α*)",
+   "ayuda": "Releé el contexto del enunciado: quién decide y qué está en juego.",
+   "opciones": [
+    {
+     "texto": "Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)",
+     "porque": "Control o recepción → criterio optimista: H0 supone que cumple.",
+     "ir": "b_post_dir_opt"
+    },
+    {
+     "texto": "Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)",
+     "porque": "Inversión → criterio pesimista: H0 supone que no conviene.",
+     "ir": "b_post_dir_pes"
+    },
+    {
+     "texto": "Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
+     "porque": "Sin criterio claro y con la muestra a la vista → «a la luz de los datos».",
+     "ir": "b_post_dir_luz"
+    },
+    {
+     "texto": "Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
+     "porque": "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones casi nunca tiene sentido.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "alfa_posteriori",
+      "planteo": [
+       "H0) p = p0   H1) p ≠ p0",
+       "Bilateral a priori: se rechaza si se aleja para cualquier lado.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III"
+      },
+      "consejos": [
+       "α* = Gb(r/n; p0) en el caso I o Fb(r/n; p0) en el caso II."
+      ]
+     }
+    }
+   ]
+  },
+  "bern_plan": {
+   "pregunta": "¿Cómo te piden armar el plan de muestreo (n y rc para α y β)?",
+   "ayuda": "",
+   "opciones": [
+    {
+     "texto": "Exacto, con la binomial (o no dice nada)",
+     "porque": "Se buscan n y rc que cumplan a la vez Gb(rc/n; p0) ≤ α y Fb(rc − 1/n; p1) ≤ β.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "plan_exacto",
+      "planteo": [
+       "H0) p ≤ p0 (AQL, riesgo del proveedor α)   H1) p = p1 (LTPD, riesgo del comprador β)."
+      ],
+      "cargar": {},
+      "consejos": [
+       "«Se acepta si r ≤ c» significa rc = c + 1."
+      ]
+     }
+    },
+    {
+     "texto": "Por aproximación Normal",
+     "porque": "n = [(Z(1−α)√(p0q0) + Z(1−β)√(p1q1))/(p1 − p0)]² y después rc exacto con ese n.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "n_normal",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
+     "texto": "Por aproximación de Poisson",
+     "porque": "Se usa García con R = p1/p0 para hallar rc y después n = máx de las dos ecuaciones (apunte, pp. 46-47).",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "n_poisson",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    }
+   ]
+  },
+  "bern_obj": {
+   "pregunta": "¿Qué te piden sobre la proporción?",
+   "ayuda": "Se cuenta cuántos cumplen algo → proporción p = r/n.",
+   "opciones": [
+    {
+     "texto": "Estimar el porcentaje (entre qué valores está p)",
+     "porque": "Intervalo exacto con la binomial: Gb(r/n; A) = α/2 y Fb(r/n; B) = α/2.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "intervalo",
+      "planteo": [
+       "P(A ≤ p ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": ""
+      },
+      "consejos": [
+       "Si piden el porcentaje de los que NO cumplen, cargá r = n − (los que cumplen)."
+      ]
+     }
+    },
+    {
+     "texto": "El porcentaje MÁXIMO (fracción defectuosa máxima)",
+     "porque": "«Máximo» → un solo límite superior: Fb(r/n; B) = α.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "intervalo",
+      "planteo": [
+       "P(p ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "superior"
+      },
+      "consejos": []
+     }
+    },
+    {
+     "texto": "El porcentaje MÍNIMO",
+     "porque": "«Mínimo» → un solo límite inferior: Gb(r/n; A) = α.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "intervalo",
+      "planteo": [
+       "P(p ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "unilateral": "inferior"
+      },
+      "consejos": []
+     }
+    },
+    {
+     "texto": "¿Cuántas unidades para un error de ±e?",
+     "porque": "Para calcular n se usa la aproximación Normal: e = Z·√(p̂(1−p̂)/(n−1)).",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "n_estimar",
+      "planteo": [
+       "n = (Z(1−α/2)/e)²·p̂(1−p̂) + 1, hacia arriba."
+      ],
+      "cargar": {},
+      "consejos": [
+       "Si no hay p̂ (muestra piloto), usá p_hat = 0,5: da el n más grande.",
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántas unidades para que el límite superior sea R veces el inferior?",
+     "porque": "Precisión medida con R = B/A, por la Normal o por Poisson.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "n_relacion",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
+     "texto": "¿Qué aproximación corresponde (Normal o Poisson)?",
+     "porque": "Normal si np > 10 y n(1−p) > 10; Poisson si p ≤ 0,005; si se cumplen las dos o ninguna, Mermoz.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "elegir_aproximacion",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "En un ensayo, usá el menor entre p0 y p1."
+      ]
+     }
+    },
+    {
+     "texto": "¿Se puede afirmar que el porcentaje cumple / mejoró / es mayor? (ensayo)",
+     "porque": "Ensayo exacto con la binomial: se busca rc con Gb(rc/n; p0) ≤ α (caso I) o Fb(rc/n; p0) ≤ α (caso II).",
+     "ir": "b_ens_crit"
+    },
+    {
+     "texto": "¿Con qué riesgo se podría afirmar? (α* a posteriori)",
+     "porque": "α* es la probabilidad binomial de un r tan extremo si H0 fuera cierta.",
+     "ir": "b_post_crit"
+    },
+    {
+     "texto": "Armar un plan de muestreo: cuántos revisar y con cuántos defectuosos rechazar",
+     "porque": "Plan = (n, rc) que cumple α para p0 (AQL) y β para p1 (LTPD).",
+     "ir": "bern_plan"
+    },
+    {
+     "texto": "Te dan un plan (n, c) y preguntan qué AQL y LTPD tiene",
+     "porque": "Se busca p0 con Gb(rc/n; p0) = α y p1 con Fb(rc − 1/n; p1) = β.",
+     "fin": {
+      "modulo": "bernoulli",
+      "interno": "aql_ltpd",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "«Se acepta si r ≤ c» → rc = c + 1."
+      ]
+     }
+    }
+   ]
+  },
+  "cv_obj": {
+   "pregunta": "¿Qué te piden sobre las dos variabilidades?",
+   "ayuda": "φ = σ1/σ2 es el parámetro y j = S1/S2 su estimador.",
+   "opciones": [
+    {
+     "texto": "¿Se pueden suponer varianzas iguales? (paso previo a comparar medias)",
+     "porque": "Prueba F con α = 10 % y el S mayor en el numerador: si se rechaza, Welch; si no, amalgamado.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "prueba_F_previa",
+      "planteo": [
+       "H0) σmayor ≤ σmenor   H1) σmayor > σmenor   (α = 0,10)."
+      ],
+      "cargar": {},
+      "consejos": [
+       "En Comparar medias con `metodo: auto` esta prueba se hace sola."
+      ]
+     }
+    },
+    {
+     "texto": "¿Una es más pareja (menos variable) que la otra?",
+     "porque": "Lo que se quiere probar va en H1. Con la población 1 = la que sospechás MÁS variable, queda siempre caso I.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ1 ≤ σ2   H1) σ1 > σ2   (φ = σ1/σ2, φ0 = 1).",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "phi0": "1"
+      },
+      "consejos": [
+       "Población 1 = la de mayor S (o la que querés probar más variable). Si se rechaza, la 2 es más pareja.",
+       "j²/φ² ~ F(ν1; ν2), con los grados del numerador primero."
+      ]
+     }
+    },
+    {
+     "texto": "El desvío de una supera al de la otra en más de un X %",
+     "porque": "«Supera en X %» → φ0 = 1 + X/100 y caso I.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ1 ≤ φ0·σ2   H1) σ1 > φ0·σ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `phi0` = 1 + X/100 (ej. 20 % → 1,2)."
+      ]
+     }
+    },
+    {
+     "texto": "El desvío de una es menor que el de la otra en más de un X %",
+     "porque": "«Menor en X %» → φ0 = 1 − X/100 y caso II.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "ensayo",
+      "planteo": [
+       "H0) σ1 ≥ φ0·σ2   H1) σ1 < φ0·σ2.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II"
+      },
+      "consejos": [
+       "Población 1 = la que querés probar menor (ej. la propuesta). Cargá `phi0` = 1 − X/100 (ej. 20 % → 0,8)."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar la relación entre los desvíos (o las varianzas)",
+     "porque": "Intervalo con la F: A = j²/F(1−α/2; ν1; ν2), B = j²/F(α/2; ν1; ν2).",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "intervalo",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "Cargá `sobre: desvio` si el enunciado habla de σ, o `sobre: varianza` si habla de σ²."
+      ]
+     }
+    },
+    {
+     "texto": "La probabilidad de detectar si la relación real fuera φ1 (β)",
+     "porque": "β se calcula sobre el mismo ensayo: elegí el caso como en el ensayo y cargá `phi1`.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "ensayo",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "Cargá `phi1`. El caso es el del ensayo (casi siempre I)."
+      ]
+     }
+    },
+    {
+     "texto": "¿Qué n (igual en las dos) para α y β?",
+     "porque": "García con R = φ1²/φ0², como en el Tema II.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "n_alfa_beta",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
+     "texto": "¿Qué n (igual en las dos) para que B/A = R?",
+     "porque": "Precisión del intervalo de φ medida con la relación entre límites.",
+     "fin": {
+      "modulo": "comp_varianzas",
+      "interno": "n_relacion",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    }
+   ]
+  },
+  "cm_obj_comparar": {
+   "pregunta": "¿Qué te piden sobre los dos promedios?",
+   "ayuda": "δ = μ1 − μ2. La prueba F previa (amalgamado o Welch) se hace sola.",
+   "opciones": [
+    {
+     "texto": "¿Existen diferencias? ¿Cuál es mayor? (ya viste los datos)",
+     "porque": "A la luz de los datos: unilateral hacia donde apuntan los promedios. Poniendo como población 1 la de mayor promedio, siempre es caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) δ = μ1 − μ2 ≤ 0   H1) δ > 0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la de MAYOR promedio en la muestra.",
+       "Si d sale negativo, invertiste las poblaciones: cambialas y volvé a resolver.",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es mayor que la otra (inversión o mejora planteada antes)",
+     "porque": "Lo que se quiere probar va en H1: población 1 = la que querés probar mayor → caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) μ1 ≤ μ2   H1) μ1 > μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que querés probar que es mayor (ej. el método nuevo).",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en AL MENOS X unidades",
+     "porque": "La diferencia de la H0 deja de ser 0: δ0 = X.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) μ1 − μ2 ≤ δ0   H1) μ1 − μ2 > δ0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `delta0` = X.",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en más de un X %",
+     "porque": "Comparación porcentual: δ* = μ1 − h·μ2 con h = 1 + X/100.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) μ1 ≤ h·μ2   H1) μ1 > h·μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `h` = 1 + X/100 (ej. 1 % → 1,01).",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es menor que la otra en más de un X % (disminuyó más de un X %)",
+     "porque": "δ* = μ1 − h·μ2 con h = 1 − X/100 y la población 1 = la que bajó → caso II.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) μ1 ≥ h·μ2   H1) μ1 < h·μ2.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que disminuyó (ej. después). Cargá `h` = 1 − X/100 (ej. 30 % → 0,70).",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "¿Son iguales? (planteado a priori, antes de ver los datos)",
+     "porque": "Igualdad a priori → caso III, α/2 por cola.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "H0) μ1 = μ2   H1) μ1 ≠ μ2.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "conf": ""
+      },
+      "consejos": [
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar la diferencia (entre qué valores)",
+     "porque": "Solo estimación: con `conf` y SIN caso ni α el programa no ensaya.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "P(A ≤ μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": ""
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B.",
+       "Cargá `conf`.",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÍNIMA esperada o garantizada",
+     "porque": "«Mínima» → un solo límite inferior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "P(μ1 − μ2 ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "inferior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Si el mínimo da negativo, se lee al revés: B podría estar por debajo de A.",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÁXIMA esperada",
+     "porque": "«Máxima» → un solo límite superior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar",
+      "planteo": [
+       "P(μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "superior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Datos: x̄, S y n de cada grupo → «Comparar μ1 y μ2 (con x̄ y S)»."
+      ]
+     }
+    },
+    {
+     "texto": "El porcentaje mínimo que se puede garantizar («supera en al menos un ...%»)",
+     "porque": "Se busca el h que deja d* justo en el valor crítico (caso I).",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "h_minimo",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "Población 1 = la mayor."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántos datos (iguales en los dos grupos) para un error e?",
+     "porque": "Se despeja n del error de la diferencia, iterando con t.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "n_para_error",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta.",
+       "Con grupos independientes, `metodo` amalgamado o welch según la prueba F."
+      ]
+     }
+    }
+   ]
+  },
+  "cm_obj_comparar_agrupados": {
+   "pregunta": "¿Qué te piden sobre los dos promedios?",
+   "ayuda": "δ = μ1 − μ2. La prueba F previa (amalgamado o Welch) se hace sola.",
+   "opciones": [
+    {
+     "texto": "¿Existen diferencias? ¿Cuál es mayor? (ya viste los datos)",
+     "porque": "A la luz de los datos: unilateral hacia donde apuntan los promedios. Poniendo como población 1 la de mayor promedio, siempre es caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) δ = μ1 − μ2 ≤ 0   H1) δ > 0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la de MAYOR promedio en la muestra.",
+       "Si d sale negativo, invertiste las poblaciones: cambialas y volvé a resolver.",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es mayor que la otra (inversión o mejora planteada antes)",
+     "porque": "Lo que se quiere probar va en H1: población 1 = la que querés probar mayor → caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) μ1 ≤ μ2   H1) μ1 > μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que querés probar que es mayor (ej. el método nuevo).",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en AL MENOS X unidades",
+     "porque": "La diferencia de la H0 deja de ser 0: δ0 = X.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) μ1 − μ2 ≤ δ0   H1) μ1 − μ2 > δ0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `delta0` = X.",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en más de un X %",
+     "porque": "Comparación porcentual: δ* = μ1 − h·μ2 con h = 1 + X/100.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) μ1 ≤ h·μ2   H1) μ1 > h·μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `h` = 1 + X/100 (ej. 1 % → 1,01).",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es menor que la otra en más de un X % (disminuyó más de un X %)",
+     "porque": "δ* = μ1 − h·μ2 con h = 1 − X/100 y la población 1 = la que bajó → caso II.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) μ1 ≥ h·μ2   H1) μ1 < h·μ2.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que disminuyó (ej. después). Cargá `h` = 1 − X/100 (ej. 30 % → 0,70).",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "¿Son iguales? (planteado a priori, antes de ver los datos)",
+     "porque": "Igualdad a priori → caso III, α/2 por cola.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "H0) μ1 = μ2   H1) μ1 ≠ μ2.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "conf": ""
+      },
+      "consejos": [
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar la diferencia (entre qué valores)",
+     "porque": "Solo estimación: con `conf` y SIN caso ni α el programa no ensaya.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "P(A ≤ μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": ""
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B.",
+       "Cargá `conf`.",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÍNIMA esperada o garantizada",
+     "porque": "«Mínima» → un solo límite inferior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "P(μ1 − μ2 ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "inferior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Si el mínimo da negativo, se lee al revés: B podría estar por debajo de A.",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÁXIMA esperada",
+     "porque": "«Máxima» → un solo límite superior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "comparar_agrupados",
+      "planteo": [
+       "P(μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "superior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Datos: marcas de clase y frecuencias de cada grupo → «tabla de frecuencias»."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántos datos (iguales en los dos grupos) para un error e?",
+     "porque": "Se despeja n del error de la diferencia, iterando con t.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "n_para_error",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta.",
+       "Con grupos independientes, `metodo` amalgamado o welch según la prueba F."
+      ]
+     }
+    }
+   ]
+  },
+  "cm_obj_apareadas": {
+   "pregunta": "¿Qué te piden sobre los dos promedios?",
+   "ayuda": "δ = μ1 − μ2. La prueba F previa (amalgamado o Welch) se hace sola.",
+   "opciones": [
+    {
+     "texto": "¿Existen diferencias? ¿Cuál es mayor? (ya viste los datos)",
+     "porque": "A la luz de los datos: unilateral hacia donde apuntan los promedios. Poniendo como población 1 la de mayor promedio, siempre es caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) δ = μ1 − μ2 ≤ 0   H1) δ > 0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la de MAYOR promedio en la muestra.",
+       "Si d sale negativo, invertiste las poblaciones: cambialas y volvé a resolver.",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es mayor que la otra (inversión o mejora planteada antes)",
+     "porque": "Lo que se quiere probar va en H1: población 1 = la que querés probar mayor → caso I.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) μ1 ≤ μ2   H1) μ1 > μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que querés probar que es mayor (ej. el método nuevo).",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en AL MENOS X unidades",
+     "porque": "La diferencia de la H0 deja de ser 0: δ0 = X.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) μ1 − μ2 ≤ δ0   H1) μ1 − μ2 > δ0.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `delta0` = X.",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una supera a la otra en más de un X %",
+     "porque": "Comparación porcentual: δ* = μ1 − h·μ2 con h = 1 + X/100.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) μ1 ≤ h·μ2   H1) μ1 > h·μ2.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que supera. Cargá `h` = 1 + X/100 (ej. 1 % → 1,01).",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que una es menor que la otra en más de un X % (disminuyó más de un X %)",
+     "porque": "δ* = μ1 − h·μ2 con h = 1 − X/100 y la población 1 = la que bajó → caso II.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) μ1 ≥ h·μ2   H1) μ1 < h·μ2.",
+       "Zona de rechazo en la cola izquierda, con todo α (se rechaza si el estimador sale muy chico)."
+      ],
+      "cargar": {
+       "caso": "II",
+       "conf": ""
+      },
+      "consejos": [
+       "Población 1 = la que disminuyó (ej. después). Cargá `h` = 1 − X/100 (ej. 30 % → 0,70).",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "¿Son iguales? (planteado a priori, antes de ver los datos)",
+     "porque": "Igualdad a priori → caso III, α/2 por cola.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "H0) μ1 = μ2   H1) μ1 ≠ μ2.",
+       "Dos zonas de rechazo, α/2 en cada cola."
+      ],
+      "cargar": {
+       "caso": "III",
+       "conf": ""
+      },
+      "consejos": [
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar la diferencia (entre qué valores)",
+     "porque": "Solo estimación: con `conf` y SIN caso ni α el programa no ensaya.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "P(A ≤ μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": ""
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B.",
+       "Cargá `conf`.",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÍNIMA esperada o garantizada",
+     "porque": "«Mínima» → un solo límite inferior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "P(μ1 − μ2 ≥ A) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "inferior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Si el mínimo da negativo, se lee al revés: B podría estar por debajo de A.",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "La diferencia MÁXIMA esperada",
+     "porque": "«Máxima» → un solo límite superior, cuantil 1 − α.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "apareadas",
+      "planteo": [
+       "P(μ1 − μ2 ≤ B) = 1 − α."
+      ],
+      "cargar": {
+       "caso": "",
+       "alpha": "",
+       "unilateral": "superior"
+      },
+      "consejos": [
+       "«De B respecto de A» → población 1 = B. Cargá `conf`.",
+       "Datos: los dos valores de cada unidad, en el mismo orden → «muestras apareadas»."
+      ]
+     }
+    },
+    {
+     "texto": "¿Cuántos datos (iguales en los dos grupos) para un error e?",
+     "porque": "Se despeja n del error de la diferencia, iterando con t.",
+     "fin": {
+      "modulo": "comp_medias",
+      "interno": "n_para_error",
+      "planteo": [],
+      "cargar": {
+       "metodo": "apareadas"
+      },
+      "consejos": [
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta.",
+       "Con grupos independientes, `metodo` amalgamado o welch según la prueba F."
+      ]
+     }
+    }
+   ]
+  },
+  "cm_datos": {
+   "pregunta": "¿Cómo vienen los datos de los dos grupos?",
+   "ayuda": "Si cada dato de un grupo tiene su «pareja» en el otro (misma unidad), son apareadas.",
+   "opciones": [
+    {
+     "texto": "x̄, S y n de cada grupo",
+     "porque": "Con los resúmenes de cada muestra → Comparar con x̄ y S.",
+     "ir": "cm_obj_comparar"
+    },
+    {
+     "texto": "Una tabla de frecuencias con las mismas clases para los dos grupos",
+     "porque": "Tabla común → el programa saca x̄ y S de cada grupo.",
+     "ir": "cm_obj_comparar_agrupados"
+    },
+    {
+     "texto": "La misma unidad medida dos veces o en pareja (misma persona antes/después, misma pieza con dos métodos)",
+     "porque": "Mismo individuo → muestras apareadas: se trabaja con las diferencias dᵢ y ν = n − 1.",
+     "ir": "cm_obj_apareadas"
+    },
+    {
+     "texto": "Uno de los grupos tiene la media POBLACIONAL conocida (un valor histórico, no una muestra)",
+     "porque": "Si una media es poblacional, no es una comparación: es un ensayo del Tema I con μ0 = ese valor.",
+     "ir": "media_obj"
+    }
+   ]
+  },
+  "dos_tipo": {
+   "pregunta": "¿La pregunta es sobre los promedios o sobre la variabilidad?",
+   "ayuda": "",
+   "opciones": [
+    {
+     "texto": "Cuál tiene mayor promedio, o cuánto más (unidades o %)",
+     "porque": "Dos muestras medidas y pregunta sobre el promedio → Tema V.",
+     "ir": "cm_datos"
+    },
+    {
+     "texto": "Cuál es más pareja, o la relación entre los desvíos",
+     "porque": "Dos muestras medidas y pregunta sobre la dispersión → Tema IV (F de Fisher).",
+     "ir": "cv_obj"
+    }
+   ]
+  },
+  "cont_tipo": {
+   "pregunta": "¿Qué representa la tabla?",
+   "ayuda": "",
+   "opciones": [
+    {
+     "texto": "UNA muestra clasificada por dos características (¿hay relación entre A y B?, ¿las fallas dependen del turno?)",
+     "porque": "Una sola muestra con dos clasificaciones → prueba de independencia.",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "contingencia",
+      "planteo": [
+       "H0) Las dos características son independientes.",
+       "ν = (R − 1)(C − 1)."
+      ],
+      "cargar": {
+       "tipo": "independencia"
+      },
+      "consejos": [
+       "Cargá la tabla de valores observados, una fila por renglón.",
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    },
+    {
+     "texto": "VARIAS muestras o grupos (turnos, procedimientos) y cuántos de cada uno caen en cada categoría",
+     "porque": "Varias poblaciones con la misma clasificación → prueba de consistencia (¿las proporciones son iguales?).",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "contingencia",
+      "planteo": [
+       "H0) Las proporciones son las mismas en todos los grupos.",
+       "ν = (R − 1)(C − 1)."
+      ],
+      "cargar": {
+       "tipo": "consistencia"
+      },
+      "consejos": [
+       "«¿Existen diferencias en el porcentaje de piezas con X?» → tabla con X / sin X, una columna por grupo.",
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    }
+   ]
+  },
+  "ajuste_tipo": {
+   "pregunta": "¿Con qué modelo te piden comparar?",
+   "ayuda": "Bondad de ajuste: H0 dice que los datos siguen el modelo; si no se rechaza, el modelo es un buen candidato.",
+   "opciones": [
+    {
+     "texto": "Con probabilidades que da el enunciado (patrón histórico, dado equilibrado, reparto uniforme)",
+     "porque": "Las probabilidades no se estiman con los datos → p = 0 y ν = k − 1.",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "bondad_ajuste",
+      "planteo": [
+       "H0) Los datos siguen el modelo dado.",
+       "ν = k − 1 − p con p = 0."
+      ],
+      "cargar": {
+       "p_estimados": "0"
+      },
+      "consejos": [
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    },
+    {
+     "texto": "Con una Poisson (conteos por unidad de tiempo o espacio: reclamos por día, fallas por metro)",
+     "porque": "Se estima λ = x̄ con los datos → p = 1.",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "ajuste_poisson",
+      "planteo": [
+       "H0) Los datos siguen una Poisson.",
+       "ν = k − 1 − 1."
+      ],
+      "cargar": {},
+      "consejos": [
+       "En `valores` el último es «o más».",
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    },
+    {
+     "texto": "Con una Binomial (cuántos defectuosos hay en muestras de tamaño fijo)",
+     "porque": "Se estima p̂ = Σ(r·f)/(n·Σf) → p = 1. Las probabilidades se calculan con esa binomial.",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "bondad_ajuste",
+      "planteo": [
+       "H0) Los datos siguen una Binomial.",
+       "ν = k − 1 − 1."
+      ],
+      "cargar": {
+       "p_estimados": "1"
+      },
+      "consejos": [
+       "Calculá las probabilidades P(r) de la Binomial(n, p̂) y cargalas en `probabilidades` (o usá Python: ver la guía, Tema VI).",
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    },
+    {
+     "texto": "Con un modelo continuo (Normal, Gamma, Exponencial, Log-normal, Weibull…) y datos en intervalos",
+     "porque": "Los parámetros se estiman por momentos con los datos agrupados → p = cantidad de parámetros.",
+     "fin": {
+      "modulo": "chi2",
+      "interno": "ajuste_continuo",
+      "planteo": [
+       "H0) Los datos siguen el modelo elegido.",
+       "ν = k − 1 − p (Normal y Gamma p = 2; Exponencial p = 1)."
+      ],
+      "cargar": {},
+      "consejos": [
+       "Cargá todos los límites de la tabla, o solo los internos y las marcas: el programa agrega las clases de las colas con Fo = 0 (apunte, VI-14).",
+       "Si el enunciado da los parámetros, cargalos en `params` (p = 0).",
+       "Condiciones: Fe ≥ 5 en cada celda o clase (si no, se amalgama) y n ≥ 60.",
+       "Siempre cola derecha: se rechaza H0 si χ²obs > χ²(1−α; ν)."
+      ]
+     }
+    }
+   ]
+  },
+  "reg_tipo": {
+   "pregunta": "¿Qué te piden sobre la relación entre x e y?",
+   "ayuda": "",
+   "opciones": [
+    {
+     "texto": "La recta, si existe relación, si el modelo es válido",
+     "porque": "Primero se ajusta y se valida: existencia (|tc| > t(1−α; n−2) y |r| ≥ 0,7) y r² mínimo según el campo.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → ajuste",
+      "planteo": [
+       "H0) β1 = 0 (no hay relación lineal)   H1) β1 ≠ 0."
+      ],
+      "cargar": {},
+      "consejos": [
+       "Cargá `campo`: social 0,4 · econometría 0,6 · industrial 0,8 · cualquiera 0,9.",
+       "Las demás consultas «Simple: …» usan la misma recta: cargá x e y una vez."
+      ]
+     }
+    },
+    {
+     "texto": "Cuánto aumenta y por cada unidad de x (estimar la pendiente β1)",
+     "porque": "Intervalo para β1: b1 ∓ t(1−α/2; n−2)·Sb1.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → ic_b1",
+      "planteo": [],
+      "cargar": {
+       "unilateral": ""
+      },
+      "consejos": [
+       "Si piden la influencia mínima o máxima, cargá `unilateral`."
+      ]
+     }
+    },
+    {
+     "texto": "Probar que la pendiente supera un valor («cada $1 aumenta las ventas en más de 2,5»)",
+     "porque": "Ensayo sobre β1 con valor crítico b1c = β10 + t(1−α; n−2)·Sb1.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → ensayo_b1",
+      "planteo": [
+       "H0) β1 ≤ β10   H1) β1 > β10.",
+       "Zona de rechazo en la cola derecha, con todo α (se rechaza si el estimador sale muy grande)."
+      ],
+      "cargar": {
+       "caso": "I"
+      },
+      "consejos": [
+       "Cargá `beta10` = el valor del enunciado. Si hay que probar que es menor, caso II."
+      ]
+     }
+    },
+    {
+     "texto": "Estimar la correlación poblacional ρ",
+     "porque": "Intervalo con la transformación Z de Fisher.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → ic_rho",
+      "planteo": [],
+      "cargar": {},
+      "consejos": []
+     }
+    },
+    {
+     "texto": "El valor MEDIO de y para un x dado («ventas medias si se gastan 6»)",
+     "porque": "Intervalo para la ley promedio (sin el «1 +» dentro de la raíz).",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → intervalo_y",
+      "planteo": [],
+      "cargar": {
+       "prediccion": "no"
+      },
+      "consejos": [
+       "Cargá `x0`. «Mínimo» o «máximo» → `unilateral`."
+      ]
+     }
+    },
+    {
+     "texto": "El valor de UN caso individual («las ventas de un mes», «una pieza»)",
+     "porque": "Intervalo de predicción: más ancho, lleva «1 +» dentro de la raíz.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "simple → intervalo_y",
+      "planteo": [],
+      "cargar": {
+       "prediccion": "si"
+      },
+      "consejos": [
+       "Cargá `x0`. «Mínimo» o «máximo» → `unilateral`."
+      ]
+     }
+    },
+    {
+     "texto": "Qué modelo ajusta mejor (lineal, doble log, log-lineal…)",
+     "porque": "Se ajustan los modelos linealizables y se elige el de mayor |r|.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "comparar_modelos",
+      "planteo": [],
+      "cargar": {},
+      "consejos": []
+     }
+    },
+    {
+     "texto": "Una recta que pase por el origen (b0 = 0)",
+     "porque": "Modelo sin ordenada al origen.",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "por_origen",
+      "planteo": [],
+      "cargar": {},
+      "consejos": []
+     }
+    },
+    {
+     "texto": "Varias x: qué variables explican y, qué modelo elegir",
+     "porque": "Regresión múltiple: exploratorio (DET, Cp/p) y confirmatorio (t individuales).",
+     "fin": {
+      "modulo": "regresion",
+      "interno": "multiple",
+      "planteo": [],
+      "cargar": {},
+      "consejos": [
+       "Cargá `X` con una fila por variable.",
+       "Descartan: DET ≤ 0,1 o Cp/p ≥ 5. Decide la t de cada variable."
+      ]
+     }
+    }
+   ]
+  },
+  "inicio": {
+   "pregunta": "¿Cómo son los datos del problema?",
+   "ayuda": "Mirá los DATOS, no la pregunta. «Porcentaje» de algo que se mide (ppm, kg) sigue siendo un promedio; «porcentaje» de unidades que cumplen algo es una proporción.",
+   "opciones": [
+    {
+     "texto": "Valores MEDIDOS de una sola muestra (kg, horas, ppm, litros…)",
+     "porque": "Una muestra de valores que se miden → Tema I (promedio) o Tema II (variabilidad).",
+     "ir": "una_param"
+    },
+    {
+     "texto": "CONTEOS: cuántos de n cumplen algo (defectuosos, interesados, fallados)",
+     "porque": "Se cuenta r de n → proporción p: Tema III (Bernoulli).",
+     "ir": "bern_obj"
+    },
+    {
+     "texto": "Valores medidos de DOS grupos (dos máquinas, dos procedimientos, antes y después)",
+     "porque": "Dos muestras medidas → Tema IV (varianzas) o Tema V (medias).",
+     "ir": "dos_tipo"
+    },
+    {
+     "texto": "Una tabla de conteos de doble entrada (filas × columnas)",
+     "porque": "Conteos cruzados → Chi-Cuadrado de independencia o de consistencia (Tema VI).",
+     "ir": "cont_tipo"
+    },
+    {
+     "texto": "Frecuencias por clase o categoría, y preguntan si siguen un modelo o un patrón",
+     "porque": "«¿Se ajusta a…?», «¿sigue una…?» → bondad de ajuste con Chi-Cuadrado (Tema VI).",
+     "ir": "ajuste_tipo"
+    },
+    {
+     "texto": "Pares (x, y), o varias x y una y",
+     "porque": "Relación entre variables → regresión (Temas VII y VIII).",
+     "ir": "reg_tipo"
+    }
+   ]
+  }
+ }
+}

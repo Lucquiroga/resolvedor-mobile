@@ -22,7 +22,26 @@ Todo sigue el apunte del Ing. Dopazo y sus convenciones (ver `docs/convenciones.
 5. **Leé la resolución de arriba hacia abajo** (sección 4): explica qué distribución se usa y por qué, qué cola, cada fórmula con los números y la comparación final.
 6. **Escribí en la hoja** con las frases de la sección 6 y repasá la checklist del final.
 
+**¿No sabés qué tema o qué caso es?** Usá el **asistente de planteo** (sección 1.1): hace los pasos 2 y 3 con vos.
+
 Si algo da raro (un d negativo, un n enorme, Fe chicas), no lo copies: casi siempre es una población invertida, un caso mal elegido o un dato en otra unidad. Mirá «Errores típicos» del tema.
+
+### 1.1 El asistente de planteo
+
+Te hace preguntas cortas sobre el enunciado y al final te dice **qué tema y qué cálculo usar, cómo queda H0, qué caso cargar y por qué**. Sirve justo para lo que el programa no puede adivinar: el tema, el criterio y la dirección del ensayo.
+
+- **Dónde está:** en la app, arriba de todo en el inicio (🧭 «Asistente de planteo»). En la interfaz de la compu, el botón «🧭 Asistente de planteo». En la terminal, `python -m estad planteo` (o la opción `a` del menú).
+- **Qué pregunta:** cómo son los datos (medidos o contados, una o dos muestras, tabla, pares x-y), qué te piden (estimar, mínimo o máximo, n, ensayo, β…) y, si es un ensayo, desde qué punto de vista (control o recepción, inversión, «a la luz de los datos») y en qué dirección.
+- **Qué te devuelve:**
+  - el tema y el cálculo;
+  - el planteo (H0 y H1 con el criterio y la cola);
+  - **«Por qué»**: la razón de cada respuesta, para que aprendas a decidirlo solo;
+  - **«Se carga solo»**: los campos que completa (caso, criterio, unilateral, tipo…);
+  - **«Ojo»**: los errores típicos de ese planteo (σ o S, población 1, rc = c + 1…).
+- **«Abrir el cálculo con esto cargado»** te lleva al formulario con esos campos completos. Los datos numéricos los cargás vos.
+- Tocá cualquier respuesta anterior (o «‹ Cambiar la última respuesta») para cambiarla.
+
+**Para practicar:** antes de mirar la resolución de un ejercicio de la guía, pasalo por el asistente y fijate si llegás al mismo planteo. Si no, leé el «Por qué» del paso donde te separaste.
 
 ---
 
@@ -420,6 +439,7 @@ La app **Probability Distributions** (Matthew Bognar), en su **versión del celu
 | App del celular | Abrir la página de GitHub Pages y «Agregar a pantalla de inicio» | En el celular y sin conexión. Mismos cálculos y mismos textos que en la compu, traducidos a JavaScript. |
 | Interfaz gráfica | `python -m estad gui` | En la compu: elegís tema y cálculo y completás un formulario. |
 | Menú interactivo | `python -m estad` | Un ejercicio suelto en la terminal. Te pide los datos de a uno. |
+| Asistente de planteo | `python -m estad planteo` | Para decidir tema, cálculo y caso (también está en la app y en la interfaz). |
 | Archivo YAML | `python -m estad resolver mi_parcial.yaml` | Un parcial entero: cargás todo una vez y lo corrés. |
 | Python | `from estad import comp_medias` … | Cuando necesitás algo que el formulario no pide (por ejemplo, la Binomial del Tema VI). |
 

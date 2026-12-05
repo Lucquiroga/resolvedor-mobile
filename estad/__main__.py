@@ -1,4 +1,4 @@
-"""CLI: `python -m estad` (interactivo) o `python -m estad resolver archivo.yaml`."""
+"""CLI: `python -m estad` (interactivo), `python -m estad resolver archivo.yaml` o `python -m estad planteo` (asistente)."""
 from __future__ import annotations
 
 import inspect
@@ -95,12 +95,17 @@ def interactivo():
         print("\n=== Estadística Aplicada – resolvedor ===")
         for k, (n, _, _) in TEMAS.items():
             print(f"  {k}) {n}")
+        print("  a) Asistente de planteo: no sé qué tema o qué caso es")
         try:
             op = input("Tema (Enter = salir): ").strip()
         except EOFError:
             return
         if not op:
             return
+        if op.lower() == "a":
+            from .planteo import recorrer_consola
+            recorrer_consola()
+            continue
         if op not in TEMAS:
             print("Opción inválida.")
             continue
@@ -151,6 +156,13 @@ def main(argv=None):
         from pathlib import Path
         guia = Path(__file__).resolve().parent.parent / "docs" / "GUIA_DE_USO.md"
         print(guia.read_text(encoding="utf-8") if guia.exists() else "No se encontró docs/GUIA_DE_USO.md")
+        return
+    if argv and argv[0] == "planteo":
+        if __package__:
+            from .planteo import recorrer_consola
+        else:
+            from estad.planteo import recorrer_consola
+        recorrer_consola()
         return
     if argv and argv[0] == "gui":
         if __package__:

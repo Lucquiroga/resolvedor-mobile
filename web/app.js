@@ -15,6 +15,7 @@ const LISTAS = new Set(["marcas", "frec1", "frec2", "frecuencias", "limites", "e
 
 let CATALOGO = [];
 let EXAMENES = [];
+let PLANTEO = null;                               // árbol del asistente (planteo.json, de estad/planteo.py)
 
 // ---------- memoria (lo cargado en cada cálculo; los datos se comparten como en la interfaz de escritorio) ----------
 function leerLS(k, def) { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } }
@@ -64,6 +65,7 @@ window.addEventListener("hashchange", () => { if (!$("#guia").hidden) cerrarGuia
 $("#btn-atras").addEventListener("click", () => {
   const h = location.hash;
   if (h.startsWith("#calc/")) ir("#tema/" + h.split("/")[1]);
+  else if (h === "#planteo" && planteoPila.length) { planteoPila.pop(); render(); }
   else ir("#inicio");
 });
 $("#btn-examenes").addEventListener("click", () => ir("#examenes"));
@@ -76,6 +78,7 @@ function render() {
   if (partes[0] === "calc") return verCalculo(+partes[1], partes.slice(2).join("/"));
   if (partes[0] === "examenes") return verExamenes();
   if (partes[0] === "diagnostico") return verDiagnostico();
+  if (partes[0] === "planteo") return verPlanteo();
   return verInicio();
 }
 
@@ -89,6 +92,11 @@ function cabecera(titulo, atras) {
 function verInicio() {
   cabecera("Estadística Aplicada", false);
   vista.replaceChildren(
+    el("ul", { class: "lista" }, el("li", {}, el("button", { class: "item destacado", onclick: () => { planteoPila = []; ir("#planteo"); } },
+      el("span", { class: "num" }, "🧭"),
+      el("span", { class: "txt" }, el("div", { class: "t1" }, "Asistente de planteo"),
+        el("div", { class: "t2" }, "¿No sabés qué tema o qué caso es? Te pregunto por el enunciado y te lo digo")),
+      el("span", { class: "flecha" }, "›")))),
     el("div", { class: "seccion" }, "Elegí el tema"),
     el("ul", { class: "lista" }, CATALOGO.map((t, i) => el("li", {},
       el("button", { class: "item", onclick: () => ir("#tema/" + i) },
@@ -267,6 +275,69 @@ function hoja(res) {
       el("div", { class: "valores" }, res.valores.flatMap(([k, v]) => [el("span", { class: "k" }, k), el("span", {}, v)])));
   }
   return h;
+}
+
+// ---------- asistente de planteo (planteo.json) ----------
+let planteoPila = [];   // opciones elegidas, en orden: [{nodo, k}]
+
+function verPlanteo() {
+  cabecera("Asistente de planteo", true);
+  const poner = (...xs) => vista.replaceChildren(...xs.filter(Boolean));
+  if (!PLANTEO) { vista.replaceChildren(el("div", { class: "error-caja" }, "No se pudo cargar el asistente.")); return; }
+  const N = PLANTEO.nodos;
+  let actual = PLANTEO.inicio, fin = null;
+  for (const paso of planteoPila) {
+    const op = N[paso.nodo].opciones[paso.k];
+    if (op.fin) fin = op.fin; else actual = op.ir;
+  }
+  const volverA = j => { planteoPila = planteoPila.slice(0, j); render(); };
+  const camino = planteoPila.length ? el("ol", { class: "camino" }, planteoPila.map((p, j) =>
+    el("li", {}, el("button", { type: "button", onclick: () => volverA(j), title: "Cambiar esta respuesta" },
+      el("span", { class: "q" }, N[p.nodo].pregunta), el("span", { class: "r" }, N[p.nodo].opciones[p.k].texto))))) : null;
+  const botones = el("div", { class: "fila-botones" },
+    planteoPila.length ? el("button", { class: "boton chico", type: "button", onclick: () => volverA(planteoPila.length - 1) }, "‹ Cambiar la última respuesta") : null,
+    planteoPila.length ? el("button", { class: "boton chico", type: "button", onclick: () => volverA(0) }, "Empezar de nuevo") : null);
+
+  if (!fin) {
+    const n = N[actual];
+    poner(
+      planteoPila.length ? null : el("div", { class: "doc" }, "Contestá unas preguntas cortas sobre el enunciado. Al final te digo qué tema y qué cálculo usar, cómo queda H0, qué caso cargar y por qué. Tocá una respuesta anterior para cambiarla."),
+      camino,
+      el("h2", { class: "pregunta" }, n.pregunta),
+      n.ayuda ? el("div", { class: "ayuda-pregunta" }, n.ayuda) : null,
+      el("ul", { class: "lista" }, n.opciones.map((op, k) => el("li", {},
+        el("button", { class: "item", onclick: () => { planteoPila.push({ nodo: actual, k }); render(); } },
+          el("span", { class: "txt" }, el("div", { class: "t1 normal" }, op.texto)),
+          el("span", { class: "flecha" }, "›"))))),
+      botones);
+    return;
+  }
+
+  const i = PLANTEO.modulos.indexOf(fin.modulo);
+  const tema = CATALOGO[i], calc = tema && tema.calculos.find(c => c.interno === fin.interno);
+  const porques = planteoPila.map(p => N[p.nodo].opciones[p.k].porque).filter(Boolean);
+  const cargar = Object.entries(fin.cargar);
+  const abrir = el("button", { class: "boton principal", type: "button", onclick: () => {
+    const clave = claveCalc(i, fin.interno);
+    memoria[clave] = { ...(memoria[clave] || {}), ...fin.cargar };
+    delete ultimo[clave];
+    guardarLS("estad-memoria", memoria); guardarLS("estad-ultimo", ultimo);
+    ir(`#calc/${i}/${encodeURIComponent(fin.interno)}`);
+  } }, cargar.length ? "Abrir el cálculo con esto cargado" : "Abrir el cálculo");
+  poner(
+    camino,
+    el("section", { class: "hoja" },
+      el("div", { class: "sub" }, tema.nombre),
+      el("h2", {}, calc ? calc.nombre : fin.interno),
+      fin.planteo.length ? el("div", {}, fin.planteo.map((x, k) => el("div", { class: k === 0 && x.startsWith("H0") ? "hip" : "linea" }, x))) : null,
+      porques.length ? el("div", { class: "sub" }, "Por qué") : null,
+      porques.length ? el("ol", {}, porques.map(x => el("li", {}, x))) : null,
+      cargar.length ? el("div", { class: "sub" }, "Se carga solo en el formulario") : null,
+      cargar.length ? el("div", { class: "valores" }, cargar.flatMap(([k, v]) => [el("span", { class: "k" }, k), el("span", {}, v === "" ? "(vacío)" : v)])) : null,
+      fin.consejos.length ? el("div", { class: "sub" }, "Ojo") : null,
+      fin.consejos.length ? el("ul", {}, fin.consejos.map(x => el("li", { html: enLinea(x) }))) : null),
+    el("div", { class: "acciones" }, abrir),
+    botones);
 }
 
 // ---------- diagnóstico ----------
@@ -498,7 +569,7 @@ async function arrancar() {
   }
   let firmas;
   try {
-    [CATALOGO, EXAMENES, firmas] = await Promise.all(["catalogo.json", "examenes.json", "firmas.json"].map(a => fetch(a).then(r => r.json())));
+    [CATALOGO, EXAMENES, firmas, PLANTEO] = await Promise.all(["catalogo.json", "examenes.json", "firmas.json", "planteo.json"].map(a => fetch(a).then(r => r.json())));
     E.iniciar(firmas, CATALOGO);
     ponerEstado("Listo · funciona sin conexión ✓", "listo");
   } catch {

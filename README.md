@@ -84,7 +84,7 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 python -m pytest -q
 ```
 
-Resultado actual: **133 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
+Resultado actual: **145 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
 
 Errores de los alumnos que aparecen en esas hojas (el programa da el valor correcto):
 

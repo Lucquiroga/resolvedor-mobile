@@ -1,5 +1,5 @@
 """Genera los JSON que usa la app del celular: catálogo de cálculos, firmas de las funciones (para
-llamarlas desde JavaScript con nombres), exámenes guardados y valores de referencia del diagnóstico
+llamarlas desde JavaScript con nombres), exámenes guardados, el árbol del asistente de planteo y valores de referencia del diagnóstico
 (scipy de la compu).
 
 Correr después de agregar o cambiar una función, una opción o un YAML de ejemplos/:
@@ -18,8 +18,9 @@ WEB = os.path.join(RAIZ, "web")
 
 def contenidos() -> dict[str, str]:
     sys.path.insert(0, RAIZ)
-    from estad import web
+    from estad import planteo, web
     return {
+        "planteo.json": json.dumps(planteo.arbol(), ensure_ascii=False, indent=1),
         "catalogo.json": json.dumps(json.loads(web.catalogo()), ensure_ascii=False, indent=1),
         "examenes.json": json.dumps(json.loads(web.examenes()), ensure_ascii=False, indent=1),
         "firmas.json": json.dumps(json.loads(web.firmas()), ensure_ascii=False, indent=1),

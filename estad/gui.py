@@ -19,12 +19,14 @@ if __package__ in (None, ""):
     from estad.core import RECHAZA, fmt
     from estad.meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
     from estad.explicaciones import explicacion, texto_plano
+    from estad import planteo
 else:
     from . import meta
     from .__main__ import TEMAS
     from .core import RECHAZA, fmt
     from .meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
     from .explicaciones import explicacion, texto_plano
+    from . import planteo
 
 
 COLOR_FONDO = "#f4f5f7"
@@ -109,6 +111,7 @@ class App(tk.Tk):
         ttk.Button(botones, text="Resolver  (Ctrl+Enter)", style="Accent.TButton", command=self.resolver).pack(side="left")
         ttk.Button(botones, text="Limpiar campos", command=self._limpiar).pack(side="left", padx=8)
         ttk.Button(botones, text="Guía de uso  (Shift+M)", command=self._abrir_guia).pack(side="right")
+        ttk.Button(botones, text="🧭 Asistente de planteo", command=self._abrir_planteo).pack(side="right", padx=8)
 
         # Derecha: la hoja
         der = ttk.Frame(panel)
@@ -334,6 +337,74 @@ class App(tk.Tk):
         if self.texto_plano:
             self.clipboard_clear()
             self.clipboard_append(self.texto_plano)
+
+    # ---------- asistente de planteo ----------
+    def _abrir_planteo(self):
+        """Ventana con las preguntas del asistente (estad/planteo.py); al final abre el cálculo ya cargado."""
+        nodos = planteo.arbol()["nodos"]
+        v = tk.Toplevel(self)
+        v.title("Asistente de planteo")
+        v.geometry("820x640")
+        v.configure(bg=COLOR_FONDO)
+        pila: list[tuple[str, int]] = []
+        cuerpo = ttk.Frame(v, padding=14)
+        cuerpo.pack(fill="both", expand=True)
+
+        def mostrar():
+            for w in cuerpo.winfo_children():
+                w.destroy()
+            actual, fin, camino = "inicio", None, []
+            for nodo, k in pila:
+                op = nodos[nodo]["opciones"][k]
+                camino.append(op)
+                if "fin" in op:
+                    fin = op["fin"]
+                else:
+                    actual = op["ir"]
+            for nodo, k in pila:
+                ttk.Label(cuerpo, text=f"{nodos[nodo]['pregunta']}  →  {nodos[nodo]['opciones'][k]['texto']}",
+                          style="Ayuda.TLabel", wraplength=760, justify="left").pack(anchor="w")
+            if fin is None:
+                n = nodos[actual]
+                if not pila:
+                    ttk.Label(cuerpo, text="Contestá unas preguntas sobre el enunciado: al final te digo qué tema y cálculo "
+                              "usar, cómo queda H0, qué caso cargar y por qué.", style="Doc.TLabel", wraplength=760,
+                              justify="left").pack(anchor="w", pady=(0, 6))
+                ttk.Label(cuerpo, text=n["pregunta"], style="Titulo.TLabel", wraplength=760, justify="left").pack(anchor="w", pady=(10, 2))
+                if n["ayuda"]:
+                    ttk.Label(cuerpo, text=n["ayuda"], style="Ayuda.TLabel", wraplength=760, justify="left").pack(anchor="w", pady=(0, 6))
+                for k, op in enumerate(n["opciones"]):
+                    tk.Button(cuerpo, text=op["texto"], anchor="w", justify="left", wraplength=740, relief="groove",
+                              bg=COLOR_HOJA, font=("Segoe UI", 10), padx=10, pady=6, cursor="hand2",
+                              command=lambda k=k, a=actual: (pila.append((a, k)), mostrar())).pack(fill="x", pady=2)
+            else:
+                t = tk.Text(cuerpo, wrap="word", font=("Segoe UI", 10), bg=COLOR_HOJA, relief="flat", padx=10, pady=8, height=22)
+                t.insert("1.0", planteo.texto_resultado(camino, fin))
+                t.configure(state="disabled")
+                t.pack(fill="both", expand=True, pady=(8, 6))
+                ttk.Button(cuerpo, text="Abrir el cálculo con esto cargado", style="Accent.TButton",
+                           command=lambda: (self._cargar_planteo(fin), v.destroy())).pack(anchor="w")
+            fila = ttk.Frame(cuerpo)
+            fila.pack(fill="x", pady=(10, 0))
+            if pila:
+                ttk.Button(fila, text="‹ Cambiar la última respuesta", command=lambda: (pila.pop(), mostrar())).pack(side="left")
+                ttk.Button(fila, text="Empezar de nuevo", command=lambda: (pila.clear(), mostrar())).pack(side="left", padx=8)
+
+        mostrar()
+        v.bind("<Escape>", lambda e: v.destroy())
+
+    def _cargar_planteo(self, fin: dict):
+        """Abre el cálculo del resultado con el caso, criterio, etc. ya cargados."""
+        self._guardar_memoria()
+        self.actual = None
+        i = planteo.MODULOS.index(fin["modulo"])
+        clave = f"{i}|{fin['interno']}"
+        self.memoria[clave] = {**self.memoria.get(clave, {}), **fin["cargar"]}
+        self.tema.current(i)
+        _, items = self._funciones()
+        self.calculo.configure(values=[t for t, _ in items])
+        self.calculo.set(next(t for t, interno in items if interno == fin["interno"]))
+        self._armar_formulario()
 
     # ---------- guía de uso ----------
     def _abrir_guia(self, _evento=None):
