@@ -1,6 +1,6 @@
 // Tema VI – Contrastes Chi-Cuadrado: consistencia, independencia y bondad de ajuste. (Traducción de estad/chi2.py)
 // Siempre cola derecha: se rechaza H0 si χ²c > χ²(1−α; ν). Fe ≥ 5 (si no, amalgamar) y n ≥ 60.
-import { NO_RECHAZA, RECHAZA, C, Gp, Resultado, binom_sf, binom_pmf, poisson_pmf, fmt, npSum, pySum, pyRound,
+import { NO_RECHAZA, RECHAZA, C, nota_chi, Gp, Resultado, binom_sf, binom_pmf, poisson_pmf, fmt, npSum, pySum, pyRound,
   statMean, statStdev, brentq, gammaFn, gammaCdf, Phi, tupla, ValueError } from "./core.js";
 
 export const EULER = 0.5772156649;
@@ -23,6 +23,7 @@ export function contingencia(tabla, alpha = 0.05, tipo = "independencia") {
   if (tipo === "independencia") r.hipotesis = ["H0) las clasificaciones son independientes", "H1) las clasificaciones están asociadas"];
   else r.hipotesis = ["H0) las proporciones son iguales en todos los grupos", "H1) alguna proporción es distinta"];
   r.riesgo = `α = ${fmt(alpha)}`;
+  if (nota_chi(1 - alpha, v)) r.paso(nota_chi(1 - alpha, v));
   const cab = [""].concat(Array.from({ length: nco }, (_, j) => `Col. ${j + 1}`), ["Total"]);
   r.tabla("Valores observados (Oᵢⱼ)", cab,
     O.map((f, i) => [`Fila ${i + 1}`, ...f, tf[i]]).concat([["Total", ...tc, tot]]));
@@ -97,6 +98,7 @@ export function bondad_ajuste(observadas, probabilidades, p_estimados = 0, alpha
     `+ (${fmt(o[o.length - 1], 2)} − ${fmt(e[e.length - 1], 2)})²/${fmt(e[e.length - 1], 2)} = ${fmt(x2)}.`);
   r.critico = `ν = k − 1 − p = ${o.length} − 1 − ${p_estimados} = ${v}; χ²(${fmt(1 - alpha, 3)}; ${v}) = ${fmt(crit)}`;
   r.cr = `Si χ²obs > ${fmt(crit)} → R. H0`;
+  if (nota_chi(1 - alpha, v)) r.paso(nota_chi(1 - alpha, v));
   if (n < 60) r.paso(`Atención: n = ${fmt(n)} < 60.`);
   r.decision = x2 > crit ? RECHAZA : NO_RECHAZA;
   r.paso(`χ²obs = ${fmt(x2)} ${x2 > crit ? ">" : "≤"} ${fmt(crit)} → ${r.decision}.`);

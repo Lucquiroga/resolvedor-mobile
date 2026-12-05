@@ -40,6 +40,14 @@ def C_aprox(p: float, v: float) -> float:
     return 0.5 * (Z(p) + math.sqrt(2 * v - 1)) ** 2
 
 
+def nota_chi(p: float, v: float) -> str:
+    """Con ν > 150, el valor que da la aproximación del apunte (las tablas llegan a 150); si no, ""."""
+    if v <= 150:
+        return ""
+    return (f"Con la aproximación del apunte (ν > 150): χ²({fmt(p, 3)}; {v}) ≈ ½(Z({fmt(p, 3)}) + √(2ν−1))² = "
+            f"½({fmt(Z(p))} + √{fmt(2 * v - 1)})² = {fmt(C_aprox(p, v))} (valor exacto: {fmt(C(p, v))}).")
+
+
 def Fchi(x: float, v: float) -> float:
     return float(_st.chi2.cdf(x, v))
 

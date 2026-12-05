@@ -336,6 +336,12 @@ export function C(p, v) {
 }
 /** Aproximación del apunte para ν > 150. */
 export function C_aprox(p, v) { return 0.5 * (Z(p) + Math.sqrt(2 * v - 1)) ** 2; }
+/** Con ν > 150, el valor que da la aproximación del apunte (las tablas llegan a 150); si no, "". */
+export function nota_chi(p, v) {
+  if (v <= 150) return "";
+  return `Con la aproximación del apunte (ν > 150): χ²(${fmt(p, 3)}; ${v}) ≈ ½(Z(${fmt(p, 3)}) + √(2ν−1))² = ` +
+    `½(${fmt(Z(p))} + √${fmt(2 * v - 1)})² = ${fmt(C_aprox(p, v))} (valor exacto: ${fmt(C(p, v))}).`;
+}
 export function Fchi(x, v) { return colasChi(x, v)[0]; }
 
 function colasF(x, v1, v2) {

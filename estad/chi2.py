@@ -12,7 +12,7 @@ from scipy import stats as _st
 from scipy.optimize import brentq
 from scipy.special import gamma as _G
 
-from .core import NO_RECHAZA, RECHAZA, C, Gp, Resultado, binom_sf, fmt
+from .core import NO_RECHAZA, RECHAZA, C, Gp, Resultado, binom_sf, fmt, nota_chi
 
 EULER = 0.5772156649
 _SIMBOLO_PARAM = {"lam": "λ", "mu": "μ", "sigma": "σ", "theta": "θ", "beta": "β", "delta": "δ", "D": "D", "m": "m"}
@@ -32,6 +32,8 @@ def contingencia(tabla: list[list[float]], alpha: float = 0.05, tipo: str = "ind
     else:
         r.hipotesis = ["H0) las proporciones son iguales en todos los grupos", "H1) alguna proporción es distinta"]
     r.riesgo = f"α = {fmt(alpha)}"
+    if nota_chi(1 - alpha, v):
+        r.paso(nota_chi(1 - alpha, v))
     nf, nco = O.shape
     cab = [""] + [f"Col. {j + 1}" for j in range(nco)] + ["Total"]
     tf, tc = O.sum(1), O.sum(0)
@@ -103,6 +105,8 @@ def bondad_ajuste(observadas: list[float], probabilidades: list[float], p_estima
            f"+ ({fmt(o[-1], 2)} − {fmt(e[-1], 2)})²/{fmt(e[-1], 2)} = {fmt(x2)}.")
     r.critico = f"ν = k − 1 − p = {len(o)} − 1 − {p_estimados} = {v}; χ²({fmt(1 - alpha, 3)}; {v}) = {fmt(crit)}"
     r.cr = f"Si χ²obs > {fmt(crit)} → R. H0"
+    if nota_chi(1 - alpha, v):
+        r.paso(nota_chi(1 - alpha, v))
     if n < 60:
         r.paso(f"Atención: n = {fmt(n)} < 60.")
     r.decision = RECHAZA if x2 > crit else NO_RECHAZA

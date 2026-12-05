@@ -61,6 +61,18 @@
    "t": "otro"
   }
  ],
+ "core.nota_chi": [
+  {
+   "n": "p",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "v",
+   "o": true,
+   "t": "otro"
+  }
+ ],
  "core.Fchi": [
   {
    "n": "x",

@@ -3,12 +3,18 @@ from __future__ import annotations
 
 import math
 
-from .core import (nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
+from .core import (nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
                    texto_criterio)
 
 
 def _datos(r, *pares):
     r.paso("Datos: " + "; ".join(t for t in pares if t) + ".")
+
+
+def _nota(r, p, v):
+    t = nota_chi(p, v)
+    if t:
+        r.paso(t)
 
 
 def _pct(a):
@@ -31,6 +37,7 @@ def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unila
         A = v * S * S / q
         r.paso(f"Se pide solo el mínimo → un solo límite, todo α en una cola. Cuantil: χ²(1−α; ν) = "
                f"χ²({fmt(1 - a, 3)}; {v}) = {fmt(q)}.")
+        _nota(r, 1 - a, v)
         r.paso(f"A = (n−1)S²/χ²(1−α; ν) = {fmt(v * S * S)}/{fmt(q)} = {fmt(A)}.")
         r.valores = {"A": math.sqrt(A) if sobre == "desvio" else A}
         if sobre == "desvio":
@@ -43,6 +50,7 @@ def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unila
         B = v * S * S / q
         r.paso(f"Se pide solo el máximo → un solo límite, todo α en una cola. Cuantil: χ²(α; ν) = "
                f"χ²({fmt(a, 3)}; {v}) = {fmt(q)}.")
+        _nota(r, a, v)
         r.paso(f"B = (n−1)S²/χ²(α; ν) = {fmt(v * S * S)}/{fmt(q)} = {fmt(B)}.")
         r.valores = {"B": math.sqrt(B) if sobre == "desvio" else B}
         if sobre == "desvio":
@@ -55,6 +63,8 @@ def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unila
         B = v * S * S / q1
         r.paso(f"Intervalo bilateral: α/2 = {fmt(a / 2)} en cada cola → cuantiles χ²(α/2; ν) = χ²({fmt(a / 2, 3)}; {v}) = "
                f"{fmt(q1)} y χ²(1−α/2; ν) = χ²({fmt(1 - a / 2, 3)}; {v}) = {fmt(q2)}.")
+        _nota(r, a / 2, v)
+        _nota(r, 1 - a / 2, v)
         r.paso(f"A = (n−1)S²/χ²(1−α/2; ν) = {fmt(v * S * S)}/{fmt(q2)} = {fmt(A)} "
                f"(el cuantil más grande da el límite inferior).")
         r.paso(f"B = (n−1)S²/χ²(α/2; ν) = {fmt(v * S * S)}/{fmt(q1)} = {fmt(B)}.")
@@ -132,6 +142,8 @@ def ensayo(sigma0: float, caso: str, alpha: float, n: int, S: float | None = Non
         S1c2, S2c2 = c1 * s0 / v, c2 * s0 / v
         r.plantear("σ²", "=", s0, f"α = {fmt(alpha)}; n = {n}; ν = {v}")
         r.paso(f"Cuantiles: χ²({fmt(alpha / 2, 3)}; {v}) = {fmt(c1)}; χ²({fmt(1 - alpha / 2, 3)}; {v}) = {fmt(c2)}.")
+        _nota(r, alpha / 2, v)
+        _nota(r, 1 - alpha / 2, v)
         r.paso(f"S1c² = {fmt(s0)}·{fmt(c1)}/{v} = {fmt(S1c2)}; S2c² = {fmt(s0)}·{fmt(c2)}/{v} = {fmt(S2c2)}.")
         r.critico = (f"S1c² = σ0²·χ²({fmt(alpha / 2, 3)}; {v})/(n−1) = {fmt(S1c2)}; "
                      f"S2c² = σ0²·χ²({fmt(1 - alpha / 2, 3)}; {v})/(n−1) = {fmt(S2c2)}")
@@ -166,6 +178,7 @@ def ensayo(sigma0: float, caso: str, alpha: float, n: int, S: float | None = Non
     Sc = math.sqrt(Sc2)
     r.plantear("σ²", "≤" if caso == "I" else "≥", s0, f"α = {fmt(alpha)}; n = {n}; ν = {v}")
     r.paso(f"Cuantil: χ²({'1−α' if caso == 'I' else 'α'}; ν) = χ²({fmt(p, 3)}; {v}) = {fmt(q)}.")
+    _nota(r, p, v)
     r.paso(f"Valor crítico: Sc² = σ0²·χ²({fmt(p, 3)}; {v})/(n−1) = {fmt(s0)}·{fmt(q)}/{v} = {fmt(Sc2)} "
            f"→ Sc = √{fmt(Sc2)} = {fmt(Sc)}.")
     r.critico = f"Sc² = σ0²·χ²({fmt(p, 3)}; {v})/(n−1) = {fmt(s0)}·{fmt(q)}/{v} = {fmt(Sc2)} (Sc = {fmt(Sc)})"

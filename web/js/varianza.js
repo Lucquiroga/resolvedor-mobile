@@ -1,10 +1,11 @@
 // Tema II – Inferencia sobre la varianza σ² o el desvío σ (Chi-Cuadrado). (Traducción de estad/varianza.py)
-import { nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio,
+import { nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
   ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
 
 function _datos(r, ...pares) { r.paso("Datos: " + pares.filter((t) => t).join("; ") + "."); }
+function _nota(r, p, v) { const t = nota_chi(p, v); if (t) r.paso(t); }
 function _pct(a) { return fmt((1 - a) * 100, 2); }
 
 /** IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo. */
@@ -24,6 +25,7 @@ export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null
     const A = v * S * S / q;
     r.paso(`Se pide solo el mínimo → un solo límite, todo α en una cola. Cuantil: χ²(1−α; ν) = ` +
       `χ²(${fmt(1 - a, 3)}; ${v}) = ${fmt(q)}.`);
+    _nota(r, 1 - a, v);
     r.paso(`A = (n−1)S²/χ²(1−α; ν) = ${fmt(v * S * S)}/${fmt(q)} = ${fmt(A)}.`);
     r.valores = { A: sobre === "desvio" ? Math.sqrt(A) : A };
     if (sobre === "desvio") r.paso(`Para σ se saca la raíz: √A = √${fmt(A)} = ${fmt(Math.sqrt(A))}.`);
@@ -36,6 +38,7 @@ export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null
     const B = v * S * S / q;
     r.paso(`Se pide solo el máximo → un solo límite, todo α en una cola. Cuantil: χ²(α; ν) = ` +
       `χ²(${fmt(a, 3)}; ${v}) = ${fmt(q)}.`);
+    _nota(r, a, v);
     r.paso(`B = (n−1)S²/χ²(α; ν) = ${fmt(v * S * S)}/${fmt(q)} = ${fmt(B)}.`);
     r.valores = { B: sobre === "desvio" ? Math.sqrt(B) : B };
     if (sobre === "desvio") r.paso(`Para σ se saca la raíz: √B = √${fmt(B)} = ${fmt(Math.sqrt(B))}.`);
@@ -47,6 +50,8 @@ export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null
     const B = v * S * S / q1;
     r.paso(`Intervalo bilateral: α/2 = ${fmt(a / 2)} en cada cola → cuantiles χ²(α/2; ν) = χ²(${fmt(a / 2, 3)}; ${v}) = ` +
       `${fmt(q1)} y χ²(1−α/2; ν) = χ²(${fmt(1 - a / 2, 3)}; ${v}) = ${fmt(q2)}.`);
+    _nota(r, a / 2, v);
+    _nota(r, 1 - a / 2, v);
     r.paso(`A = (n−1)S²/χ²(1−α/2; ν) = ${fmt(v * S * S)}/${fmt(q2)} = ${fmt(A)} ` +
       `(el cuantil más grande da el límite inferior).`);
     r.paso(`B = (n−1)S²/χ²(α/2; ν) = ${fmt(v * S * S)}/${fmt(q1)} = ${fmt(B)}.`);
@@ -118,6 +123,8 @@ export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio
     const S1c2 = c1 * s0 / v, S2c2 = c2 * s0 / v;
     r.plantear("σ²", "=", s0, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
     r.paso(`Cuantiles: χ²(${fmt(alpha / 2, 3)}; ${v}) = ${fmt(c1)}; χ²(${fmt(1 - alpha / 2, 3)}; ${v}) = ${fmt(c2)}.`);
+    _nota(r, alpha / 2, v);
+    _nota(r, 1 - alpha / 2, v);
     r.paso(`S1c² = ${fmt(s0)}·${fmt(c1)}/${v} = ${fmt(S1c2)}; S2c² = ${fmt(s0)}·${fmt(c2)}/${v} = ${fmt(S2c2)}.`);
     r.critico = `S1c² = σ0²·χ²(${fmt(alpha / 2, 3)}; ${v})/(n−1) = ${fmt(S1c2)}; ` +
       `S2c² = σ0²·χ²(${fmt(1 - alpha / 2, 3)}; ${v})/(n−1) = ${fmt(S2c2)}`;
@@ -152,6 +159,7 @@ export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio
   const Sc = Math.sqrt(Sc2);
   r.plantear("σ²", caso === "I" ? "≤" : "≥", s0, `α = ${fmt(alpha)}; n = ${n}; ν = ${v}`);
   r.paso(`Cuantil: χ²(${caso === "I" ? "1−α" : "α"}; ν) = χ²(${fmt(p, 3)}; ${v}) = ${fmt(q)}.`);
+  _nota(r, p, v);
   r.paso(`Valor crítico: Sc² = σ0²·χ²(${fmt(p, 3)}; ${v})/(n−1) = ${fmt(s0)}·${fmt(q)}/${v} = ${fmt(Sc2)} ` +
     `→ Sc = √${fmt(Sc2)} = ${fmt(Sc)}.`);
   r.critico = `Sc² = σ0²·χ²(${fmt(p, 3)}; ${v})/(n−1) = ${fmt(s0)}·${fmt(q)}/${v} = ${fmt(Sc2)} (Sc = ${fmt(Sc)})`;
