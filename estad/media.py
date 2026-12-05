@@ -17,6 +17,16 @@ def _fc(N, n):
     return math.sqrt((N - n) / N) if N else 1.0
 
 
+def _desvio(conocido, dato, n, N, fc, desv):
+    """Texto del desvío del estimador con los números reemplazados: σx̄ = σ/√n (·√((N−n)/N)) = ..."""
+    sim, base = ("σx̄", "σ") if conocido else ("Sx̄", "S")
+    formula, nums = f"{base}/√n", f"{fmt(dato)}/√{n}"
+    if N:
+        formula += "·√((N−n)/N)"
+        nums += f"·{fmt(fc)}"
+    return f"{sim} = {formula} = {nums} = {fmt(desv)}"
+
+
 def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = None, S: float | None = None,
               N: int | None = None, unilateral: str | None = None) -> Resultado:
     """Intervalo de confianza para μ.
@@ -39,7 +49,9 @@ def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = Non
     if N:
         r.paso(f"Población finita: factor √((N−n)/N) = √(({N}−{n})/{N}) = {fmt(fc)}.")
     e = q * desv
-    r.paso(f"Desvío del estimador = {fmt(desv)}; error muestral e = {fmt(e)}.")
+    sim = "σx̄" if sigma is not None else "Sx̄"
+    r.paso(f"Desvío del estimador: {_desvio(sigma is not None, sigma if sigma is not None else S, n, N, fc, desv)}; "
+           f"error muestral e = {'Z' if sigma is not None else 't'}·{sim} = {fmt(q)}·{fmt(desv)} = {fmt(e)}.")
     nc_ = nc(a)
     if unilateral == "inferior":
         r.valores = {"A": xbar - e}
@@ -100,11 +112,13 @@ def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = No
     desv = (sigma if conocido else S) / math.sqrt(n) * fc
     fr = (lambda p: Z(p)) if conocido else (lambda p: T(p, n - 1))
     nom = lambda pr: f"Z({fmt(pr, 3)})" if conocido else f"t({fmt(pr, 3)}; {n - 1})"
+    sim = "σx̄" if conocido else "Sx̄"
+    r.paso(f"Desvío del estimador: {_desvio(conocido, sigma if conocido else S, n, N, fc, desv)}.")
     if caso == "III":
         q = fr(1 - alpha / 2)
         c1, c2 = mu0 - q * desv, mu0 + q * desv
         r.valores = {"xc1 (LIC)": c1, "xc2 (LSC)": c2}
-        r.critico = f"x̄c1;2 = μ0 ∓ {nom(1 - alpha / 2)}·desvío = {fmt(mu0)} ∓ {fmt(q)}·{fmt(desv)} → x̄c1 = {fmt(c1)}; x̄c2 = {fmt(c2)}"
+        r.critico = f"x̄c1;2 = μ0 ∓ {nom(1 - alpha / 2)}·{sim} = {fmt(mu0)} ∓ {fmt(q)}·{fmt(desv)} → x̄c1 = {fmt(c1)}; x̄c2 = {fmt(c2)}"
         r.cr = f"Si x̄ < {fmt(c1)} o x̄ > {fmt(c2)} → R. H0"
         r.rd = f"Si el promedio de {n} observaciones queda fuera de [{fmt(c1)}; {fmt(c2)}], se rechaza H0."
         if xbar is not None:
@@ -114,7 +128,7 @@ def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = No
         xc = mu0 + q * desv if caso == "I" else mu0 - q * desv
         r.valores = {"xc": xc}
         signo = "+" if caso == "I" else "−"
-        r.critico = f"x̄c = μ0 {signo} {nom(1 - alpha)}·desvío = {fmt(mu0)} {signo} {fmt(q)}·{fmt(desv)} = {fmt(xc)}"
+        r.critico = f"x̄c = μ0 {signo} {nom(1 - alpha)}·{sim} = {fmt(mu0)} {signo} {fmt(q)}·{fmt(desv)} = {fmt(xc)}"
         cr = ">" if caso == "I" else "<"
         r.cr = f"Si x̄ {cr} {fmt(xc)} → R. H0"
         r.rd = f"Si el promedio de {n} observaciones es {'mayor' if caso == 'I' else 'menor'} que {fmt(xc)}, se rechaza H0."
@@ -140,6 +154,7 @@ def beta(mu0: float, caso: str, alpha: float, n: int, sigma: float, mu1: float, 
     caso = caso.upper()
     desv = sigma / math.sqrt(n) * _fc(N, n)
     r = Resultado("Error de tipo II")
+    r.paso(f"Desvío del estimador: {_desvio(True, sigma, n, N, _fc(N, n), desv)}.")
     if caso == "I":
         xc = mu0 + Z(1 - alpha) * desv
         b = Phi((xc - mu1) / desv)
@@ -168,10 +183,12 @@ def n_alfa_beta(mu0: float, mu1: float, sigma: float, alpha: float, beta_: float
     bruto = ((za + zb) * sigma / (mu1 - mu0)) ** 2
     n = arriba(bruto)
     r = Resultado("Tamaño de muestra para α y β")
-    r.paso(f"n = [(Z(1−α{'/2' if caso == 'III' else ''}) + Z(1−β))·σ/(μ1 − μ0)]² = [({fmt(za)} + {fmt(zb)})·{fmt(sigma)}/{fmt(mu1 - mu0)}]² = {fmt(bruto)} → {n}.")
+    dif = fmt(mu1 - mu0) if mu1 > mu0 else f"({fmt(mu1 - mu0)})"
+    r.paso(f"n = [(Z(1−α{'/2' if caso == 'III' else ''}) + Z(1−β))·σ/(μ1 − μ0)]² = [({fmt(za)} + {fmt(zb)})·{fmt(sigma)}/{dif}]² = {fmt(bruto)} → {n}.")
     e = ensayo(mu0, caso, alpha, n, sigma=sigma)
     r.valores = {"n": n, **e.valores}
-    r.pasos.extend(e.pasos[1:])
+    r.pasos.extend(e.pasos)
+    r.paso(f"Valor crítico con n = {n}: {e.critico}.")
     return r
 
 
@@ -183,5 +200,8 @@ def alfa_posteriori(mu0: float, xbar: float, n: int, sigma: float | None = None,
     a = 1 - (Phi(z) if sigma is not None else float(__import__("scipy.stats", fromlist=["t"]).t.cdf(z, n - 1)))
     r = Resultado("Riesgo a posteriori α*")
     r.valores = {"alfa*": a}
+    conocido = sigma is not None
+    r.paso(f"Desvío del estimador: {_desvio(conocido, sigma if conocido else S, n, N, _fc(N, n), desv)}.")
+    r.paso(f"{'Z' if conocido else 't'} = |x̄ − μ0|/{'σx̄' if conocido else 'Sx̄'} = |{fmt(xbar)} − {fmt(mu0)}|/{fmt(desv)} = {fmt(z)}.")
     r.paso(f"α* = P(estimador más extremo que {fmt(xbar)} | μ0 = {fmt(mu0)}) = {fmt(a)}. Con α ≥ {fmt(a * 100, 2)} % se rechazaría H0.")
     return r

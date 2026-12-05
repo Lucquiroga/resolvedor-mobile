@@ -9,6 +9,14 @@ export function describir(datos) {
 
 function _fc(N, n) { return N ? Math.sqrt((N - n) / N) : 1.0; }
 
+// Texto del desvío del estimador con los números reemplazados: σx̄ = σ/√n (·√((N−n)/N)) = ...
+function _desvio(conocido, dato, n, N, fc, desv) {
+  const [sim, base] = conocido ? ["σx̄", "σ"] : ["Sx̄", "S"];
+  let formula = `${base}/√n`, nums = `${fmt(dato)}/√${n}`;
+  if (N) { formula += "·√((N−n)/N)"; nums += `·${fmt(fc)}`; }
+  return `${sim} = ${formula} = ${nums} = ${fmt(desv)}`;
+}
+
 const nada = (x) => x === null || x === undefined;
 
 /** Intervalo de confianza para μ. */
@@ -29,7 +37,9 @@ export function intervalo(xbar, n, conf = 0.95, sigma = null, S = null, N = null
   }
   if (N) r.paso(`Población finita: factor √((N−n)/N) = √((${N}−${n})/${N}) = ${fmt(fc)}.`);
   const e = q * desv;
-  r.paso(`Desvío del estimador = ${fmt(desv)}; error muestral e = ${fmt(e)}.`);
+  const con = !nada(sigma), sim = con ? "σx̄" : "Sx̄";
+  r.paso(`Desvío del estimador: ${_desvio(con, con ? sigma : S, n, N, fc, desv)}; ` +
+    `error muestral e = ${con ? "Z" : "t"}·${sim} = ${fmt(q)}·${fmt(desv)} = ${fmt(e)}.`);
   const nc_ = nc(a);
   if (unilateral === "inferior") {
     r.valores = { A: xbar - e };
@@ -94,11 +104,13 @@ export function ensayo(mu0, caso, alpha, n, sigma = null, S = null, xbar = null,
   const desv = (conocido ? sigma : S) / Math.sqrt(n) * fc;
   const fr = conocido ? (p) => Z(p) : (p) => T(p, n - 1);
   const nom = (pr) => (conocido ? `Z(${fmt(pr, 3)})` : `t(${fmt(pr, 3)}; ${n - 1})`);
+  const sim = conocido ? "σx̄" : "Sx̄";
+  r.paso(`Desvío del estimador: ${_desvio(conocido, conocido ? sigma : S, n, N, fc, desv)}.`);
   if (caso === "III") {
     const q = fr(1 - alpha / 2);
     const c1 = mu0 - q * desv, c2 = mu0 + q * desv;
     r.valores = { "xc1 (LIC)": c1, "xc2 (LSC)": c2 };
-    r.critico = `x̄c1;2 = μ0 ∓ ${nom(1 - alpha / 2)}·desvío = ${fmt(mu0)} ∓ ${fmt(q)}·${fmt(desv)} → x̄c1 = ${fmt(c1)}; x̄c2 = ${fmt(c2)}`;
+    r.critico = `x̄c1;2 = μ0 ∓ ${nom(1 - alpha / 2)}·${sim} = ${fmt(mu0)} ∓ ${fmt(q)}·${fmt(desv)} → x̄c1 = ${fmt(c1)}; x̄c2 = ${fmt(c2)}`;
     r.cr = `Si x̄ < ${fmt(c1)} o x̄ > ${fmt(c2)} → R. H0`;
     r.rd = `Si el promedio de ${n} observaciones queda fuera de [${fmt(c1)}; ${fmt(c2)}], se rechaza H0.`;
     if (!nada(xbar)) r.decision = (xbar < c1 || xbar > c2) ? RECHAZA : NO_RECHAZA;
@@ -107,7 +119,7 @@ export function ensayo(mu0, caso, alpha, n, sigma = null, S = null, xbar = null,
     const xc = caso === "I" ? mu0 + q * desv : mu0 - q * desv;
     r.valores = { xc };
     const signo = caso === "I" ? "+" : "−";
-    r.critico = `x̄c = μ0 ${signo} ${nom(1 - alpha)}·desvío = ${fmt(mu0)} ${signo} ${fmt(q)}·${fmt(desv)} = ${fmt(xc)}`;
+    r.critico = `x̄c = μ0 ${signo} ${nom(1 - alpha)}·${sim} = ${fmt(mu0)} ${signo} ${fmt(q)}·${fmt(desv)} = ${fmt(xc)}`;
     const cr = caso === "I" ? ">" : "<";
     r.cr = `Si x̄ ${cr} ${fmt(xc)} → R. H0`;
     r.rd = `Si el promedio de ${n} observaciones es ${caso === "I" ? "mayor" : "menor"} que ${fmt(xc)}, se rechaza H0.`;
@@ -137,6 +149,7 @@ export function beta(mu0, caso, alpha, n, sigma, mu1, N = null) {
   caso = _caso(caso);
   const desv = sigma / Math.sqrt(n) * _fc(N, n);
   const r = new Resultado("Error de tipo II");
+  r.paso(`Desvío del estimador: ${_desvio(true, sigma, n, N, _fc(N, n), desv)}.`);
   let b, txt;
   if (caso === "I") {
     const xc = mu0 + Z(1 - alpha) * desv;
@@ -166,10 +179,12 @@ export function n_alfa_beta(mu0, mu1, sigma, alpha, beta_, caso = "auto") {
   const bruto = ((za + zb) * sigma / (mu1 - mu0)) ** 2;
   const n = arriba(bruto);
   const r = new Resultado("Tamaño de muestra para α y β");
-  r.paso(`n = [(Z(1−α${caso === "III" ? "/2" : ""}) + Z(1−β))·σ/(μ1 − μ0)]² = [(${fmt(za)} + ${fmt(zb)})·${fmt(sigma)}/${fmt(mu1 - mu0)}]² = ${fmt(bruto)} → ${n}.`);
+  const dif = mu1 > mu0 ? fmt(mu1 - mu0) : `(${fmt(mu1 - mu0)})`;
+  r.paso(`n = [(Z(1−α${caso === "III" ? "/2" : ""}) + Z(1−β))·σ/(μ1 − μ0)]² = [(${fmt(za)} + ${fmt(zb)})·${fmt(sigma)}/${dif}]² = ${fmt(bruto)} → ${n}.`);
   const e = ensayo(mu0, caso, alpha, n, sigma);
   r.valores = { n, ...e.valores };
-  r.pasos.push(...e.pasos.slice(1));
+  r.pasos.push(...e.pasos);
+  r.paso(`Valor crítico con n = ${n}: ${e.critico}.`);
   return r;
 }
 
@@ -180,6 +195,9 @@ export function alfa_posteriori(mu0, xbar, n, sigma = null, S = null, N = null) 
   const a = 1 - (!nada(sigma) ? Phi(z) : Ft(z, n - 1));
   const r = new Resultado("Riesgo a posteriori α*");
   r.valores = { "alfa*": a };
+  const con = !nada(sigma);
+  r.paso(`Desvío del estimador: ${_desvio(con, con ? sigma : S, n, N, _fc(N, n), desv)}.`);
+  r.paso(`${con ? "Z" : "t"} = |x̄ − μ0|/${con ? "σx̄" : "Sx̄"} = |${fmt(xbar)} − ${fmt(mu0)}|/${fmt(desv)} = ${fmt(z)}.`);
   r.paso(`α* = P(estimador más extremo que ${fmt(xbar)} | μ0 = ${fmt(mu0)}) = ${fmt(a)}. Con α ≥ ${fmt(a * 100, 2)} % se rechazaría H0.`);
   return r;
 }
