@@ -1,5 +1,5 @@
 // Tema IV – Comparación de varianzas (φ² = σ1²/σ2²) o desvíos (φ = σ1/σ2) con F. (Traducción de estad/comp_varianzas.py)
-import { riesgos, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
+import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
 
@@ -113,6 +113,13 @@ export function n_alfa_beta(phi0, phi1, alpha, beta, sobre = "desvio", n_actual 
   if (aviso) r.paso(aviso);
   r.paso(`R = ${fmt(R)} (> 1). ν = 4√R(t(1−α;ν) + t(1−β;ν)√R)(t(1−α;ν)√R + t(1−β;ν))/(R−1)², iterando → ν = ${fmt(v)}.`);
   r.paso(`n = ν + 1 → ${n} en cada población.`);
+  const bet = (k) => {
+    const nu = k - 1;
+    const f = F(1 - alpha, nu, nu);
+    const b = FF(f / R, nu, nu);
+    return [b, `β = FF(F(1−α; ${nu}; ${nu})/R; ${nu}; ${nu}) = FF(${fmt(f)}/${fmt(R)}) = FF(${fmt(f / R)})`];
+  };
+  comprobar_n(r, n, bet, beta, "β");
   r.valores = { nu: v, n };
   if (n_actual) r.valores.adicionales = n - n_actual;
   return r;
@@ -127,6 +134,12 @@ export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
   const n = arriba(v + 1);
   const r = new Resultado("Tamaño de muestra por relación entre límites (comparación de varianzas)");
   r.paso(`R = ${fmt(Rv)} (para φ²). ν = 4t²(1−α/2; ν)√R/(√R − 1)², iterando → ${fmt(v)}; n = ${n}.`);
+  const rel = (k) => {
+    const nu = k - 1;
+    const f1 = F(1 - a / 2, nu, nu), f2 = F(a / 2, nu, nu);
+    return [f1 / f2, `B/A (para φ²) = F(1−α/2; ${nu}; ${nu})/F(α/2; ${nu}; ${nu}) = ${fmt(f1)}/${fmt(f2)}`];
+  };
+  comprobar_n(r, n, rel, Rv, "B/A");
   r.valores = { nu: v, n };
   if (n_actual) r.valores.adicionales = n - n_actual;
   return r;

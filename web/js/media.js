@@ -1,5 +1,5 @@
 // Tema I – Inferencia para la media poblacional μ. (Traducción de estad/media.py)
-import { riesgos, nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
+import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
   statMean, statStdev, tupla, ErrorPy, pyRepr } from "./core.js";
 
 /** x̄, S (cuasi desvío) y n de una lista de datos. */
@@ -118,6 +118,17 @@ export function n_para_error(e, conf = 0.95, sigma = null, S = null, N = null, n
     r.paso(`Población finita (n∞ ya redondeado arriba): n = N·n∞/(N + n∞) = ${N}·${ninf}/(${N} + ${ninf}) = ` +
       `${fmt(N * ninf / (N + ninf))} → ${n}.`);
   }
+  const err = (k) => {
+    const fc = _fc(N, k);
+    const cfc = N ? `·√((${N}−${k})/${N})` : "";
+    const ffc = N ? "·√((N−n)/N)" : "";
+    let q, est, d, dn;
+    if (!nada(sigma)) { q = Z(1 - a / 2); est = "Z(1−α/2)"; d = sigma; dn = "σ"; }
+    else { q = T(1 - a / 2, k - 1); est = `t(1−α/2; ${k - 1})`; d = S; dn = "S"; }
+    const v = q * d / Math.sqrt(k) * fc;
+    return [v, `e = ${est}·${dn}/√n${ffc} = ${fmt(q)}·${fmt(d)}/√${k}${cfc}`];
+  };
+  comprobar_n(r, n, err, e, "e");
   r.valores = { n };
   if (n_actual) {
     r.valores.adicionales = Math.max(0, n - n_actual);
@@ -296,6 +307,21 @@ export function n_alfa_beta(mu0, mu1, sigma, alpha, beta_, caso = "auto") {
   r.valores = { n, ...e.valores };
   const desv = sigma / Math.sqrt(n);
   r.paso(`Con n = ${n}: σx̄ = σ/√n = ${fmt(sigma)}/√${n} = ${fmt(desv)}; ${e.critico}.`);
+  const bet = (k) => {
+    const d = sigma / Math.sqrt(k);
+    const b = beta(mu0, caso, alpha, k, sigma, mu1).valores.beta;
+    if (caso === "III") {
+      const q = Z(1 - alpha / 2);
+      const c1 = mu0 - q * d, c2 = mu0 + q * d;
+      return [b, `x̄c1 = ${fmt(c1)}, x̄c2 = ${fmt(c2)} y β = Φ((x̄c2 − μ1)/σx̄) − Φ((x̄c1 − μ1)/σx̄) = ` +
+        `Φ((${fmt(c2)} − ${fmt(mu1)})/${fmt(d)}) − Φ((${fmt(c1)} − ${fmt(mu1)})/${fmt(d)})`];
+    }
+    const q = Z(1 - alpha);
+    const xc = caso === "I" ? mu0 + q * d : mu0 - q * d;
+    const f = caso === "I" ? "Φ" : "1 − Φ";
+    return [b, `x̄c = ${fmt(xc)} y β = ${f}((x̄c − μ1)/σx̄) = ${f}((${fmt(xc)} − ${fmt(mu1)})/${fmt(d)})`];
+  };
+  comprobar_n(r, n, bet, beta_, "β", "n", 1);
   return r;
 }
 

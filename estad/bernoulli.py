@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
+from .core import (riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
                    resolver_p, texto_criterio)
 
 
@@ -127,6 +127,11 @@ def n_estimar(e: float, conf: float = 0.95, p_hat: float = 0.5, n_actual: int = 
              f"{fmt(p_hat * (1 - p_hat))}.")
     res.paso(f"n = ({fmt(z)}/{fmt(e)})²·{fmt(p_hat * (1 - p_hat))} + 1 = {fmt((z / e) ** 2)}·{fmt(p_hat * (1 - p_hat))} + 1 = "
              f"{fmt(bruto)} → n siempre se redondea hacia arriba: {n}.")
+
+    def err(k):
+        v = z * math.sqrt(p_hat * (1 - p_hat) / (k - 1))
+        return v, f"e = Z(1−α/2)·√(p̂(1−p̂)/(n−1)) = {fmt(z)}·√({fmt(p_hat * (1 - p_hat))}/{k - 1})"
+    comprobar_n(res, n, err, e, "e")
     res.valores = {"n": n}
     if n_actual:
         res.valores["adicionales"] = n - n_actual
@@ -340,6 +345,23 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
     return res
 
 
+def _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso):
+    """Comprobación con la binomial exacta de un plan (n, rc) que salió de una aproximación."""
+    if caso == "I":
+        a, b = Gb(rc, n, p0), Fb(rc - 1, n, p1)
+        ta, tb = f"Gb({rc}/{n}; {fmt(p0)})", f"Fb({rc - 1}/{n}; {fmt(p1)})"
+    else:
+        a, b = Fb(rc, n, p0), Gb(rc + 1, n, p1)
+        ta, tb = f"Fb({rc}/{n}; {fmt(p0)})", f"Gb({rc + 1}/{n}; {fmt(p1)})"
+    oka, okb = a <= alpha + 1e-12, b <= beta + 1e-12
+    res.paso(f"Comprobación con la binomial exacta (n = {n}, rc = {rc}): α real = {ta} = {fmt(a)} "
+             f"{'≤' if oka else '>'} {fmt(alpha)} {'✓' if oka else '✗'}; β real = {tb} = {fmt(b)} "
+             f"{'≤' if okb else '>'} {fmt(beta)} {'✓' if okb else '✗'}.")
+    if not (oka and okb):
+        res.paso("La aproximación no alcanza con este n: el plan exacto (plan_exacto) da el n y rc que cumplen los dos riesgos.")
+    return a, b
+
+
 def n_normal(p0: float, p1: float, alpha: float, beta: float) -> Resultado:
     """n por aproximación Normal; luego rc exacto con ese n."""
     aviso = riesgos(alpha, beta)
@@ -364,6 +386,7 @@ def n_normal(p0: float, p1: float, alpha: float, beta: float) -> Resultado:
         res.paso(f"Con n = {n} se busca el rc exacto (binomial): rc = {rc}; β real = Fb({rc - 1}/{n}; {fmt(p1)}) = {fmt(b)}.")
     else:
         res.paso(f"Con n = {n} se busca el rc exacto (binomial): rc = {rc}; β real = Gb({rc + 1}/{n}; {fmt(p1)}) = {fmt(b)}.")
+    _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso)
     res.valores = {"n": n, "rc": rc, "beta_real": b}
     return res
 
@@ -415,6 +438,7 @@ def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "
     n = arriba(max(na, nb))
     rc = rc_exacto(n, p0, alpha, caso)
     res.paso(f"n = {n}. Valor crítico para ese n: rc = {rc} (RD: rechazar H0 si r {'≥' if caso == 'I' else '≤'} {rc}).")
+    _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso)
     res.valores = {"nu_garcia": v, "rc": rc, "n": n}
     return res
 
@@ -452,12 +476,24 @@ def n_relacion(R: float, conf: float = 0.95, p_hat: float = 0.5, metodo: str = "
         res.paso(f"Cuantil: Z(1−α/2) = Z({fmt(1 - a / 2, 3)}) = {fmt(z)}.")
         res.paso(f"n = [({fmt(R)} + 1)·{fmt(z)}/({fmt(R)} − 1)]²·(1/{fmt(p_hat)} − 1) + 1 = "
                  f"{fmt((R + 1) * z / (R - 1))}²·{fmt(1 / p_hat - 1)} + 1 = {fmt(bruto)} → n siempre se redondea hacia arriba: {n}.")
+
+        def rel(k):
+            e = z * math.sqrt(p_hat * (1 - p_hat) / (k - 1))
+            v = (p_hat + e) / (p_hat - e) if p_hat > e else float("inf")
+            return v, (f"e = Z(1−α/2)·√(p̂(1−p̂)/(n−1)) = {fmt(e)} y B/A = (p̂ + e)/(p̂ − e) = "
+                       f"({fmt(p_hat)} + {fmt(e)})/({fmt(p_hat)} − {fmt(e)})")
+        comprobar_n(res, n, rel, R, "B/A")
     elif p_hat < 0.5:
         r = 1
         while C(1 - a / 2, 2 * r + 2) / C(a / 2, 2 * r) > R:
             r += 1
         n = arriba(r / p_hat)
         res.paso(f"Poisson: menor r con χ²(1−α/2; 2r+2)/χ²(α/2; 2r) ≤ R → r = {r}; n = r/p̂ → {n}.")
+
+        def rel(k):
+            c1, c2 = C(1 - a / 2, 2 * k + 2), C(a / 2, 2 * k)
+            return c1 / c2, f"B/A = χ²(1−α/2; {2 * k + 2})/χ²(α/2; {2 * k}) = {fmt(c1)}/{fmt(c2)}"
+        comprobar_n(res, r, rel, R, "B/A", var="r", minimo=1)
     else:
         q = 1 - p_hat
         f = lambda n: (2 * n - C(a / 2, 2 * n * q)) / (2 * n - C(1 - a / 2, 2 * n * q + 2))
@@ -475,5 +511,7 @@ def n_relacion(R: float, conf: float = 0.95, p_hat: float = 0.5, metodo: str = "
                 hi = mid
         n = hi
         res.paso(f"Poisson con fracasos (p̂ ≥ 0,5): (2n − χ²(α/2; 2nq))/(2n − χ²(1−α/2; 2nq+2)) = R, probando n → {n}.")
+        comprobar_n(res, n, lambda k: (f(k), f"B/A = (2n − χ²(α/2; 2nq))/(2n − χ²(1−α/2; 2nq+2))"),
+                    R, "B/A", minimo=lo)
     res.valores = {"n": n}
     return res

@@ -1,7 +1,7 @@
 // Tema III – Inferencia en los procesos de Bernoulli. (Traducción de estad/bernoulli.py)
 // Regla del apunte: estimación y ensayo con la Binomial EXACTA; las aproximaciones (Normal y Poisson)
 // solo para calcular tamaños de muestra.
-import { riesgos, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, resolver_p,
+import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, resolver_p,
   texto_criterio, ValueError, pyRepr, pyRound, tablas_binom } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -121,6 +121,11 @@ export function n_estimar(e, conf = 0.95, p_hat = 0.5, n_actual = 0) {
     `${fmt(p_hat * (1 - p_hat))}.`);
   res.paso(`n = (${fmt(z)}/${fmt(e)})²·${fmt(p_hat * (1 - p_hat))} + 1 = ${fmt((z / e) ** 2)}·${fmt(p_hat * (1 - p_hat))} + 1 = ` +
     `${fmt(bruto)} → n siempre se redondea hacia arriba: ${n}.`);
+  const err = (k) => {
+    const v = z * Math.sqrt(p_hat * (1 - p_hat) / (k - 1));
+    return [v, `e = Z(1−α/2)·√(p̂(1−p̂)/(n−1)) = ${fmt(z)}·√(${fmt(p_hat * (1 - p_hat))}/${k - 1})`];
+  };
+  comprobar_n(res, n, err, e, "e");
   res.valores = { n };
   if (n_actual) {
     res.valores.adicionales = n - n_actual;
@@ -325,6 +330,26 @@ export function plan_exacto(p0, p1, alpha, beta, criterio = "guia", n_desde = 1,
 }
 
 /** n por aproximación Normal; luego rc exacto con ese n. */
+// Comprobación con la binomial exacta de un plan (n, rc) que salió de una aproximación.
+function _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso) {
+  let a, b, ta, tb;
+  if (caso === "I") {
+    a = Gb(rc, n, p0); b = Fb(rc - 1, n, p1);
+    ta = `Gb(${rc}/${n}; ${fmt(p0)})`; tb = `Fb(${rc - 1}/${n}; ${fmt(p1)})`;
+  } else {
+    a = Fb(rc, n, p0); b = Gb(rc + 1, n, p1);
+    ta = `Fb(${rc}/${n}; ${fmt(p0)})`; tb = `Gb(${rc + 1}/${n}; ${fmt(p1)})`;
+  }
+  const oka = a <= alpha + 1e-12, okb = b <= beta + 1e-12;
+  res.paso(`Comprobación con la binomial exacta (n = ${n}, rc = ${rc}): α real = ${ta} = ${fmt(a)} ` +
+    `${oka ? "≤" : ">"} ${fmt(alpha)} ${oka ? "✓" : "✗"}; β real = ${tb} = ${fmt(b)} ` +
+    `${okb ? "≤" : ">"} ${fmt(beta)} ${okb ? "✓" : "✗"}.`);
+  if (!(oka && okb)) {
+    res.paso("La aproximación no alcanza con este n: el plan exacto (plan_exacto) da el n y rc que cumplen los dos riesgos.");
+  }
+  return [a, b];
+}
+
 export function n_normal(p0, p1, alpha, beta) {
   const aviso = riesgos(alpha, beta);
   const caso = p1 > p0 ? "I" : "II";
@@ -345,6 +370,7 @@ export function n_normal(p0, p1, alpha, beta) {
   const b = caso === "I" ? Fb(rc - 1, n, p1) : Gb(rc + 1, n, p1);
   if (caso === "I") res.paso(`Con n = ${n} se busca el rc exacto (binomial): rc = ${rc}; β real = Fb(${rc - 1}/${n}; ${fmt(p1)}) = ${fmt(b)}.`);
   else res.paso(`Con n = ${n} se busca el rc exacto (binomial): rc = ${rc}; β real = Gb(${rc + 1}/${n}; ${fmt(p1)}) = ${fmt(b)}.`);
+  _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso);
   res.valores = { n, rc, beta_real: b };
   return res;
 }
@@ -383,6 +409,7 @@ export function n_poisson(p0, p1, alpha, beta, variante = "libro", redondeo_rc =
   const n = arriba(Math.max(na, nb));
   const rc = rc_exacto(n, p0, alpha, caso);
   res.paso(`n = ${n}. Valor crítico para ese n: rc = ${rc} (RD: rechazar H0 si r ${caso === "I" ? "≥" : "≤"} ${rc}).`);
+  _comprobar_plan(res, n, rc, p0, p1, alpha, beta, caso);
   res.valores = { nu_garcia: v, rc, n };
   return res;
 }
@@ -415,11 +442,23 @@ export function n_relacion(R, conf = 0.95, p_hat = 0.5, metodo = "normal") {
     res.paso(`Cuantil: Z(1−α/2) = Z(${fmt(1 - a / 2, 3)}) = ${fmt(z)}.`);
     res.paso(`n = [(${fmt(R)} + 1)·${fmt(z)}/(${fmt(R)} − 1)]²·(1/${fmt(p_hat)} − 1) + 1 = ` +
       `${fmt((R + 1) * z / (R - 1))}²·${fmt(1 / p_hat - 1)} + 1 = ${fmt(bruto)} → n siempre se redondea hacia arriba: ${n}.`);
+    const rel = (k) => {
+      const e = z * Math.sqrt(p_hat * (1 - p_hat) / (k - 1));
+      const v = p_hat > e ? (p_hat + e) / (p_hat - e) : Infinity;
+      return [v, `e = Z(1−α/2)·√(p̂(1−p̂)/(n−1)) = ${fmt(e)} y B/A = (p̂ + e)/(p̂ − e) = ` +
+        `(${fmt(p_hat)} + ${fmt(e)})/(${fmt(p_hat)} − ${fmt(e)})`];
+    };
+    comprobar_n(res, n, rel, R, "B/A");
   } else if (p_hat < 0.5) {
     let r = 1;
     while (C(1 - a / 2, 2 * r + 2) / C(a / 2, 2 * r) > R) r += 1;
     n = arriba(r / p_hat);
     res.paso(`Poisson: menor r con χ²(1−α/2; 2r+2)/χ²(α/2; 2r) ≤ R → r = ${r}; n = r/p̂ → ${n}.`);
+    const rel = (k) => {
+      const c1 = C(1 - a / 2, 2 * k + 2), c2 = C(a / 2, 2 * k);
+      return [c1 / c2, `B/A = χ²(1−α/2; ${2 * k + 2})/χ²(α/2; ${2 * k}) = ${fmt(c1)}/${fmt(c2)}`];
+    };
+    comprobar_n(res, r, rel, R, "B/A", "r", 1);
   } else {
     const q = 1 - p_hat;
     const f = (n) => (2 * n - C(a / 2, 2 * n * q)) / (2 * n - C(1 - a / 2, 2 * n * q + 2));
@@ -433,6 +472,7 @@ export function n_relacion(R, conf = 0.95, p_hat = 0.5, metodo = "normal") {
     }
     n = hi;
     res.paso(`Poisson con fracasos (p̂ ≥ 0,5): (2n − χ²(α/2; 2nq))/(2n − χ²(1−α/2; 2nq+2)) = R, probando n → ${n}.`);
+    comprobar_n(res, n, (k) => [f(k), "B/A = (2n − χ²(α/2; 2nq))/(2n − χ²(1−α/2; 2nq+2))"], R, "B/A", "n", lo);
   }
   res.valores = { n };
   return res;

@@ -7,7 +7,7 @@ import statistics as _s
 from scipy.optimize import brentq
 
 from .comp_varianzas import prueba_F_previa
-from .core import nc, NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n
+from .core import comprobar_n, nc, NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n
 
 
 def nu_welch(S1, n1, S2, n2, h=1.0) -> int:
@@ -264,5 +264,18 @@ def n_para_error(e: float, conf: float = 0.95, S1: float | None = None, S2: floa
     else:
         n = iterar_n(lambda n: (T(1 - a / 2, nu_welch(S1, n, S2, n)) / e) ** 2 * (S1 ** 2 + S2 ** 2))
         r.paso(f"n = (t(1−α/2; ν Welch)/e)²·(S1² + S2²), recalculando ν en cada iteración → {n}.")
+
+    def err(k):
+        if metodo == "apareadas":
+            t = T(1 - a / 2, k - 1)
+            return t * Sd / math.sqrt(k), f"e = t(1−α/2; {k - 1})·Sd/√n = {fmt(t)}·{fmt(Sd)}/√{k}"
+        if metodo == "amalgamado":
+            t = T(1 - a / 2, 2 * k - 2)
+            return t * Sa * math.sqrt(2 / k), f"e = t(1−α/2; {2 * k - 2})·Sa·√(2/n) = {fmt(t)}·{fmt(Sa)}·√(2/{k})"
+        nu = nu_welch(S1, k, S2, k)
+        t = T(1 - a / 2, nu)
+        return (t * math.sqrt((S1 ** 2 + S2 ** 2) / k),
+                f"e = t(1−α/2; {nu})·√((S1² + S2²)/n) = {fmt(t)}·√(({fmt(S1 ** 2)} + {fmt(S2 ** 2)})/{k})")
+    comprobar_n(r, n, err, e, "e")
     r.valores = {"n": n}
     return r

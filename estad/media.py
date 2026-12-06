@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import statistics as _s
 
-from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
+from .core import (riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
                    texto_criterio)
 
 
@@ -138,6 +138,18 @@ def n_para_error(e: float, conf: float = 0.95, sigma: float | None = None, S: fl
         n = arriba(N * ninf / (N + ninf))
         r.paso(f"Población finita (n∞ ya redondeado arriba): n = N·n∞/(N + n∞) = {N}·{ninf}/({N} + {ninf}) = "
                f"{fmt(N * ninf / (N + ninf))} → {n}.")
+
+    def err(k):
+        fc = _fc(N, k)
+        cfc = f"·√(({N}−{k})/{N})" if N else ""
+        ffc = f"·√((N−n)/N)" if N else ""
+        if sigma is not None:
+            q, est, d, dn = Z(1 - a / 2), "Z(1−α/2)", sigma, "σ"
+        else:
+            q, est, d, dn = T(1 - a / 2, k - 1), f"t(1−α/2; {k - 1})", S, "S"
+        v = q * d / math.sqrt(k) * fc
+        return v, f"e = {est}·{dn}/√n{ffc} = {fmt(q)}·{fmt(d)}/√{k}{cfc}"
+    comprobar_n(r, n, err, e, "e")
     r.valores = {"n": n}
     if n_actual:
         r.valores["adicionales"] = max(0, n - n_actual)
@@ -320,6 +332,20 @@ def n_alfa_beta(mu0: float, mu1: float, sigma: float, alpha: float, beta_: float
     r.valores = {"n": n, **e.valores}
     desv = sigma / math.sqrt(n)
     r.paso(f"Con n = {n}: σx̄ = σ/√n = {fmt(sigma)}/√{n} = {fmt(desv)}; {e.critico}.")
+
+    def bet(k):
+        d = sigma / math.sqrt(k)
+        b = beta(mu0, caso, alpha, k, sigma, mu1)["beta"]
+        if caso == "III":
+            q = Z(1 - alpha / 2)
+            c1, c2 = mu0 - q * d, mu0 + q * d
+            return b, (f"x̄c1 = {fmt(c1)}, x̄c2 = {fmt(c2)} y β = Φ((x̄c2 − μ1)/σx̄) − Φ((x̄c1 − μ1)/σx̄) = "
+                       f"Φ(({fmt(c2)} − {fmt(mu1)})/{fmt(d)}) − Φ(({fmt(c1)} − {fmt(mu1)})/{fmt(d)})")
+        q = Z(1 - alpha)
+        xc = mu0 + q * d if caso == "I" else mu0 - q * d
+        f = "Φ" if caso == "I" else "1 − Φ"
+        return b, f"x̄c = {fmt(xc)} y β = {f}((x̄c − μ1)/σx̄) = {f}(({fmt(xc)} − {fmt(mu1)})/{fmt(d)})"
+    comprobar_n(r, n, bet, beta_, "β", minimo=1)
     return r
 
 

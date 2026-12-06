@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import riesgos, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
+from .core import riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
 
 
 def intervalo(S1: float, n1: int, S2: float, n2: int, conf: float = 0.95, sobre: str = "desvio") -> Resultado:
@@ -116,6 +116,13 @@ def n_alfa_beta(phi0: float, phi1: float, alpha: float, beta: float, sobre: str 
         r.paso(aviso)
     r.paso(f"R = {fmt(R)} (> 1). ν = 4√R(t(1−α;ν) + t(1−β;ν)√R)(t(1−α;ν)√R + t(1−β;ν))/(R−1)², iterando → ν = {fmt(v)}.")
     r.paso(f"n = ν + 1 → {n} en cada población.")
+
+    def bet(k):
+        nu = k - 1
+        f = F(1 - alpha, nu, nu)
+        b = FF(f / R, nu, nu)
+        return b, f"β = FF(F(1−α; {nu}; {nu})/R; {nu}; {nu}) = FF({fmt(f)}/{fmt(R)}) = FF({fmt(f / R)})"
+    comprobar_n(r, n, bet, beta, "β")
     r.valores = {"nu": v, "n": n}
     if n_actual:
         r.valores["adicionales"] = n - n_actual
@@ -131,6 +138,12 @@ def n_relacion(R: float, conf: float = 0.95, sobre: str = "desvio", n_actual: in
     n = arriba(v + 1)
     r = Resultado("Tamaño de muestra por relación entre límites (comparación de varianzas)")
     r.paso(f"R = {fmt(Rv)} (para φ²). ν = 4t²(1−α/2; ν)√R/(√R − 1)², iterando → {fmt(v)}; n = {n}.")
+
+    def rel(k):
+        nu = k - 1
+        f1, f2 = F(1 - a / 2, nu, nu), F(a / 2, nu, nu)
+        return f1 / f2, f"B/A (para φ²) = F(1−α/2; {nu}; {nu})/F(α/2; {nu}; {nu}) = {fmt(f1)}/{fmt(f2)}"
+    comprobar_n(r, n, rel, Rv, "B/A")
     r.valores = {"nu": v, "n": n}
     if n_actual:
         r.valores["adicionales"] = n - n_actual

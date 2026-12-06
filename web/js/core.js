@@ -357,6 +357,31 @@ export function riesgos(alpha, beta) {
   }
   return "";
 }
+export function comprobar_n(r, n, f, objetivo, nombre, variable = "n", minimo = 2) {
+  const dec = (x) => { // decimales necesarios para que x y el objetivo no se vean iguales
+    let d = 4;
+    while (d < 8 && x !== objetivo && fmt(x, d) === fmt(objetivo, d)) d++;
+    return d;
+  };
+  const [v, txt] = f(n);
+  const ok = v <= objetivo + 1e-12;
+  r.paso(`Comprobación: con ${variable} = ${n}, ${txt} = ${fmt(v, dec(v))} ${ok ? "≤" : ">"} ${fmt(objetivo)} ${ok ? "✓" : "✗"}.`);
+  if (!ok) {
+    let k = n + 1;
+    while (k <= 2 * n + 20 && f(k)[0] > objetivo + 1e-12) k++;
+    const extra = k <= 2 * n + 20 ? ` El primer ${variable} que cumple es ${k} (${nombre} = ${fmt(f(k)[0], dec(f(k)[0]))}).` : "";
+    r.paso(`La fórmula es aproximada y con ${variable} = ${n} no se llega a ${nombre} ≤ ${fmt(objetivo)}.${extra}`);
+    return;
+  }
+  if (n - 1 < minimo) return;
+  const [v1] = f(n - 1);
+  if (v1 > objetivo + 1e-12) {
+    r.paso(`Con ${variable} = ${n - 1} daría ${nombre} = ${fmt(v1, dec(v1))} > ${fmt(objetivo)}: no alcanza, por eso ${variable} = ${n}.`);
+  } else {
+    r.paso(`Con ${variable} = ${n - 1} también daría ${nombre} = ${fmt(v1, dec(v1))} ≤ ${fmt(objetivo)}: la fórmula es aproximada; ` +
+      `se informa ${variable} = ${n}, como da el cálculo del apunte.`);
+  }
+}
 export function Fchi(x, v) { return colasChi(x, v)[0]; }
 
 function colasF(x, v1, v2) {

@@ -1,7 +1,7 @@
 // Tema V – Comparación de dos medias: σ conocidos, amalgamado, Welch, apareadas y porcentual (h).
 // (Traducción de estad/comp_medias.py)
 import { prueba_F_previa } from "./comp_varianzas.js";
-import { nc, NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n, brentq, statMean, statStdev,
+import { comprobar_n, nc, NO_RECHAZA, RECHAZA, Resultado, T, Z, alfa_de_conf, fmt, iterar_n, brentq, statMean, statStdev,
   pySum, ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -239,18 +239,33 @@ export function h_minimo(x1, S1, n1, x2, S2, n2, alpha = 0.05, metodo = "auto", 
 export function n_para_error(e, conf = 0.95, S1 = null, S2 = null, Sd = null, metodo = "amalgamado", n1 = null, n2 = null) {
   const a = alfa_de_conf(conf);
   const r = new Resultado("Tamaño de muestra para comparar medias");
-  let n;
+  let n, Sa;
   if (metodo === "apareadas") {
     n = iterar_n((n) => (T(1 - a / 2, n - 1) * Sd / e) ** 2);
     r.paso(`n = (t(1−α/2; n−1)·Sd/e)², iterando → ${n}.`);
   } else if (metodo === "amalgamado") {
-    const Sa = n1 ? S_amalgamado(S1, n1, S2, n2) : Math.sqrt((S1 ** 2 + S2 ** 2) / 2);
+    Sa = n1 ? S_amalgamado(S1, n1, S2, n2) : Math.sqrt((S1 ** 2 + S2 ** 2) / 2);
     n = iterar_n((n) => 2 * (T(1 - a / 2, 2 * n - 2) * Sa / e) ** 2);
     r.paso(`Sa = ${fmt(Sa)}. n = 2(t(1−α/2; 2n−2)·Sa/e)², iterando → ${n}.`);
   } else {
     n = iterar_n((n) => (T(1 - a / 2, nu_welch(S1, n, S2, n)) / e) ** 2 * (S1 ** 2 + S2 ** 2));
     r.paso(`n = (t(1−α/2; ν Welch)/e)²·(S1² + S2²), recalculando ν en cada iteración → ${n}.`);
   }
+  const err = (k) => {
+    if (metodo === "apareadas") {
+      const t = T(1 - a / 2, k - 1);
+      return [t * Sd / Math.sqrt(k), `e = t(1−α/2; ${k - 1})·Sd/√n = ${fmt(t)}·${fmt(Sd)}/√${k}`];
+    }
+    if (metodo === "amalgamado") {
+      const t = T(1 - a / 2, 2 * k - 2);
+      return [t * Sa * Math.sqrt(2 / k), `e = t(1−α/2; ${2 * k - 2})·Sa·√(2/n) = ${fmt(t)}·${fmt(Sa)}·√(2/${k})`];
+    }
+    const nu = nu_welch(S1, k, S2, k);
+    const t = T(1 - a / 2, nu);
+    return [t * Math.sqrt((S1 ** 2 + S2 ** 2) / k),
+      `e = t(1−α/2; ${nu})·√((S1² + S2²)/n) = ${fmt(t)}·√((${fmt(S1 ** 2)} + ${fmt(S2 ** 2)})/${k})`];
+  };
+  comprobar_n(r, n, err, e, "e");
   r.valores = { n };
   return r;
 }

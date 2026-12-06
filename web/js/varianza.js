@@ -1,5 +1,5 @@
 // Tema II – Inferencia sobre la varianza σ² o el desvío σ (Chi-Cuadrado). (Traducción de estad/varianza.py)
-import { riesgos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
+import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
   ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -89,6 +89,12 @@ export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
   r.paso(`a = Z(1−α/2)(∛R + 1)/(2(∛R − 1)) = ${fmt(z)}·(${fmt(c)} + 1)/(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
   r.paso(`ν = (2/9)(a + √(a²+1))² = (2/9)(${fmt(aa)} + ${fmt(Math.sqrt(aa * aa + 1))})² = ${fmt(v)}.`);
   r.paso(`n = ν + 1 = ${fmt(v + 1)} → n siempre se redondea hacia arriba: ${n}.`);
+  const rel = (k) => {
+    const c1 = C(1 - a / 2, k - 1), c2 = C(a / 2, k - 1);
+    return [c1 / c2, `B/A${sobre === "desvio" ? " (para σ²)" : ""} = χ²(1−α/2; ${k - 1})/χ²(α/2; ${k - 1}) = ` +
+      `${fmt(c1)}/${fmt(c2)}`];
+  };
+  comprobar_n(r, n, rel, Rv, "B/A");
   r.valores = { nu: v, n };
   if (n_actual) {
     r.valores.adicionales = n - n_actual;
@@ -194,7 +200,8 @@ export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
   const caso = sigma1 > sigma0 ? "I" : "II";
   const R = caso === "I" ? (sigma1 / sigma0) ** 2 : (sigma0 / sigma1) ** 2;
   const za = Z(1 - alpha), zb = Z(1 - beta);
-  const [aa, v] = garcia(R, za, zb);
+  // Apunte (Ensayos, pp. 38 y 40): en el caso II se invierten los Z de la «a» de García.
+  const [aa, v] = caso === "I" ? garcia(R, za, zb) : garcia(R, zb, za);
   const n = arriba(v + 1);
   const c = R ** (1 / 3);
   const r = new Resultado("Tamaño de muestra para α y β (García)");
@@ -205,8 +212,13 @@ export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
   else r.paso(`σ1 = ${fmt(sigma1)} < σ0 = ${fmt(sigma0)} → caso II. R = σ0²/σ1² = ${fmt(sigma0 ** 2)}/${fmt(sigma1 ** 2)} = ${fmt(R)}.`);
   r.paso(`Cuantiles: Z(1−α) = Z(${fmt(1 - alpha, 3)}) = ${fmt(za)}; Z(1−β) = Z(${fmt(1 - beta, 3)}) = ${fmt(zb)}; ` +
     `∛R = ∛${fmt(R)} = ${fmt(c)}.`);
-  r.paso(`Ecuación de García: a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = (${fmt(za)} + ${fmt(zb)}·${fmt(c)})/` +
-    `(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
+  if (caso === "I") {
+    r.paso(`Ecuación de García (caso I): a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = (${fmt(za)} + ${fmt(zb)}·${fmt(c)})/` +
+      `(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
+  } else {
+    r.paso(`Ecuación de García (caso II, el apunte invierte los Z): a = (Z(1−β) + Z(1−α)·∛R)/(2(∛R − 1)) = ` +
+      `(${fmt(zb)} + ${fmt(za)}·${fmt(c)})/(2·(${fmt(c)} − 1)) = ${fmt(aa)}.`);
+  }
   r.paso(`ν = (2/9)(a + √(a²+1))² = ${fmt(v)}; n = ν + 1 = ${fmt(v + 1)} → n siempre se redondea hacia arriba: ${n}.`);
   r.valores = { R, nu: v, n };
   if (n_actual) {
@@ -216,5 +228,19 @@ export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
   const e = ensayo(sigma0, caso, alpha, n);
   r.valores.Sc = e.get("Sc");
   r.paso(`Con n = ${n}: ${e.critico}.`);
+  const bet = (k) => {
+    const nu = k - 1;
+    if (caso === "I") {
+      const x = C(1 - alpha, nu) * sigma0 ** 2 / sigma1 ** 2;
+      const b = Fchi(x, nu);
+      return [b, `β = Fχ²(χ²(1−α; ${nu})·σ0²/σ1²; ${nu}) = Fχ²(${fmt(C(1 - alpha, nu))}·${fmt(sigma0 ** 2)}/` +
+        `${fmt(sigma1 ** 2)}; ${nu}) = Fχ²(${fmt(x)}; ${nu})`];
+    }
+    const x = C(alpha, nu) * sigma0 ** 2 / sigma1 ** 2;
+    const b = 1 - Fchi(x, nu);
+    return [b, `β = 1 − Fχ²(χ²(α; ${nu})·σ0²/σ1²; ${nu}) = 1 − Fχ²(${fmt(C(alpha, nu))}·${fmt(sigma0 ** 2)}/` +
+      `${fmt(sigma1 ** 2)}; ${nu}) = 1 − Fχ²(${fmt(x)}; ${nu})`];
+  };
+  comprobar_n(r, n, bet, beta, "β");
   return r;
 }

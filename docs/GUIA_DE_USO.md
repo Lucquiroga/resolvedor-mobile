@@ -127,6 +127,7 @@ Cada resolución está escrita para copiarla en el examen. En los Temas I–III 
 5. **La comparación con la muestra:** "x̄ = 512 > x̄c = 508,2 → cae en la zona de rechazo".
 6. **Valor crítico, CR y RD:** el valor crítico, la condición de rechazo y la regla de decisión en palabras del problema.
 7. **Conclusión** y, en las estimaciones, **"Se interpreta:"** con el significado en palabras.
+   En los **tamaños de muestra** la conclusión es la **comprobación de n**: con el n redondeado se recalcula lo que n tenía que garantizar (el error e, β o la relación B/A) y se muestra que cumple (✓); después, que con n − 1 no alcanzaba. Si n − 1 también cumple, se aclara que la fórmula es aproximada. En los planes de Bernoulli por aproximación se comprueban α real y β real con la binomial exacta.
 8. **Resultados:** los números finales (`A`, `B`, `xc`, `rc`, `beta`, `n`, `chi2`…), para buscarlos rápido.
 9. **Decisión:** "Se rechaza H0" o "No se rechaza H0 (no hay pruebas suficientes)".
 
@@ -197,7 +198,8 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 - β: caso I β = Fχ²((n−1)·Sc²/σ1²; ν); caso II β = 1 − Fχ²((n−1)·Sc²/σ1²; ν).
 - García: ν = (2/9)·(a + √(a² + 1))², n = ν + 1 hacia arriba.
   - Estimación: a = Z(1−α/2)·(∛R + 1)/(2(∛R − 1)).
-  - Ensayo: a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)), con R = σ1²/σ0² (o σ0²/σ1² en el caso II).
+  - Ensayo, caso I (R = σ1²/σ0²): a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)).
+  - Ensayo, caso II (R = σ0²/σ1²): **se invierten los Z**: a = (Z(1−β) + Z(1−α)·∛R)/(2(∛R − 1)) (apunte, Ensayos p. 40).
 - ν > 150: χ²(p; ν) ≈ ½(Z(p) + √(2ν − 1))².
 
 **Errores típicos:**

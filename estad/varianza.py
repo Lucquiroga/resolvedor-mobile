@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
+from .core import (riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
                    texto_criterio)
 
 
@@ -102,6 +102,12 @@ def n_relacion(R: float, conf: float = 0.95, sobre: str = "desvio", n_actual: in
     r.paso(f"a = Z(1−α/2)(∛R + 1)/(2(∛R − 1)) = {fmt(z)}·({fmt(c)} + 1)/(2·({fmt(c)} − 1)) = {fmt(aa)}.")
     r.paso(f"ν = (2/9)(a + √(a²+1))² = (2/9)({fmt(aa)} + {fmt(math.sqrt(aa * aa + 1))})² = {fmt(v)}.")
     r.paso(f"n = ν + 1 = {fmt(v + 1)} → n siempre se redondea hacia arriba: {n}.")
+
+    def rel(k):
+        c1, c2 = C(1 - a / 2, k - 1), C(a / 2, k - 1)
+        return c1 / c2, (f"B/A{' (para σ²)' if sobre == 'desvio' else ''} = χ²(1−α/2; {k - 1})/χ²(α/2; {k - 1}) = "
+                         f"{fmt(c1)}/{fmt(c2)}")
+    comprobar_n(r, n, rel, Rv, "B/A")
     r.valores = {"nu": v, "n": n}
     if n_actual:
         r.valores["adicionales"] = n - n_actual
@@ -214,7 +220,8 @@ def n_alfa_beta(sigma0: float, sigma1: float, alpha: float, beta: float, n_actua
     caso = "I" if sigma1 > sigma0 else "II"
     R = (sigma1 / sigma0) ** 2 if caso == "I" else (sigma0 / sigma1) ** 2
     za, zb = Z(1 - alpha), Z(1 - beta)
-    aa, v = garcia(R, za, zb)
+    # Apunte (Ensayos, pp. 38 y 40): en el caso II se invierten los Z de la «a» de García.
+    aa, v = garcia(R, za, zb) if caso == "I" else garcia(R, zb, za)
     n = arriba(v + 1)
     c = R ** (1 / 3)
     r = Resultado("Tamaño de muestra para α y β (García)")
@@ -228,8 +235,12 @@ def n_alfa_beta(sigma0: float, sigma1: float, alpha: float, beta: float, n_actua
         r.paso(f"σ1 = {fmt(sigma1)} < σ0 = {fmt(sigma0)} → caso II. R = σ0²/σ1² = {fmt(sigma0 ** 2)}/{fmt(sigma1 ** 2)} = {fmt(R)}.")
     r.paso(f"Cuantiles: Z(1−α) = Z({fmt(1 - alpha, 3)}) = {fmt(za)}; Z(1−β) = Z({fmt(1 - beta, 3)}) = {fmt(zb)}; "
            f"∛R = ∛{fmt(R)} = {fmt(c)}.")
-    r.paso(f"Ecuación de García: a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = ({fmt(za)} + {fmt(zb)}·{fmt(c)})/"
-           f"(2·({fmt(c)} − 1)) = {fmt(aa)}.")
+    if caso == "I":
+        r.paso(f"Ecuación de García (caso I): a = (Z(1−α) + Z(1−β)·∛R)/(2(∛R − 1)) = ({fmt(za)} + {fmt(zb)}·{fmt(c)})/"
+               f"(2·({fmt(c)} − 1)) = {fmt(aa)}.")
+    else:
+        r.paso(f"Ecuación de García (caso II, el apunte invierte los Z): a = (Z(1−β) + Z(1−α)·∛R)/(2(∛R − 1)) = "
+               f"({fmt(zb)} + {fmt(za)}·{fmt(c)})/(2·({fmt(c)} − 1)) = {fmt(aa)}.")
     r.paso(f"ν = (2/9)(a + √(a²+1))² = {fmt(v)}; n = ν + 1 = {fmt(v + 1)} → n siempre se redondea hacia arriba: {n}.")
     r.valores = {"R": R, "nu": v, "n": n}
     if n_actual:
@@ -238,4 +249,17 @@ def n_alfa_beta(sigma0: float, sigma1: float, alpha: float, beta: float, n_actua
     e = ensayo(sigma0, caso, alpha, n)
     r.valores["Sc"] = e["Sc"]
     r.paso(f"Con n = {n}: {e.critico}.")
+
+    def bet(k):
+        nu = k - 1
+        if caso == "I":
+            x = C(1 - alpha, nu) * sigma0 ** 2 / sigma1 ** 2
+            b = Fchi(x, nu)
+            return b, (f"β = Fχ²(χ²(1−α; {nu})·σ0²/σ1²; {nu}) = Fχ²({fmt(C(1 - alpha, nu))}·{fmt(sigma0 ** 2)}/"
+                       f"{fmt(sigma1 ** 2)}; {nu}) = Fχ²({fmt(x)}; {nu})")
+        x = C(alpha, nu) * sigma0 ** 2 / sigma1 ** 2
+        b = 1 - Fchi(x, nu)
+        return b, (f"β = 1 − Fχ²(χ²(α; {nu})·σ0²/σ1²; {nu}) = 1 − Fχ²({fmt(C(alpha, nu))}·{fmt(sigma0 ** 2)}/"
+                   f"{fmt(sigma1 ** 2)}; {nu}) = 1 − Fχ²({fmt(x)}; {nu})")
+    comprobar_n(r, n, bet, beta, "β")
     return r

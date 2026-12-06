@@ -63,6 +63,34 @@ def riesgos(alpha: float, beta: float) -> str:
     return ""
 
 
+def comprobar_n(r, n: int, f, objetivo: float, nombre: str, var: str = "n", minimo: int = 2) -> None:
+    """Paso de comprobación: con el n redondeado, lo que n tenía que garantizar (error, β, relación) cumple el
+    objetivo; y con n − 1 no (o se aclara que la fórmula es aproximada). f(k) → (valor, texto que termina en «= valor»)."""
+    def dec(x):  # decimales necesarios para que x y el objetivo no se vean iguales
+        d = 4
+        while d < 8 and x != objetivo and fmt(x, d) == fmt(objetivo, d):
+            d += 1
+        return d
+    v, txt = f(n)
+    ok = v <= objetivo + 1e-12
+    r.paso(f"Comprobación: con {var} = {n}, {txt} = {fmt(v, dec(v))} {'≤' if ok else '>'} {fmt(objetivo)} {'✓' if ok else '✗'}.")
+    if not ok:
+        k = n + 1
+        while k <= 2 * n + 20 and f(k)[0] > objetivo + 1e-12:
+            k += 1
+        extra = (f" El primer {var} que cumple es {k} ({nombre} = {fmt(f(k)[0], dec(f(k)[0]))})." if k <= 2 * n + 20 else "")
+        r.paso(f"La fórmula es aproximada y con {var} = {n} no se llega a {nombre} ≤ {fmt(objetivo)}.{extra}")
+        return
+    if n - 1 < minimo:
+        return
+    v1, _ = f(n - 1)
+    if v1 > objetivo + 1e-12:
+        r.paso(f"Con {var} = {n - 1} daría {nombre} = {fmt(v1, dec(v1))} > {fmt(objetivo)}: no alcanza, por eso {var} = {n}.")
+    else:
+        r.paso(f"Con {var} = {n - 1} también daría {nombre} = {fmt(v1, dec(v1))} ≤ {fmt(objetivo)}: la fórmula es aproximada; "
+               f"se informa {var} = {n}, como da el cálculo del apunte.")
+
+
 def Fchi(x: float, v: float) -> float:
     return float(_st.chi2.cdf(x, v))
 

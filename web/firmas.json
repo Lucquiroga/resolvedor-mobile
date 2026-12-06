@@ -85,6 +85,43 @@
    "t": "otro"
   }
  ],
+ "core.comprobar_n": [
+  {
+   "n": "r",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "n",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "f",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "objetivo",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "nombre",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "var",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "minimo",
+   "o": false,
+   "t": "otro"
+  }
+ ],
  "core.Fchi": [
   {
    "n": "x",
