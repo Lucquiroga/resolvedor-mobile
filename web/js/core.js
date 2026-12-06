@@ -357,6 +357,34 @@ export function riesgos(alpha, beta) {
   }
   return "";
 }
+// Con los datos crudos de la muestra calcula lo que no se cargó (x̄, n y, si hace falta, S) y lo muestra.
+export function de_datos(r, datos, xbar = null, n = null, S = null, usa_S = true) {
+  const vacio = (x) => x === null || x === undefined;
+  if (vacio(datos) || datos === "") return [xbar, n, S];
+  const xs = (Array.isArray(datos) ? datos : [datos]).map(Number);
+  const k = xs.length;
+  if (k < 2) throw ValueError("En «datos» hacen falta al menos 2 valores (separados por espacio o ;).");
+  if (!vacio(n) && Math.trunc(n) !== k) {
+    throw ValueError(`Cargaste n = ${fmt(n)} pero hay ${k} datos: dejá n vacío o corregí los datos.`);
+  }
+  let suma = 0;
+  for (const x of xs) suma += x;
+  const m = suma / k;
+  let sc = 0;
+  for (const x of xs) sc += (x - m) ** 2;
+  const partes = [`n = ${k}`];
+  if (vacio(xbar)) {
+    xbar = m;
+    partes.push(`x̄ = Σx/n = ${fmt(suma)}/${k} = ${fmt(m)}`);
+  }
+  if (usa_S && vacio(S)) {
+    S = Math.sqrt(sc / (k - 1));
+    partes.push(`S = √(Σ(x − x̄)²/(n − 1)) = √(${fmt(sc)}/${k - 1}) = ${fmt(S)}`);
+  }
+  r.paso("Con los datos de la muestra: " + partes.join("; ") + ".");
+  return [xbar, k, S];
+}
+
 export function comprobar_n(r, n, f, objetivo, nombre, variable = "n", minimo = 2) {
   const dec = (x) => { // decimales necesarios para que x y el objetivo no se vean iguales
     let d = 4;

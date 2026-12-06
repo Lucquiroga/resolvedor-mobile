@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
+from .core import (riesgos, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
                    texto_criterio)
 
 
@@ -21,12 +21,17 @@ def _pct(a):
     return fmt((1 - a) * 100, 2)
 
 
-def intervalo(n: int, S: float, conf: float = 0.95, sobre: str = "desvio", unilateral: str | None = None) -> Resultado:
-    """IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo."""
+def intervalo(n: int | None = None, S: float | None = None, conf: float = 0.95, sobre: str = "desvio",
+              unilateral: str | None = None, datos: list[float] | None = None) -> Resultado:
+    """IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo.
+    Con los datos crudos, n y S se calculan solos."""
     a = alfa_de_conf(conf)
-    v = n - 1
     par = "σ" if sobre == "desvio" else "σ²"
     r = Resultado(f"Intervalo de confianza para {par}")
+    _, n, S = de_datos(r, datos, None, n, S)
+    if n is None or S is None:
+        raise ValueError("Falta n y S: cargalos o cargá los datos de la muestra (se calculan solos).")
+    v = n - 1
     _datos(r, f"n = {n}", f"S = {fmt(S)}", f"1 − α = {nc(a)} → α = {fmt(a)}", f"se pide el intervalo para {par}")
     r.paso(f"Para la varianza se usa la Chi-Cuadrado: (n−1)S²/σ² ~ χ² con ν = n − 1 = {v} grados de libertad.")
     r.paso(f"S² = {fmt(S)}² = {fmt(S * S)}; (n−1)S² = {v}·{fmt(S * S)} = {fmt(v * S * S)}.")
@@ -126,16 +131,19 @@ def _texto_caso(caso, alpha):
             f"α/2 = {fmt(alpha / 2)} en cada cola.")
 
 
-def ensayo(sigma0: float, caso: str, alpha: float, n: int, S: float | None = None,
-           sigma1: float | None = None, criterio: str | None = None) -> Resultado:
+def ensayo(sigma0: float, caso: str, alpha: float, n: int | None = None, S: float | None = None,
+           sigma1: float | None = None, criterio: str | None = None, datos: list[float] | None = None) -> Resultado:
     """Ensayo a priori sobre σ. caso 'I': H0 σ ≤ σ0 (rechazo si S > Sc); 'II': H0 σ ≥ σ0 (rechazo si S < Sc)."""
     caso = caso.upper()
     if caso not in ("I", "II", "III"):
         raise ValueError(f"caso debe ser 'I', 'II' o 'III' (se recibió {caso!r})")
-    v = n - 1
     r = Resultado(f"Ensayo de hipótesis para σ (caso {caso})")
     if criterio:
         r.paso(texto_criterio(criterio))
+    _, n, S = de_datos(r, datos, None, n, S)
+    if n is None:
+        raise ValueError("Falta n: cargalo o cargá los datos de la muestra (n y S se calculan solos).")
+    v = n - 1
     s0 = sigma0 ** 2
     _datos(r, f"σ0 = {fmt(sigma0)} → σ0² = {fmt(s0)}", f"n = {n}", f"α = {fmt(alpha)}",
            f"S = {fmt(S)} → S² = {fmt(S * S)}" if S is not None else "",

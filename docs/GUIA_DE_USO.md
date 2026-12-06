@@ -156,8 +156,11 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 | "¿Qué n para detectar μ1 con probabilidad 1 − β?" | `n_alfa_beta` (Tamaño de muestra n para α y β) | `mu0, mu1, sigma, alpha, beta_` | `n`, `xc` con el n nuevo |
 | "¿Con qué riesgo daría que sí?" | `alfa_posteriori` (Riesgo a posteriori α*) | `mu0, xbar, n, sigma` o `S` | α* |
 | "Aumenta un 10 % como mínimo" (una sola media) | `ensayo` | `mu0 = 1,10 × valor actual` | Decisión |
-| Datos sueltos o tabla de frecuencias | primero x̄ y S | Python: `media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)` | x̄, S |
+| Datos sueltos | el mismo cálculo, con el campo `datos` | los datos; x̄, n y S vacíos | x̄ y S en el primer paso |
+| Tabla de frecuencias | primero x̄ y S | Python: `chi2.media_desvio_agrupados(marcas, frec)` | x̄, S |
 | Curva OC o de potencia | `beta` varias veces | un `mu1` por punto (μ0, x̄c y uno lejano) | `beta` |
+
+**Si el enunciado da los datos sueltos** (ej. "607; 725; 784; 790; 810"): cargalos en el campo `datos` y dejá vacíos x̄, n y S. El programa los calcula y los muestra con la fórmula: x̄ = Σx/n y S = √(Σ(x − x̄)²/(n − 1)). Sirve en `intervalo`, `ensayo`, `alfa_posteriori` y `n_para_error`, donde los datos cuentan también como las unidades que ya se tienen. Lo mismo vale en el Tema II (`intervalo` y `ensayo` de σ). Si cargás algún valor a mano, se usa ese.
 
 **Fórmulas para controlar:**
 
@@ -431,7 +434,7 @@ La app **Probability Distributions** (Matthew Bognar), en su **versión del celu
 - La app **trunca** el último decimal y el programa **redondea**: una diferencia de 1 en el último dígito no es un error.
 - Para un cuantil, cargá la probabilidad acumulada a la izquierda (p) y leé x.
 - **χ² con ν > 150:** la app y el programa dan el valor exacto (por ejemplo 233,9943 para χ²(0,95; 200)). El apunte usa ½(Z + √(2ν − 1))² = 233,7087. La resolución muestra los dos.
-- En la app del celular, **✓ Verificar cálculos** compara unos 600 valores de distribuciones con scipy, y **Pruebas completas** corre los 2.597 casos de la suite de tests.
+- En la app del celular, **✓ Verificar cálculos** compara unos 600 valores de distribuciones con scipy, y **Pruebas completas** corre los 2.637 casos de la suite de tests.
 
 ---
 

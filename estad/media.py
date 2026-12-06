@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import statistics as _s
 
-from .core import (riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
+from .core import (riesgos, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
                    texto_criterio)
 
 
@@ -24,6 +24,13 @@ def _par(x):
 
 def _pct(a):
     return fmt((1 - a) * 100, 2)
+
+
+def _faltan(xbar, n, sigma, S, pide_xbar=True):
+    if (pide_xbar and xbar is None) or n is None:
+        raise ValueError("Falta x̄ y n: cargalos o cargá los datos de la muestra (se calculan solos).")
+    if sigma is None and S is None:
+        raise ValueError("Falta σ (si es conocido) o S: cargalo o cargá los datos de la muestra (S se calcula sola).")
 
 
 def _datos(r, *pares):
@@ -49,8 +56,9 @@ def _texto_distribucion(conocido, n):
             f"t = (x̄ − μ)/Sx̄.")
 
 
-def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = None, S: float | None = None,
-              N: int | None = None, unilateral: str | None = None) -> Resultado:
+def intervalo(xbar: float | None = None, n: int | None = None, conf: float = 0.95, sigma: float | None = None,
+              S: float | None = None, N: int | None = None, unilateral: str | None = None,
+              datos: list[float] | None = None) -> Resultado:
     """Intervalo de confianza para μ.
 
     sigma conocido → Z; si no, S → t(ν = n−1). N: población finita (factor √((N−n)/N)).
@@ -59,6 +67,8 @@ def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = Non
     a = alfa_de_conf(conf)
     p = 1 - a if unilateral else 1 - a / 2
     r = Resultado("Intervalo de confianza para μ")
+    xbar, n, S = de_datos(r, datos, xbar, n, S, usa_S=sigma is None)
+    _faltan(xbar, n, sigma, S)
     fc = _fc(N, n)
     conocido = sigma is not None
     dato = sigma if conocido else S
@@ -113,10 +123,15 @@ def intervalo(xbar: float, n: int, conf: float = 0.95, sigma: float | None = Non
 
 
 def n_para_error(e: float, conf: float = 0.95, sigma: float | None = None, S: float | None = None,
-                 N: int | None = None, n_actual: int = 0) -> Resultado:
-    """Tamaño de muestra para estimar μ con un error e."""
+                 N: int | None = None, n_actual: int = 0, datos: list[float] | None = None) -> Resultado:
+    """Tamaño de muestra para estimar μ con un error e. Con los datos de una muestra previa, S y n_actual salen solos."""
     a = alfa_de_conf(conf)
     r = Resultado("Tamaño de muestra para estimar μ")
+    if datos is not None and datos != "":
+        _, k, S = de_datos(r, datos, 0.0, None, S, usa_S=sigma is None)
+        n_actual = n_actual or k
+    if sigma is None and S is None:
+        raise ValueError("Falta σ (si es conocido) o S: cargalo o cargá los datos de la muestra (S se calcula sola).")
     _datos(r, f"e = {fmt(e)}", f"σ = {fmt(sigma)}" if sigma is not None else f"S = {fmt(S)}",
            f"N = {N}" if N else "", f"1 − α = {nc(a)} → α = {fmt(a)}",
            f"ya se tienen {n_actual}" if n_actual else "")
@@ -199,9 +214,9 @@ def _pasos_beta(mu0, caso, alpha, desv, mu1):
     return pasos, b
 
 
-def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = None, S: float | None = None,
-           xbar: float | None = None, N: int | None = None, criterio: str | None = None,
-           mu1: float | None = None) -> Resultado:
+def ensayo(mu0: float, caso: str, alpha: float, n: int | None = None, sigma: float | None = None,
+           S: float | None = None, xbar: float | None = None, N: int | None = None, criterio: str | None = None,
+           mu1: float | None = None, datos: list[float] | None = None) -> Resultado:
     """Ensayo de hipótesis a priori para μ.
 
     caso: 'I' (H0: μ ≤ μ0, cola derecha), 'II' (H0: μ ≥ μ0, cola izquierda), 'III' (H0: μ = μ0, bilateral).
@@ -211,6 +226,8 @@ def ensayo(mu0: float, caso: str, alpha: float, n: int, sigma: float | None = No
     r = Resultado(f"Ensayo de hipótesis para μ (caso {caso})")
     if criterio:
         r.paso(texto_criterio(criterio))
+    xbar, n, S = de_datos(r, datos, xbar, n, S, usa_S=sigma is None)
+    _faltan(xbar, n, sigma, S, pide_xbar=False)
     r.plantear("μ", {"I": "≤", "II": "≥", "III": "="}[caso], mu0, f"α = {fmt(alpha)}; n = {n}")
     fc = _fc(N, n)
     conocido = sigma is not None
@@ -349,9 +366,12 @@ def n_alfa_beta(mu0: float, mu1: float, sigma: float, alpha: float, beta_: float
     return r
 
 
-def alfa_posteriori(mu0: float, xbar: float, n: int, sigma: float | None = None, S: float | None = None,
-                    N: int | None = None) -> Resultado:
+def alfa_posteriori(mu0: float, xbar: float | None = None, n: int | None = None, sigma: float | None = None,
+                    S: float | None = None, N: int | None = None, datos: list[float] | None = None) -> Resultado:
     """α* (riesgo a posteriori): con qué riesgo se rechazaría H0 con la muestra obtenida."""
+    r = Resultado("Riesgo a posteriori α*")
+    xbar, n, S = de_datos(r, datos, xbar, n, S, usa_S=sigma is None)
+    _faltan(xbar, n, sigma, S)
     conocido = sigma is not None
     dato = sigma if conocido else S
     fc = _fc(N, n)
@@ -359,7 +379,6 @@ def alfa_posteriori(mu0: float, xbar: float, n: int, sigma: float | None = None,
     z = abs(xbar - mu0) / desv
     cdf = Phi(z) if conocido else float(__import__("scipy.stats", fromlist=["t"]).t.cdf(z, n - 1))
     a = 1 - cdf
-    r = Resultado("Riesgo a posteriori α*")
     r.valores = {"alfa*": a}
     _datos(r, f"μ0 = {fmt(mu0)}", f"x̄ = {fmt(xbar)}", f"n = {n}", f"σ = {fmt(sigma)}" if conocido else f"S = {fmt(S)}",
            f"N = {N}" if N else "")

@@ -1,5 +1,5 @@
 // Tema II – Inferencia sobre la varianza σ² o el desvío σ (Chi-Cuadrado). (Traducción de estad/varianza.py)
-import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
+import { riesgos, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
   ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -9,11 +9,13 @@ function _nota(r, p, v) { const t = nota_chi(p, v); if (t) r.paso(t); }
 function _pct(a) { return fmt((1 - a) * 100, 2); }
 
 /** IC para σ² (sobre='varianza') o σ (sobre='desvio'). unilateral='superior' da el máximo. */
-export function intervalo(n, S, conf = 0.95, sobre = "desvio", unilateral = null) {
+export function intervalo(n = null, S = null, conf = 0.95, sobre = "desvio", unilateral = null, datos = null) {
   const a = alfa_de_conf(conf);
-  const v = n - 1;
   const par = sobre === "desvio" ? "σ" : "σ²";
   const r = new Resultado(`Intervalo de confianza para ${par}`);
+  [, n, S] = de_datos(r, datos, null, n, S);
+  if (nada(n) || nada(S)) throw ValueError("Falta n y S: cargalos o cargá los datos de la muestra (se calculan solos).");
+  const v = n - 1;
   _datos(r, `n = ${n}`, `S = ${fmt(S)}`, `1 − α = ${nc(a)} → α = ${fmt(a)}`, `se pide el intervalo para ${par}`);
   r.paso(`Para la varianza se usa la Chi-Cuadrado: (n−1)S²/σ² ~ χ² con ν = n − 1 = ${v} grados de libertad.`);
   r.paso(`S² = ${fmt(S)}² = ${fmt(S * S)}; (n−1)S² = ${v}·${fmt(S * S)} = ${fmt(v * S * S)}.`);
@@ -112,12 +114,14 @@ function _texto_caso(caso, alpha) {
 }
 
 /** Ensayo a priori sobre σ. caso 'I': H0 σ ≤ σ0 (rechazo si S > Sc); 'II': H0 σ ≥ σ0 (rechazo si S < Sc). */
-export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio = null) {
+export function ensayo(sigma0, caso, alpha, n = null, S = null, sigma1 = null, criterio = null, datos = null) {
   caso = String(caso).toUpperCase();
   if (!["I", "II", "III"].includes(caso)) throw ValueError(`caso debe ser 'I', 'II' o 'III' (se recibió ${pyRepr(caso)})`);
-  const v = n - 1;
   const r = new Resultado(`Ensayo de hipótesis para σ (caso ${caso})`);
   if (criterio) r.paso(texto_criterio(criterio));
+  [, n, S] = de_datos(r, datos, null, n, S);
+  if (nada(n)) throw ValueError("Falta n: cargalo o cargá los datos de la muestra (n y S se calculan solos).");
+  const v = n - 1;
   const s0 = sigma0 ** 2;
   _datos(r, `σ0 = ${fmt(sigma0)} → σ0² = ${fmt(s0)}`, `n = ${n}`, `α = ${fmt(alpha)}`,
     !nada(S) ? `S = ${fmt(S)} → S² = ${fmt(S * S)}` : "", !nada(sigma1) ? `σ1 = ${fmt(sigma1)}` : "");

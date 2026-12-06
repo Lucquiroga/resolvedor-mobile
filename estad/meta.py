@@ -51,7 +51,7 @@ AYUDA = {
     "extremos": "Límite inferior de la 1.ª clase y superior de la última (vacío: se deducen de las marcas)",
     "params": "Dejar vacío: estima los parámetros por momentos",
     "p_estimados": "Solo si cargaste params calculados con estos datos: cuántos (Normal 2, Exponencial 1)",
-    "datos": "Datos crudos (vacío si cargaste marcas)",
+    "datos": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
     "criterio": "Control o recepción → optimista · inversión → pesimista",
     "r": "Cantidad de éxitos (lo que se cuenta)",
     "n": "Tamaño de la muestra",

@@ -32,7 +32,7 @@ También se abre ejecutando `estad/gui.py` (botón Run de IntelliJ). Con **Shift
 
 - Después de cambiar una función, una opción o un YAML de `ejemplos/`, correr `python web/generar.py` (regenera `web/catalogo.json`, `firmas.json`, `examenes.json` y `diagnostico.json`). `tests/test_web.py` falla si quedaron desactualizados.
 - Probar en la compu: `python -m http.server 8765` desde la raíz del repo y abrir `http://localhost:8765/web/`.
-- **Que JavaScript dé lo mismo que Python:** `python web/grabar_casos.py` corre toda la suite de `pytest` grabando cada llamada que hace un test (argumentos y resultado completo) y los exámenes guardados en `web/js/casos.json` (tarda cerca de una hora). `web/pruebas.html` corre esos casos en el navegador (en la compu o en el celular) y exige el mismo texto para la hoja, los mismos valores (error relativo ≤ 1e‑9), la misma decisión y los mismos errores; además compara las distribuciones con scipy (`diagnostico.json`) y el lector de YAML con pyyaml. Hoy: **2.597 de 2.597 iguales**. Si cambiás una función en Python, hacé el mismo cambio en `web/js/`, volvé a grabar los casos y corré `pruebas.html`.
+- **Que JavaScript dé lo mismo que Python:** `python web/grabar_casos.py` corre toda la suite de `pytest` grabando cada llamada que hace un test (argumentos y resultado completo) y los exámenes guardados en `web/js/casos.json` (tarda cerca de una hora). `web/pruebas.html` corre esos casos en el navegador (en la compu o en el celular) y exige el mismo texto para la hoja, los mismos valores (error relativo ≤ 1e‑9), la misma decisión y los mismos errores; además compara las distribuciones con scipy (`diagnostico.json`) y el lector de YAML con pyyaml. Hoy: **2.637 de 2.637 iguales**. Si cambiás una función en Python, hacé el mismo cambio en `web/js/`, volvé a grabar los casos y corré `pruebas.html`.
 
 **Modo interactivo en consola** (te pregunta tema, cálculo y datos):
 
@@ -84,7 +84,7 @@ print(s.ajuste()); print(s.intervalo_y(0, 0.95))
 python -m pytest -q
 ```
 
-Resultado actual: **152 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
+Resultado actual: **156 pasan y 1 figura como `xfail`**. `tests/test_guia.py` tiene los ejercicios originales y `tests/test_guia_completa.py` el resto de la guía: están todos los ejercicios con respuesta de los Temas I a VIII. `tests/test_parciales.py` resuelve parciales y finales reales ya corregidos (1.er parcial 2016, 2.º parcial 2015, 2017 y 2019, finales 2015 y 2016).
 
 Errores de los alumnos que aparecen en esas hojas (el programa da el valor correcto):
 

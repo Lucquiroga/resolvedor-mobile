@@ -10,7 +10,7 @@
      {
       "nombre": "xbar",
       "simbolo": "x̄",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "",
@@ -19,7 +19,7 @@
      {
       "nombre": "n",
       "simbolo": "n",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Tamaño de la muestra",
@@ -73,6 +73,15 @@
       ],
       "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    },
@@ -134,6 +143,15 @@
       "opciones": [],
       "ayuda": "",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    },
@@ -176,7 +194,7 @@
      {
       "nombre": "n",
       "simbolo": "n",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Tamaño de la muestra",
@@ -239,6 +257,15 @@
       "opciones": [],
       "ayuda": "",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    },
@@ -398,7 +425,7 @@
      {
       "nombre": "xbar",
       "simbolo": "x̄",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "",
@@ -407,7 +434,7 @@
      {
       "nombre": "n",
       "simbolo": "n",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Tamaño de la muestra",
@@ -439,6 +466,15 @@
       "opciones": [],
       "ayuda": "Tamaño de la población (vacío si es infinita)",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    }
@@ -455,7 +491,7 @@
      {
       "nombre": "n",
       "simbolo": "n",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Tamaño de la muestra",
@@ -464,7 +500,7 @@
      {
       "nombre": "S",
       "simbolo": "S",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Desvío muestral S",
@@ -503,6 +539,15 @@
       ],
       "ayuda": "Solo si piden el MÁXIMO (superior) o el MÍNIMO (inferior)",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    },
@@ -591,7 +636,7 @@
      {
       "nombre": "n",
       "simbolo": "n",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
       "ayuda": "Tamaño de la muestra",
@@ -627,6 +672,15 @@
       ],
       "ayuda": "Control o recepción → optimista · inversión → pesimista",
       "dato": false
+     },
+     {
+      "nombre": "datos",
+      "simbolo": "Datos",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
+      "dato": true
      }
     ]
    },
@@ -2294,7 +2348,7 @@
       "obligatorio": false,
       "defecto": "",
       "opciones": [],
-      "ayuda": "Datos crudos (vacío si cargaste marcas)",
+      "ayuda": "Datos crudos separados por espacio. Temas I y II: si los cargás, x̄, n y S se calculan solos. Chi²: vacío si cargaste marcas",
       "dato": true
      },
      {

@@ -63,6 +63,30 @@ def riesgos(alpha: float, beta: float) -> str:
     return ""
 
 
+def de_datos(r, datos, xbar=None, n=None, S=None, usa_S: bool = True):
+    """Con los datos crudos de la muestra calcula lo que no se cargó (x̄, n y, si hace falta, S) y lo muestra."""
+    if datos is None or datos == "":
+        return xbar, n, S
+    xs = [float(x) for x in (datos if isinstance(datos, (list, tuple)) else [datos])]
+    k = len(xs)
+    if k < 2:
+        raise ValueError("En «datos» hacen falta al menos 2 valores (separados por espacio o ;).")
+    if n is not None and int(n) != k:
+        raise ValueError(f"Cargaste n = {fmt(n)} pero hay {k} datos: dejá n vacío o corregí los datos.")
+    suma = sum(xs)
+    m = suma / k
+    sc = sum((x - m) ** 2 for x in xs)
+    partes = [f"n = {k}"]
+    if xbar is None:
+        xbar = m
+        partes.append(f"x̄ = Σx/n = {fmt(suma)}/{k} = {fmt(m)}")
+    if usa_S and S is None:
+        S = math.sqrt(sc / (k - 1))
+        partes.append(f"S = √(Σ(x − x̄)²/(n − 1)) = √({fmt(sc)}/{k - 1}) = {fmt(S)}")
+    r.paso("Con los datos de la muestra: " + "; ".join(partes) + ".")
+    return xbar, k, S
+
+
 def comprobar_n(r, n: int, f, objetivo: float, nombre: str, var: str = "n", minimo: int = 2) -> None:
     """Paso de comprobación: con el n redondeado, lo que n tenía que garantizar (error, β, relación) cumple el
     objetivo; y con n − 1 no (o se aclara que la fórmula es aproximada). f(k) → (valor, texto que termina en «= valor»)."""

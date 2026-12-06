@@ -1,5 +1,5 @@
 // Tema I – Inferencia para la media poblacional μ. (Traducción de estad/media.py)
-import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
+import { riesgos, comprobar_n, de_datos, ValueError, nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
   statMean, statStdev, tupla, ErrorPy, pyRepr } from "./core.js";
 
 /** x̄, S (cuasi desvío) y n de una lista de datos. */
@@ -16,6 +16,15 @@ function _par(x) { return x < 0 ? `(${fmt(x)})` : fmt(x); }
 function _pct(a) { return fmt((1 - a) * 100, 2); }
 
 // Primer paso: los datos del problema, «Datos: x̄ = 52,3; n = 36; …».
+function _faltan(xbar, n, sigma, S, pide_xbar = true) {
+  if ((pide_xbar && nada(xbar)) || nada(n)) {
+    throw ValueError("Falta x̄ y n: cargalos o cargá los datos de la muestra (se calculan solos).");
+  }
+  if (nada(sigma) && nada(S)) {
+    throw ValueError("Falta σ (si es conocido) o S: cargalo o cargá los datos de la muestra (S se calcula sola).");
+  }
+}
+
 function _datos(r, ...pares) { r.paso("Datos: " + pares.filter((t) => t).join("; ") + "."); }
 
 // Corrección por población finita (si hay N) y desvío del estimador con los números.
@@ -36,10 +45,13 @@ function _texto_distribucion(conocido, n) {
 }
 
 /** Intervalo de confianza para μ. */
-export function intervalo(xbar, n, conf = 0.95, sigma = null, S = null, N = null, unilateral = null) {
+export function intervalo(xbar = null, n = null, conf = 0.95, sigma = null, S = null, N = null, unilateral = null,
+  datos = null) {
   const a = alfa_de_conf(conf);
   const p = unilateral ? 1 - a : 1 - a / 2;
   const r = new Resultado("Intervalo de confianza para μ");
+  [xbar, n, S] = de_datos(r, datos, xbar, n, S, nada(sigma));
+  _faltan(xbar, n, sigma, S);
   const fc = _fc(N, n);
   const conocido = !nada(sigma);
   const dato = conocido ? sigma : S;
@@ -92,9 +104,17 @@ export function intervalo(xbar, n, conf = 0.95, sigma = null, S = null, N = null
 }
 
 /** Tamaño de muestra para estimar μ con un error e. */
-export function n_para_error(e, conf = 0.95, sigma = null, S = null, N = null, n_actual = 0) {
+export function n_para_error(e, conf = 0.95, sigma = null, S = null, N = null, n_actual = 0, datos = null) {
   const a = alfa_de_conf(conf);
   const r = new Resultado("Tamaño de muestra para estimar μ");
+  if (!nada(datos) && datos !== "") {
+    let k;
+    [, k, S] = de_datos(r, datos, 0.0, null, S, nada(sigma));
+    n_actual = n_actual || k;
+  }
+  if (nada(sigma) && nada(S)) {
+    throw ValueError("Falta σ (si es conocido) o S: cargalo o cargá los datos de la muestra (S se calcula sola).");
+  }
   _datos(r, `e = ${fmt(e)}`, !nada(sigma) ? `σ = ${fmt(sigma)}` : `S = ${fmt(S)}`,
     N ? `N = ${N}` : "", `1 − α = ${nc(a)} → α = ${fmt(a)}`, n_actual ? `ya se tienen ${n_actual}` : "");
   let ninf;
@@ -182,11 +202,14 @@ function _pasos_beta(mu0, caso, alpha, desv, mu1) {
 }
 
 /** Ensayo de hipótesis a priori para μ. */
-export function ensayo(mu0, caso, alpha, n, sigma = null, S = null, xbar = null, N = null, criterio = null, mu1 = null) {
+export function ensayo(mu0, caso, alpha, n = null, sigma = null, S = null, xbar = null, N = null, criterio = null,
+  mu1 = null, datos = null) {
   caso = _caso(caso);
   const signos = { I: "≤", II: "≥", III: "=" };
   const r = new Resultado(`Ensayo de hipótesis para μ (caso ${caso})`);
   if (criterio) r.paso(texto_criterio(criterio));
+  [xbar, n, S] = de_datos(r, datos, xbar, n, S, nada(sigma));
+  _faltan(xbar, n, sigma, S, false);
   if (!(caso in signos)) throw new ErrorPy("KeyError", pyRepr(caso));
   r.plantear("μ", signos[caso], mu0, `α = ${fmt(alpha)}; n = ${n}`);
   const fc = _fc(N, n);
@@ -326,7 +349,10 @@ export function n_alfa_beta(mu0, mu1, sigma, alpha, beta_, caso = "auto") {
 }
 
 /** α* (riesgo a posteriori): con qué riesgo se rechazaría H0 con la muestra obtenida. */
-export function alfa_posteriori(mu0, xbar, n, sigma = null, S = null, N = null) {
+export function alfa_posteriori(mu0, xbar = null, n = null, sigma = null, S = null, N = null, datos = null) {
+  const r = new Resultado("Riesgo a posteriori α*");
+  [xbar, n, S] = de_datos(r, datos, xbar, n, S, nada(sigma));
+  _faltan(xbar, n, sigma, S);
   const conocido = !nada(sigma);
   const dato = conocido ? sigma : S;
   const fc = _fc(N, n);
@@ -334,7 +360,6 @@ export function alfa_posteriori(mu0, xbar, n, sigma = null, S = null, N = null) 
   const z = Math.abs(xbar - mu0) / desv;
   const cdf = conocido ? Phi(z) : Ft(z, n - 1);
   const a = 1 - cdf;
-  const r = new Resultado("Riesgo a posteriori α*");
   r.valores = { "alfa*": a };
   _datos(r, `μ0 = ${fmt(mu0)}`, `x̄ = ${fmt(xbar)}`, `n = ${n}`, conocido ? `σ = ${fmt(sigma)}` : `S = ${fmt(S)}`,
     N ? `N = ${N}` : "");
