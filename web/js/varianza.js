@@ -1,5 +1,5 @@
 // Tema II – Inferencia sobre la varianza σ² o el desvío σ (Chi-Cuadrado). (Traducción de estad/varianza.py)
-import { nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
+import { riesgos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
   ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -190,6 +190,7 @@ export function ensayo(sigma0, caso, alpha, n, S = null, sigma1 = null, criterio
 
 /** n por α y β (García, variante de ensayos). El caso sale de comparar σ1 con σ0. */
 export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
+  const aviso = riesgos(alpha, beta);
   const caso = sigma1 > sigma0 ? "I" : "II";
   const R = caso === "I" ? (sigma1 / sigma0) ** 2 : (sigma0 / sigma1) ** 2;
   const za = Z(1 - alpha), zb = Z(1 - beta);
@@ -199,6 +200,7 @@ export function n_alfa_beta(sigma0, sigma1, alpha, beta, n_actual = 0) {
   const r = new Resultado("Tamaño de muestra para α y β (García)");
   _datos(r, `σ0 = ${fmt(sigma0)}`, `σ1 = ${fmt(sigma1)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`,
     n_actual ? `ya se tienen ${n_actual}` : "");
+  if (aviso) r.paso(aviso);
   if (caso === "I") r.paso(`σ1 = ${fmt(sigma1)} > σ0 = ${fmt(sigma0)} → caso I. R = σ1²/σ0² = ${fmt(sigma1 ** 2)}/${fmt(sigma0 ** 2)} = ${fmt(R)}.`);
   else r.paso(`σ1 = ${fmt(sigma1)} < σ0 = ${fmt(sigma0)} → caso II. R = σ0²/σ1² = ${fmt(sigma0 ** 2)}/${fmt(sigma1 ** 2)} = ${fmt(R)}.`);
   r.paso(`Cuantiles: Z(1−α) = Z(${fmt(1 - alpha, 3)}) = ${fmt(za)}; Z(1−β) = Z(${fmt(1 - beta, 3)}) = ${fmt(zb)}; ` +

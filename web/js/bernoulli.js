@@ -1,7 +1,7 @@
 // Tema III – Inferencia en los procesos de Bernoulli. (Traducción de estad/bernoulli.py)
 // Regla del apunte: estimación y ensayo con la Binomial EXACTA; las aproximaciones (Normal y Poisson)
 // solo para calcular tamaños de muestra.
-import { nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, resolver_p,
+import { riesgos, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, resolver_p,
   texto_criterio, ValueError, pyRepr, pyRound, tablas_binom } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -259,6 +259,7 @@ function _cumple(n, rc, p0, p1, alpha, beta, caso) {
 
 /** Plan (n, rc) exacto que cumple α real ≤ α y β real ≤ β. */
 export function plan_exacto(p0, p1, alpha, beta, criterio = "guia", n_desde = 1, n_hasta = null) {
+  const aviso = riesgos(alpha, beta);
   const caso = p1 > p0 ? "I" : "II";
   const res = new Resultado(`Plan de muestreo exacto (caso ${caso})`);
   let n = Math.max(1, n_desde), rc;
@@ -295,6 +296,7 @@ export function plan_exacto(p0, p1, alpha, beta, criterio = "guia", n_desde = 1,
   }
   let a, b;
   _datos(res, `p0 = ${fmt(p0)}`, `p1 = ${fmt(p1)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`);
+  if (aviso) res.paso(aviso);
   if (caso === "I") {
     a = Gb(rc, n, p0); b = Fb(rc - 1, n, p1);
     res.paso(`p1 = ${fmt(p1)} > p0 = ${fmt(p0)} → caso I: se rechaza H0 si r ≥ rc.`);
@@ -324,6 +326,7 @@ export function plan_exacto(p0, p1, alpha, beta, criterio = "guia", n_desde = 1,
 
 /** n por aproximación Normal; luego rc exacto con ese n. */
 export function n_normal(p0, p1, alpha, beta) {
+  const aviso = riesgos(alpha, beta);
   const caso = p1 > p0 ? "I" : "II";
   const bruto = ((Z(1 - alpha) * Math.sqrt(p0 * (1 - p0)) + Z(1 - beta) * Math.sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2;
   const n = arriba(bruto);
@@ -332,6 +335,7 @@ export function n_normal(p0, p1, alpha, beta) {
   const za = Z(1 - alpha), zb = Z(1 - beta);
   const s0 = Math.sqrt(p0 * (1 - p0)), s1 = Math.sqrt(p1 * (1 - p1));
   _datos(res, `p0 = ${fmt(p0)}`, `p1 = ${fmt(p1)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`);
+  if (aviso) res.paso(aviso);
   res.paso(`p1 = ${fmt(p1)} ${caso === "I" ? ">" : "<"} p0 = ${fmt(p0)} → caso ${caso}: se rechaza H0 si ` +
     `r ${caso === "I" ? "≥" : "≤"} rc.`);
   res.paso(`Cuantiles: Z(1−α) = Z(${fmt(1 - alpha, 3)}) = ${fmt(za)}; Z(1−β) = Z(${fmt(1 - beta, 3)}) = ${fmt(zb)}.`);
@@ -347,6 +351,7 @@ export function n_normal(p0, p1, alpha, beta) {
 
 /** n por aproximación de Poisson con la ecuación de García (apunte, Ensayos de Hipótesis, pp. 46‑47). */
 export function n_poisson(p0, p1, alpha, beta, variante = "libro", redondeo_rc = "libro") {
+  const aviso = riesgos(alpha, beta);
   const caso = p1 > p0 ? "I" : "II";
   const R = caso === "I" ? p1 / p0 : p0 / p1;
   if (variante === "libro") variante = caso === "I" ? "poisson" : "varianza";
@@ -357,6 +362,7 @@ export function n_poisson(p0, p1, alpha, beta, variante = "libro", redondeo_rc =
   const res = new Resultado(`Plan por aproximación de Poisson (caso ${caso})`);
   const formula = variante === "poisson" ? "(Z(1−β) + Z(1−α)·∛R)" : "(Z(1−α) + Z(1−β)·∛R)";
   _datos(res, `p0 = ${fmt(p0)}`, `p1 = ${fmt(p1)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`);
+  if (aviso) res.paso(aviso);
   if (caso === "I") res.paso(`p1 = ${fmt(p1)} > p0 = ${fmt(p0)} → caso I; R = p1/p0 = ${fmt(p1)}/${fmt(p0)} = ${fmt(R)}.`);
   else res.paso(`p1 = ${fmt(p1)} < p0 = ${fmt(p0)} → caso II; R = p0/p1 = ${fmt(p0)}/${fmt(p1)} = ${fmt(R)}.`);
   res.paso(`Cuantiles: Z(1−α) = Z(${fmt(1 - alpha, 3)}) = ${fmt(Z(1 - alpha))}; Z(1−β) = Z(${fmt(1 - beta, 3)}) = ` +

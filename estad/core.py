@@ -48,6 +48,21 @@ def nota_chi(p: float, v: float) -> str:
             f"½({fmt(Z(p))} + √{fmt(2 * v - 1)})² = {fmt(C_aprox(p, v))} (valor exacto: {fmt(C(p, v))}).")
 
 
+def riesgos(alpha: float, beta: float) -> str:
+    """Valida α y β de un cálculo de n. Error si no tienen sentido; aviso (o "") si β > 0,5."""
+    for nom, x in (("α", alpha), ("β", beta)):
+        if not 0 < x < 1:
+            raise ValueError(f"{nom} = {fmt(x)} tiene que estar entre 0 y 1 (es un riesgo, ej. 0,05 o 0,10).")
+    if alpha + beta >= 1 - 1e-12:
+        raise ValueError(f"α + β = {fmt(alpha)} + {fmt(beta)} = {fmt(alpha + beta)} ≥ 1: con esos riesgos no existe un n "
+                         f"que tenga sentido. β es el riesgo de NO detectar el cambio; si el enunciado dice «detectarlo "
+                         f"con probabilidad {fmt(beta)}», esa es la potencia 1 − β, entonces β = {fmt(1 - beta)}.")
+    if beta > 0.5:
+        return (f"Ojo: β = {fmt(beta)} es mayor que 0,5. β es el riesgo de NO detectar el cambio; si el enunciado da "
+                f"la probabilidad de detectarlo (potencia), β = 1 − esa probabilidad = {fmt(1 - beta)}.")
+    return ""
+
+
 def Fchi(x: float, v: float) -> float:
     return float(_st.chi2.cdf(x, v))
 

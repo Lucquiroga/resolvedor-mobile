@@ -1,5 +1,5 @@
 // Tema IV – Comparación de varianzas (φ² = σ1²/σ2²) o desvíos (φ = σ1/σ2) con F. (Traducción de estad/comp_varianzas.py)
-import { nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
+import { riesgos, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
 
@@ -102,6 +102,7 @@ function _iter_nu(f, inicio = 10.0) {
 
 /** n igual en ambas poblaciones para α y β (iterando con t). */
 export function n_alfa_beta(phi0, phi1, alpha, beta, sobre = "desvio", n_actual = 0) {
+  const aviso = riesgos(alpha, beta);
   const f02 = sobre === "desvio" ? phi0 ** 2 : phi0;
   const f12 = sobre === "desvio" ? phi1 ** 2 : phi1;
   const R = f12 > f02 ? f12 / f02 : f02 / f12;
@@ -109,6 +110,7 @@ export function n_alfa_beta(phi0, phi1, alpha, beta, sobre = "desvio", n_actual 
   const v = _iter_nu((v) => 4 * rr * (T(1 - alpha, v) + T(1 - beta, v) * rr) * (T(1 - alpha, v) * rr + T(1 - beta, v)) / (R - 1) ** 2);
   const n = arriba(v + 1);
   const r = new Resultado("Tamaño de muestra para α y β (comparación de varianzas)");
+  if (aviso) r.paso(aviso);
   r.paso(`R = ${fmt(R)} (> 1). ν = 4√R(t(1−α;ν) + t(1−β;ν)√R)(t(1−α;ν)√R + t(1−β;ν))/(R−1)², iterando → ν = ${fmt(v)}.`);
   r.paso(`n = ν + 1 → ${n} en cada población.`);
   r.valores = { nu: v, n };

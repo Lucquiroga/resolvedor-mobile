@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
+from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, C, F, Fb, Gb, Resultado, Z, alfa_de_conf, arriba, fmt, garcia,
                    resolver_p, texto_criterio)
 
 
@@ -278,6 +278,7 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
       Busca hasta n_hasta (por defecto 1,5 × el n mínimo + 50).
     criterio='minimo': el primer n que cumple.
     """
+    aviso = riesgos(alpha, beta)
     import numpy as np
     from .core import binom_cdf, binom_sf
     caso = "I" if p1 > p0 else "II"
@@ -310,6 +311,8 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
                     mejor = (float(d[i]), nn, int(r[i]))
         _, n, rc = mejor
     _datos(res, f"p0 = {fmt(p0)}", f"p1 = {fmt(p1)}", f"α = {fmt(alpha)}", f"β = {fmt(beta)}")
+    if aviso:
+        res.paso(aviso)
     if caso == "I":
         a, b = Gb(rc, n, p0), Fb(rc - 1, n, p1)
         res.paso(f"p1 = {fmt(p1)} > p0 = {fmt(p0)} → caso I: se rechaza H0 si r ≥ rc.")
@@ -339,6 +342,7 @@ def plan_exacto(p0: float, p1: float, alpha: float, beta: float, criterio: str =
 
 def n_normal(p0: float, p1: float, alpha: float, beta: float) -> Resultado:
     """n por aproximación Normal; luego rc exacto con ese n."""
+    aviso = riesgos(alpha, beta)
     caso = "I" if p1 > p0 else "II"
     bruto = ((Z(1 - alpha) * math.sqrt(p0 * (1 - p0)) + Z(1 - beta) * math.sqrt(p1 * (1 - p1))) / (p1 - p0)) ** 2
     n = arriba(bruto)
@@ -347,6 +351,8 @@ def n_normal(p0: float, p1: float, alpha: float, beta: float) -> Resultado:
     za, zb = Z(1 - alpha), Z(1 - beta)
     s0, s1 = math.sqrt(p0 * (1 - p0)), math.sqrt(p1 * (1 - p1))
     _datos(res, f"p0 = {fmt(p0)}", f"p1 = {fmt(p1)}", f"α = {fmt(alpha)}", f"β = {fmt(beta)}")
+    if aviso:
+        res.paso(aviso)
     res.paso(f"p1 = {fmt(p1)} {'>' if caso == 'I' else '<'} p0 = {fmt(p0)} → caso {caso}: se rechaza H0 si "
              f"r {'≥' if caso == 'I' else '≤'} rc.")
     res.paso(f"Cuantiles: Z(1−α) = Z({fmt(1 - alpha, 3)}) = {fmt(za)}; Z(1−β) = Z({fmt(1 - beta, 3)}) = {fmt(zb)}.")
@@ -374,6 +380,7 @@ def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "
       rc = ⌊ν/2⌋ en el caso I y rc = ⌈(ν−2)/2⌉ en el caso II. Con ese ν se calcula n (el mayor de los dos)
       y después se informa el rc crítico para el n obtenido, como hace la guía.
     """
+    aviso = riesgos(alpha, beta)
     caso = "I" if p1 > p0 else "II"
     R = p1 / p0 if caso == "I" else p0 / p1
     if variante == "libro":
@@ -386,6 +393,8 @@ def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "
     res = Resultado(f"Plan por aproximación de Poisson (caso {caso})")
     formula = "(Z(1−β) + Z(1−α)·∛R)" if variante == "poisson" else "(Z(1−α) + Z(1−β)·∛R)"
     _datos(res, f"p0 = {fmt(p0)}", f"p1 = {fmt(p1)}", f"α = {fmt(alpha)}", f"β = {fmt(beta)}")
+    if aviso:
+        res.paso(aviso)
     if caso == "I":
         res.paso(f"p1 = {fmt(p1)} > p0 = {fmt(p0)} → caso I; R = p1/p0 = {fmt(p1)}/{fmt(p0)} = {fmt(R)}.")
     else:

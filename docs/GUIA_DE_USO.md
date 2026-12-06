@@ -174,6 +174,7 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 - Olvidar √((N − n)/N) cuando el enunciado da el tamaño del lote.
 - Redondear n para abajo: **siempre hacia arriba**.
 - Pedir β con σ desconocido: el apunte no lo desarrolla (haría falta la t no central). El programa lo avisa.
+- Cargar la potencia como β. "Se quiere detectarlo con probabilidad 0,9" es 1 − β = 0,9, o sea **β = 0,10**. Si α + β da 1 o más, el programa da error; si β da más de 0,5, muestra un aviso (en n para α y β de todos los temas).
 
 ### Tema II – Varianza y desvío
 

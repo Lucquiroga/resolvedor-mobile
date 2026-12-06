@@ -4,7 +4,7 @@ from __future__ import annotations
 import math
 import statistics as _s
 
-from .core import (nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
+from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, Phi, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n,
                    texto_criterio)
 
 
@@ -290,6 +290,7 @@ def beta(mu0: float, caso: str, alpha: float, n: int, sigma: float, mu1: float, 
 
 def n_alfa_beta(mu0: float, mu1: float, sigma: float, alpha: float, beta_: float, caso: str = "auto") -> Resultado:
     """n para α y β dados (σ conocido). caso 'III' usa Z(1−α/2). Devuelve también x̄c."""
+    aviso = riesgos(alpha, beta_)
     caso = caso.upper()
     auto = caso == "AUTO"
     if auto:
@@ -300,6 +301,8 @@ def n_alfa_beta(mu0: float, mu1: float, sigma: float, alpha: float, beta_: float
     n = arriba(bruto)
     r = Resultado("Tamaño de muestra para α y β")
     _datos(r, f"μ0 = {fmt(mu0)}", f"μ1 = {fmt(mu1)}", f"σ = {fmt(sigma)}", f"α = {fmt(alpha)}", f"β = {fmt(beta_)}")
+    if aviso:
+        r.paso(aviso)
     if auto:
         r.paso(f"μ1 = {fmt(mu1)} {'>' if caso == 'I' else '<'} μ0 = {fmt(mu0)} → caso {caso} "
                f"(cola {'derecha' if caso == 'I' else 'izquierda'}).")

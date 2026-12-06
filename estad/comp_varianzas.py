@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
+from .core import riesgos, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
 
 
 def intervalo(S1: float, n1: int, S2: float, n2: int, conf: float = 0.95, sobre: str = "desvio") -> Resultado:
@@ -104,6 +104,7 @@ def _iter_nu(f, inicio=10.0):
 
 def n_alfa_beta(phi0: float, phi1: float, alpha: float, beta: float, sobre: str = "desvio", n_actual: int = 0) -> Resultado:
     """n igual en ambas poblaciones para α y β (iterando con t)."""
+    aviso = riesgos(alpha, beta)
     f02 = phi0 ** 2 if sobre == "desvio" else phi0
     f12 = phi1 ** 2 if sobre == "desvio" else phi1
     R = f12 / f02 if f12 > f02 else f02 / f12
@@ -111,6 +112,8 @@ def n_alfa_beta(phi0: float, phi1: float, alpha: float, beta: float, sobre: str 
     v = _iter_nu(lambda v: 4 * rr * (T(1 - alpha, v) + T(1 - beta, v) * rr) * (T(1 - alpha, v) * rr + T(1 - beta, v)) / (R - 1) ** 2)
     n = arriba(v + 1)
     r = Resultado("Tamaño de muestra para α y β (comparación de varianzas)")
+    if aviso:
+        r.paso(aviso)
     r.paso(f"R = {fmt(R)} (> 1). ν = 4√R(t(1−α;ν) + t(1−β;ν)√R)(t(1−α;ν)√R + t(1−β;ν))/(R−1)², iterando → ν = {fmt(v)}.")
     r.paso(f"n = ν + 1 → {n} en cada población.")
     r.valores = {"nu": v, "n": n}

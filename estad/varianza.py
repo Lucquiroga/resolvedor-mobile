@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
+from .core import (riesgos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
                    texto_criterio)
 
 
@@ -210,6 +210,7 @@ def ensayo(sigma0: float, caso: str, alpha: float, n: int, S: float | None = Non
 
 def n_alfa_beta(sigma0: float, sigma1: float, alpha: float, beta: float, n_actual: int = 0) -> Resultado:
     """n por α y β (García, variante de ensayos). El caso sale de comparar σ1 con σ0."""
+    aviso = riesgos(alpha, beta)
     caso = "I" if sigma1 > sigma0 else "II"
     R = (sigma1 / sigma0) ** 2 if caso == "I" else (sigma0 / sigma1) ** 2
     za, zb = Z(1 - alpha), Z(1 - beta)
@@ -219,6 +220,8 @@ def n_alfa_beta(sigma0: float, sigma1: float, alpha: float, beta: float, n_actua
     r = Resultado("Tamaño de muestra para α y β (García)")
     _datos(r, f"σ0 = {fmt(sigma0)}", f"σ1 = {fmt(sigma1)}", f"α = {fmt(alpha)}", f"β = {fmt(beta)}",
            f"ya se tienen {n_actual}" if n_actual else "")
+    if aviso:
+        r.paso(aviso)
     if caso == "I":
         r.paso(f"σ1 = {fmt(sigma1)} > σ0 = {fmt(sigma0)} → caso I. R = σ1²/σ0² = {fmt(sigma1 ** 2)}/{fmt(sigma0 ** 2)} = {fmt(R)}.")
     else:

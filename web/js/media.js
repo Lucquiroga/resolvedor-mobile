@@ -1,5 +1,5 @@
 // Tema I – Inferencia para la media poblacional μ. (Traducción de estad/media.py)
-import { nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
+import { riesgos, nc, NO_RECHAZA, RECHAZA, Phi, Ft, Resultado, T, Z, alfa_de_conf, arriba, fmt, iterar_n, texto_criterio,
   statMean, statStdev, tupla, ErrorPy, pyRepr } from "./core.js";
 
 /** x̄, S (cuasi desvío) y n de una lista de datos. */
@@ -270,6 +270,7 @@ export function beta(mu0, caso, alpha, n, sigma, mu1, N = null) {
 
 /** n para α y β dados (σ conocido). caso 'III' usa Z(1−α/2). Devuelve también x̄c. */
 export function n_alfa_beta(mu0, mu1, sigma, alpha, beta_, caso = "auto") {
+  const aviso = riesgos(alpha, beta_);
   caso = _caso(caso);
   const auto = caso === "AUTO";
   if (auto) caso = mu1 > mu0 ? "I" : "II";
@@ -279,6 +280,7 @@ export function n_alfa_beta(mu0, mu1, sigma, alpha, beta_, caso = "auto") {
   const n = arriba(bruto);
   const r = new Resultado("Tamaño de muestra para α y β");
   _datos(r, `μ0 = ${fmt(mu0)}`, `μ1 = ${fmt(mu1)}`, `σ = ${fmt(sigma)}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta_)}`);
+  if (aviso) r.paso(aviso);
   if (auto) r.paso(`μ1 = ${fmt(mu1)} ${caso === "I" ? ">" : "<"} μ0 = ${fmt(mu0)} → caso ${caso} ` +
     `(cola ${caso === "I" ? "derecha" : "izquierda"}).`);
   else r.paso(`Caso ${caso}.`);

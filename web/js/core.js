@@ -342,6 +342,21 @@ export function nota_chi(p, v) {
   return `Con la aproximación del apunte (ν > 150): χ²(${fmt(p, 3)}; ${v}) ≈ ½(Z(${fmt(p, 3)}) + √(2ν−1))² = ` +
     `½(${fmt(Z(p))} + √${fmt(2 * v - 1)})² = ${fmt(C_aprox(p, v))} (valor exacto: ${fmt(C(p, v))}).`;
 }
+export function riesgos(alpha, beta) {
+  for (const [nom, x] of [["α", alpha], ["β", beta]]) {
+    if (!(0 < x && x < 1)) throw ValueError(`${nom} = ${fmt(x)} tiene que estar entre 0 y 1 (es un riesgo, ej. 0,05 o 0,10).`);
+  }
+  if (alpha + beta >= 1 - 1e-12) {
+    throw ValueError(`α + β = ${fmt(alpha)} + ${fmt(beta)} = ${fmt(alpha + beta)} ≥ 1: con esos riesgos no existe un n ` +
+      `que tenga sentido. β es el riesgo de NO detectar el cambio; si el enunciado dice «detectarlo ` +
+      `con probabilidad ${fmt(beta)}», esa es la potencia 1 − β, entonces β = ${fmt(1 - beta)}.`);
+  }
+  if (beta > 0.5) {
+    return `Ojo: β = ${fmt(beta)} es mayor que 0,5. β es el riesgo de NO detectar el cambio; si el enunciado da ` +
+      `la probabilidad de detectarlo (potencia), β = 1 − esa probabilidad = ${fmt(1 - beta)}.`;
+  }
+  return "";
+}
 export function Fchi(x, v) { return colasChi(x, v)[0]; }
 
 function colasF(x, v1, v2) {

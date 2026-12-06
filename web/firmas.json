@@ -73,6 +73,18 @@
    "t": "otro"
   }
  ],
+ "core.riesgos": [
+  {
+   "n": "alpha",
+   "o": true,
+   "t": "otro"
+  },
+  {
+   "n": "beta",
+   "o": true,
+   "t": "otro"
+  }
+ ],
  "core.Fchi": [
   {
    "n": "x",
