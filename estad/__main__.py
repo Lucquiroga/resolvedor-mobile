@@ -36,7 +36,8 @@ def _valor(txt: str):
     # Con espacios, cada número va separado por espacio y la coma es decimal ("3,8 4,1" → [3.8, 4.1]).
     # Sin espacios y con varias comas, la coma separa enteros ("1,2,3" → [1, 2, 3]).
     if any(c.isspace() for c in txt):
-        partes = txt.split()
+        # Un guion suelto separa datos, como en la guía ("3,8 – 3,74 – 3,98"); pegado a un número es el signo.
+        partes = [p for p in txt.split() if p not in ("-", "–", "—")]
     elif txt.count(",") > 1:
         partes = txt.split(",")
     else:

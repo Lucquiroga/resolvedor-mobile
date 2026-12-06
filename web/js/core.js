@@ -361,7 +361,12 @@ export function riesgos(alpha, beta) {
 export function de_datos(r, datos, xbar = null, n = null, S = null, usa_S = true) {
   const vacio = (x) => x === null || x === undefined;
   if (vacio(datos) || datos === "") return [xbar, n, S];
-  const xs = (Array.isArray(datos) ? datos : [datos]).map(Number);
+  const crudos = Array.isArray(datos) ? datos : [datos];
+  const malos = crudos.filter((x) => typeof x !== "number");
+  if (malos.length) {
+    throw ValueError(`En «datos» hay algo que no es un número: «${malos[0]}». Separá los valores con espacio o ;.`);
+  }
+  const xs = crudos.map(Number);
   const k = xs.length;
   if (k < 2) throw ValueError("En «datos» hacen falta al menos 2 valores (separados por espacio o ;).");
   if (!vacio(n) && Math.trunc(n) !== k) {

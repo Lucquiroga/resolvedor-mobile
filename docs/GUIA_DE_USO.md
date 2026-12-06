@@ -160,7 +160,7 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 | Tabla de frecuencias | primero x̄ y S | Python: `chi2.media_desvio_agrupados(marcas, frec)` | x̄, S |
 | Curva OC o de potencia | `beta` varias veces | un `mu1` por punto (μ0, x̄c y uno lejano) | `beta` |
 
-**Si el enunciado da los datos sueltos** (ej. "607; 725; 784; 790; 810"): cargalos en el campo `datos` y dejá vacíos x̄, n y S. El programa los calcula y los muestra con la fórmula: x̄ = Σx/n y S = √(Σ(x − x̄)²/(n − 1)). Sirve en `intervalo`, `ensayo`, `alfa_posteriori` y `n_para_error`, donde los datos cuentan también como las unidades que ya se tienen. Lo mismo vale en el Tema II (`intervalo` y `ensayo` de σ). Si cargás algún valor a mano, se usa ese.
+**Si el enunciado da los datos sueltos** (ej. "607; 725; 784; 790; 810"): cargalos en el campo `datos` (separados por espacio, `;` o guiones como en la guía) y dejá vacíos x̄, n y S. El programa los calcula y los muestra con la fórmula: x̄ = Σx/n y S = √(Σ(x − x̄)²/(n − 1)). Sirve en `intervalo`, `ensayo`, `alfa_posteriori` y `n_para_error`, donde los datos cuentan también como las unidades que ya se tienen. Lo mismo vale en el Tema II (`intervalo` y `ensayo` de σ). Si cargás algún valor a mano, se usa ese.
 
 **Fórmulas para controlar:**
 

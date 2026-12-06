@@ -37,3 +37,16 @@ def test_errores_claros():
         m.intervalo(n=4, conf=0.95, datos=I28)
     with pytest.raises(ValueError, match="al menos 2"):
         v.intervalo(conf=0.9, datos=[3.0])
+
+
+def test_datos_separados_con_guiones_como_en_la_guia():
+    from estad import meta
+    from estad.__main__ import _valor
+    assert _valor("3,8 – 3,74 – 3,98 – 4,1 – 3,9") == [3.8, 3.74, 3.98, 4.1, 3.9]
+    assert _valor("607 - 725 - 784") == [607, 725, 784]
+    assert _valor("-3 -4,5 2") == [-3, -4.5, 2]  # pegado al número, el guion es el signo
+    res = meta.resolver(0, "ensayo", {"mu0": "4", "caso": "II", "alpha": "0,05", "sigma": "0,15",
+                                     "datos": "3,8 – 3,74 – 3,98 – 4,1 – 3,9"})
+    assert res[0]["xbar"] == pytest.approx(3.904)
+    with pytest.raises(ValueError, match="no es un número"):
+        m.intervalo(conf=0.9, S=1, datos=["a", 2, 3])

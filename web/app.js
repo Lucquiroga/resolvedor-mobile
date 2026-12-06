@@ -10,6 +10,10 @@ const vista = $("#vista");
 
 // Campos que son listas o tablas: se cargan en un área de texto y cada renglón cuenta como separador.
 const TABLAS = new Set(["tabla", "X"]);                       // renglón → «;» (una fila por renglón)
+// Campos de un solo número: teclado numérico (inputmode="decimal"). El del iPhone no tiene «−»: los que pueden ser
+// negativos llevan un botón ± al costado. «a» y «b» (apareadas) son listas aunque vayan en un renglón.
+const NO_NUMERICOS = new Set(["a", "b"]);
+const PUEDEN_SER_NEGATIVOS = new Set(["delta0", "beta10", "x0", "mu0", "mu1", "xbar", "x1", "x2"]);
 const LISTAS = new Set(["marcas", "frec1", "frec2", "frecuencias", "limites", "extremos", "datos", "x", "y",
   "valores", "observadas", "probabilidades", "etiquetas", "nombres", "params"]);
 
@@ -170,13 +174,24 @@ function verCalculo(i, interno) {
     } else {
       entrada = el("input", { id, type: "text", value: inicial, autocapitalize: "off", autocorrect: "off", spellcheck: "false",
         autocomplete: "off", enterkeyhint: "next" });
+      if (!NO_NUMERICOS.has(p.nombre)) entrada.setAttribute("inputmode", "decimal");
     }
     entrada.addEventListener("change", guardar);
     campos[p.nombre] = entrada;
+    let control = entrada;
+    if (PUEDEN_SER_NEGATIVOS.has(p.nombre) && entrada.tagName === "INPUT") {
+      const signo = el("button", { type: "button", class: "signo", "aria-label": "Cambiar el signo", onclick: () => {
+        const v = entrada.value.trim();
+        entrada.value = v.startsWith("-") || v.startsWith("−") ? v.slice(1) : "-" + v;
+        guardar();
+        entrada.focus();
+      } }, "±");
+      control = el("div", { class: "con-signo" }, entrada, signo);
+    }
     form.append(el("div", { class: "campo" },
       el("label", { for: id }, el("span", {}, p.simbolo, p.obligatorio ? el("span", { class: "ob" }, " *") : ""),
         el("span", { class: "clave" }, p.nombre)),
-      entrada,
+      control,
       p.ayuda ? el("div", { class: "ayuda" }, p.ayuda) : null));
   }
 

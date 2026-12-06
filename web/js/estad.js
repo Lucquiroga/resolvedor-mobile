@@ -96,7 +96,8 @@ export function valor(txt) {
   if (txt === "") return null;
   if (txt.includes(";")) return txt.split(";").filter((f) => f.trim()).map(valor);
   let partes;
-  if (/\s/.test(txt)) partes = txt.split(/\s+/);
+  // Un guion suelto separa datos, como en la guía ("3,8 – 3,74 – 3,98"); pegado a un número es el signo.
+  if (/\s/.test(txt)) partes = txt.split(/\s+/).filter((p) => !["-", "–", "—"].includes(p));
   else if ((txt.match(/,/g) || []).length > 1) partes = txt.split(",");
   else partes = [txt];
   const vals = partes.map(num);

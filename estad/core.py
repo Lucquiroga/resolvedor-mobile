@@ -67,7 +67,11 @@ def de_datos(r, datos, xbar=None, n=None, S=None, usa_S: bool = True):
     """Con los datos crudos de la muestra calcula lo que no se cargó (x̄, n y, si hace falta, S) y lo muestra."""
     if datos is None or datos == "":
         return xbar, n, S
-    xs = [float(x) for x in (datos if isinstance(datos, (list, tuple)) else [datos])]
+    crudos = datos if isinstance(datos, (list, tuple)) else [datos]
+    malos = [x for x in crudos if isinstance(x, bool) or not isinstance(x, (int, float))]
+    if malos:
+        raise ValueError(f"En «datos» hay algo que no es un número: «{malos[0]}». Separá los valores con espacio o ;.")
+    xs = [float(x) for x in crudos]
     k = len(xs)
     if k < 2:
         raise ValueError("En «datos» hacen falta al menos 2 valores (separados por espacio o ;).")
