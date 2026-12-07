@@ -242,8 +242,8 @@ def _armar():
             "α* es la probabilidad binomial de un r tan extremo si H0 fuera cierta."),
         _ir("Armar un plan de muestreo: cuántos revisar y con cuántos defectuosos rechazar", "bern_plan",
             "Plan = (n, rc) que cumple α para p0 (AQL) y β para p1 (LTPD)."),
-        _fin("Te dan un plan (n, c) y preguntan qué AQL y LTPD tiene",
-             "Se busca p0 con Gb(rc/n; p0) = α y p1 con Fb(rc − 1/n; p1) = β.",
+        _fin("Te dan un plan (n, c) y preguntan el AQL, el LTPD o los riesgos α y β",
+             "α = Gb(rc/n; AQL) y β = Fb(rc − 1/n; LTPD): con el riesgo se busca la calidad, y con la calidad, el riesgo.",
              "bernoulli", "aql_ltpd", [], {}, ["«Se acepta si r ≤ c» → rc = c + 1."]),
     ], "Se cuenta cuántos cumplen algo → proporción p = r/n.")
 

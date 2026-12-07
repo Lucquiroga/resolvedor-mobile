@@ -443,16 +443,50 @@ def n_poisson(p0: float, p1: float, alpha: float, beta: float, variante: str = "
     return res
 
 
-def aql_ltpd(n: int, rc: int, alpha: float, beta: float) -> Resultado:
-    """Para un plan (n, rc) de caso I: AQL con Gb(rc/n;p0) = α y LTPD con Fb(rc−1/n;p1) = β."""
-    p0 = resolver_p(lambda p: Gb(rc, n, p), alpha)
-    p1 = resolver_p(lambda p: Fb(rc - 1, n, p), beta)
+def aql_ltpd(n: int, rc: int, alpha: float | None = None, beta: float | None = None,
+             p0: float | None = None, p1: float | None = None) -> Resultado:
+    """Plan de caso I (n, rc): rechazar el lote si r ≥ rc. Funciona en las dos direcciones.
+
+    Lado del proveedor: con α se busca el AQL (Gb(rc/n; p0) = α); con el AQL (p0), se calcula α = Gb(rc/n; p0).
+    Lado del consumidor: con β se busca el LTPD (Fb(rc−1/n; p1) = β); con el LTPD (p1), se calcula β = Fb(rc−1/n; p1).
+    """
+    if alpha is None and p0 is None and beta is None and p1 is None:
+        raise ValueError("Cargá α o el AQL (p0), y/o β o el LTPD (p1).")
+    for nom, x in (("α", alpha), ("β", beta), ("AQL (p0)", p0), ("LTPD (p1)", p1)):
+        if x is not None and not 0 < x < 1:
+            raise ValueError(f"{nom} = {fmt(x)} tiene que estar entre 0 y 1 (ej. 0,05).")
     res = Resultado("AQL y LTPD de un plan")
-    _datos(res, f"n = {n}", f"rc = {rc}", f"α = {fmt(alpha)}", f"β = {fmt(beta)}")
-    res.paso(f"Plan de caso I: se revisan {n} unidades y se rechaza el lote si r ≥ {rc}.")
-    res.paso(f"AQL (p0): el p con el que el plan rechaza con probabilidad α → Gb({rc}/{n}; p0) = {fmt(alpha)} → AQL = {fmt(p0)}.")
-    res.paso(f"LTPD (p1): el p con el que el plan acepta con probabilidad β → Fb({rc - 1}/{n}; p1) = {fmt(beta)} → LTPD = {fmt(p1)}.")
-    res.valores = {"AQL": p0, "LTPD": p1}
+    _datos(res, f"n = {n}", f"rc = {rc}", f"α = {fmt(alpha)}" if alpha is not None else "",
+           f"β = {fmt(beta)}" if beta is not None else "", f"AQL = p0 = {fmt(p0)}" if p0 is not None else "",
+           f"LTPD = p1 = {fmt(p1)}" if p1 is not None else "")
+    res.paso(f"Plan de caso I: se revisan {n} unidades y se rechaza el lote si r ≥ {rc} (se acepta si r ≤ {rc - 1}).")
+    res.valores = {}
+    interp = []
+    if p0 is not None:
+        alpha = Gb(rc, n, p0)
+        res.paso(f"Riesgo del proveedor (α): probabilidad de rechazar un lote bueno, con p = AQL = {fmt(p0)} → "
+                 f"α = P(r ≥ {rc}) = Gb({rc}/{n}; {fmt(p0)}) = {fmt(alpha)}.")
+        res.valores.update({"AQL": p0, "alfa": alpha})
+    elif alpha is not None:
+        p0 = resolver_p(lambda p: Gb(rc, n, p), alpha)
+        res.paso(f"AQL (p0): el p con el que el plan rechaza con probabilidad α → Gb({rc}/{n}; p0) = {fmt(alpha)} → AQL = {fmt(p0)}.")
+        res.valores["AQL"] = p0
+    if p0 is not None:
+        interp.append(f"un lote con {fmt(p0 * 100, 2)} % defectuoso se rechaza por error con probabilidad {fmt(alpha)} "
+                      f"(riesgo del proveedor)")
+    if p1 is not None:
+        beta = Fb(rc - 1, n, p1)
+        res.paso(f"Riesgo del consumidor (β): probabilidad de aceptar un lote malo, con p = LTPD = {fmt(p1)} → "
+                 f"β = P(r ≤ {rc - 1}) = Fb({rc - 1}/{n}; {fmt(p1)}) = {fmt(beta)}.")
+        res.valores.update({"LTPD": p1, "beta": beta})
+    elif beta is not None:
+        p1 = resolver_p(lambda p: Fb(rc - 1, n, p), beta)
+        res.paso(f"LTPD (p1): el p con el que el plan acepta con probabilidad β → Fb({rc - 1}/{n}; p1) = {fmt(beta)} → LTPD = {fmt(p1)}.")
+        res.valores["LTPD"] = p1
+    if p1 is not None:
+        interp.append(f"un lote con {fmt(p1 * 100, 2)} % defectuoso se acepta por error con probabilidad {fmt(beta)} "
+                      f"(riesgo del consumidor)")
+    res.paso("Se interpreta: " + "; ".join(interp) + ".")
     return res
 
 

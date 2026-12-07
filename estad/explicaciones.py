@@ -279,17 +279,17 @@ EXPLICACIONES = {
 **Qué da:** ν, n y rc.""",
 
     "bernoulli.aql_ltpd": """\
-**Para qué sirve:** dado un plan (n; rc), calcular el AQL (p0) y el LTPD (p1).
+**Para qué sirve:** dado un plan (n; rc), pasar de riesgos a calidades o al revés: con α se busca el AQL (p0) y con el AQL se calcula α; con β se busca el LTPD (p1) y con el LTPD se calcula β.
 
-**Cuándo usarlo:** «para el plan n = 125, rc = 4, ¿qué calidad acepta con α = 5 % y cuál rechaza con β = 10 %?».
+**Cuándo usarlo:** «para el plan n = 125, rc = 4, ¿qué calidad acepta con α = 5 %?», o «con AQL = 5 %, ¿cuál es el riesgo del proveedor?».
 
-**Qué necesitás:** n, rc, α y β.
+**Qué necesitás:** n, rc y, de cada lado, uno de los dos: α o el AQL (p0); β o el LTPD (p1).
 
 **Cómo se resuelve:**
-1. AQL: el p con el que el plan rechaza con probabilidad α → Gb(rc/n; p0) = α.
-2. LTPD: el p con el que el plan acepta con probabilidad β → Fb(rc−1/n; p1) = β.
+1. Riesgo del proveedor: α = Gb(rc/n; AQL) (rechazar un lote bueno). Si te dan α, se busca el AQL que cumple eso.
+2. Riesgo del consumidor: β = Fb(rc−1/n; LTPD) (aceptar un lote malo). Si te dan β, se busca el LTPD.
 
-**Qué da:** AQL y LTPD.""",
+**Qué da:** AQL, LTPD y los α o β que falten.""",
 
     "bernoulli.n_relacion": """\
 **Para qué sirve:** calcular el n para que el intervalo de p tenga una relación R = B/A entre sus límites.

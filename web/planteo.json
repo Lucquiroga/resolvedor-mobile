@@ -1320,8 +1320,8 @@
      "ir": "bern_plan"
     },
     {
-     "texto": "Te dan un plan (n, c) y preguntan qué AQL y LTPD tiene",
-     "porque": "Se busca p0 con Gb(rc/n; p0) = α y p1 con Fb(rc − 1/n; p1) = β.",
+     "texto": "Te dan un plan (n, c) y preguntan el AQL, el LTPD o los riesgos α y β",
+     "porque": "α = Gb(rc/n; AQL) y β = Fb(rc − 1/n; LTPD): con el riesgo se busca la calidad, y con la calidad, el riesgo.",
      "fin": {
       "modulo": "bernoulli",
       "interno": "aql_ltpd",

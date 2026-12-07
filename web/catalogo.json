@@ -1227,7 +1227,7 @@
    {
     "interno": "aql_ltpd",
     "nombre": "AQL (p0) y LTPD (p1) de un plan",
-    "doc": "**Para qué sirve:** dado un plan (n; rc), calcular el AQL (p0) y el LTPD (p1).\n\n**Cuándo usarlo:** «para el plan n = 125, rc = 4, ¿qué calidad acepta con α = 5 % y cuál rechaza con β = 10 %?».\n\n**Qué necesitás:** n, rc, α y β.\n\n**Cómo se resuelve:**\n1. AQL: el p con el que el plan rechaza con probabilidad α → Gb(rc/n; p0) = α.\n2. LTPD: el p con el que el plan acepta con probabilidad β → Fb(rc−1/n; p1) = β.\n\n**Qué da:** AQL y LTPD.",
+    "doc": "**Para qué sirve:** dado un plan (n; rc), pasar de riesgos a calidades o al revés: con α se busca el AQL (p0) y con el AQL se calcula α; con β se busca el LTPD (p1) y con el LTPD se calcula β.\n\n**Cuándo usarlo:** «para el plan n = 125, rc = 4, ¿qué calidad acepta con α = 5 %?», o «con AQL = 5 %, ¿cuál es el riesgo del proveedor?».\n\n**Qué necesitás:** n, rc y, de cada lado, uno de los dos: α o el AQL (p0); β o el LTPD (p1).\n\n**Cómo se resuelve:**\n1. Riesgo del proveedor: α = Gb(rc/n; AQL) (rechazar un lote bueno). Si te dan α, se busca el AQL que cumple eso.\n2. Riesgo del consumidor: β = Fb(rc−1/n; LTPD) (aceptar un lote malo). Si te dan β, se busca el LTPD.\n\n**Qué da:** AQL, LTPD y los α o β que falten.",
     "params": [
      {
       "nombre": "n",
@@ -1244,25 +1244,43 @@
       "obligatorio": true,
       "defecto": "",
       "opciones": [],
-      "ayuda": "",
+      "ayuda": "Se rechaza si r ≥ rc («se acepta si r ≤ c» → rc = c + 1)",
       "dato": false
      },
      {
       "nombre": "alpha",
       "simbolo": "α",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
-      "ayuda": "Riesgo / nivel de significación, ej. 0,05",
+      "ayuda": "Riesgo del proveedor. Vacío si te dan el AQL (p0): lo calcula",
       "dato": false
      },
      {
       "nombre": "beta",
       "simbolo": "β",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
-      "ayuda": "Riesgo β, ej. 0,10",
+      "ayuda": "Riesgo del consumidor. Vacío si te dan el LTPD (p1): lo calcula",
+      "dato": false
+     },
+     {
+      "nombre": "p0",
+      "simbolo": "p0",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "AQL (calidad aceptable, ej. 0,05). Si lo cargás, calcula α",
+      "dato": false
+     },
+     {
+      "nombre": "p1",
+      "simbolo": "p1",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "LTPD (lote «malo», ej. 0,12). Si lo cargás, calcula β",
       "dato": false
      }
     ]

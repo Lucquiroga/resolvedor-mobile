@@ -415,15 +415,48 @@ export function n_poisson(p0, p1, alpha, beta, variante = "libro", redondeo_rc =
 }
 
 /** Para un plan (n, rc) de caso I: AQL con Gb(rc/n;p0) = α y LTPD con Fb(rc−1/n;p1) = β. */
-export function aql_ltpd(n, rc, alpha, beta) {
-  const p0 = resolver_p((p) => Gb(rc, n, p), alpha);
-  const p1 = resolver_p((p) => Fb(rc - 1, n, p), beta);
+export function aql_ltpd(n, rc, alpha = null, beta = null, p0 = null, p1 = null) {
+  const nada = (x) => x === null || x === undefined;
+  if (nada(alpha) && nada(p0) && nada(beta) && nada(p1)) throw ValueError("Cargá α o el AQL (p0), y/o β o el LTPD (p1).");
+  for (const [nom, x] of [["α", alpha], ["β", beta], ["AQL (p0)", p0], ["LTPD (p1)", p1]]) {
+    if (!nada(x) && !(0 < x && x < 1)) throw ValueError(`${nom} = ${fmt(x)} tiene que estar entre 0 y 1 (ej. 0,05).`);
+  }
   const res = new Resultado("AQL y LTPD de un plan");
-  _datos(res, `n = ${n}`, `rc = ${rc}`, `α = ${fmt(alpha)}`, `β = ${fmt(beta)}`);
-  res.paso(`Plan de caso I: se revisan ${n} unidades y se rechaza el lote si r ≥ ${rc}.`);
-  res.paso(`AQL (p0): el p con el que el plan rechaza con probabilidad α → Gb(${rc}/${n}; p0) = ${fmt(alpha)} → AQL = ${fmt(p0)}.`);
-  res.paso(`LTPD (p1): el p con el que el plan acepta con probabilidad β → Fb(${rc - 1}/${n}; p1) = ${fmt(beta)} → LTPD = ${fmt(p1)}.`);
-  res.valores = { AQL: p0, LTPD: p1 };
+  _datos(res, `n = ${n}`, `rc = ${rc}`, !nada(alpha) ? `α = ${fmt(alpha)}` : "",
+    !nada(beta) ? `β = ${fmt(beta)}` : "", !nada(p0) ? `AQL = p0 = ${fmt(p0)}` : "",
+    !nada(p1) ? `LTPD = p1 = ${fmt(p1)}` : "");
+  res.paso(`Plan de caso I: se revisan ${n} unidades y se rechaza el lote si r ≥ ${rc} (se acepta si r ≤ ${rc - 1}).`);
+  res.valores = {};
+  const interp = [];
+  if (!nada(p0)) {
+    alpha = Gb(rc, n, p0);
+    res.paso(`Riesgo del proveedor (α): probabilidad de rechazar un lote bueno, con p = AQL = ${fmt(p0)} → ` +
+      `α = P(r ≥ ${rc}) = Gb(${rc}/${n}; ${fmt(p0)}) = ${fmt(alpha)}.`);
+    Object.assign(res.valores, { AQL: p0, alfa: alpha });
+  } else if (!nada(alpha)) {
+    p0 = resolver_p((p) => Gb(rc, n, p), alpha);
+    res.paso(`AQL (p0): el p con el que el plan rechaza con probabilidad α → Gb(${rc}/${n}; p0) = ${fmt(alpha)} → AQL = ${fmt(p0)}.`);
+    res.valores.AQL = p0;
+  }
+  if (!nada(p0)) {
+    interp.push(`un lote con ${fmt(p0 * 100, 2)} % defectuoso se rechaza por error con probabilidad ${fmt(alpha)} ` +
+      "(riesgo del proveedor)");
+  }
+  if (!nada(p1)) {
+    beta = Fb(rc - 1, n, p1);
+    res.paso(`Riesgo del consumidor (β): probabilidad de aceptar un lote malo, con p = LTPD = ${fmt(p1)} → ` +
+      `β = P(r ≤ ${rc - 1}) = Fb(${rc - 1}/${n}; ${fmt(p1)}) = ${fmt(beta)}.`);
+    Object.assign(res.valores, { LTPD: p1, beta });
+  } else if (!nada(beta)) {
+    p1 = resolver_p((p) => Fb(rc - 1, n, p), beta);
+    res.paso(`LTPD (p1): el p con el que el plan acepta con probabilidad β → Fb(${rc - 1}/${n}; p1) = ${fmt(beta)} → LTPD = ${fmt(p1)}.`);
+    res.valores.LTPD = p1;
+  }
+  if (!nada(p1)) {
+    interp.push(`un lote con ${fmt(p1 * 100, 2)} % defectuoso se acepta por error con probabilidad ${fmt(beta)} ` +
+      "(riesgo del consumidor)");
+  }
+  res.paso("Se interpreta: " + interp.join("; ") + ".");
   return res;
 }
 

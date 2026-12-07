@@ -33,6 +33,20 @@ OPCIONES_FUNCION = {
     ("n_relacion", "metodo"): ["normal", "poisson"],
 }
 
+# Ayudas que dependen del cálculo (tienen prioridad sobre AYUDA).
+AYUDA_FUNCION = {
+    ("aql_ltpd", "alpha"): "Riesgo del proveedor. Vacío si te dan el AQL (p0): lo calcula",
+    ("aql_ltpd", "beta"): "Riesgo del consumidor. Vacío si te dan el LTPD (p1): lo calcula",
+    ("aql_ltpd", "p0"): "AQL (calidad aceptable, ej. 0,05). Si lo cargás, calcula α",
+    ("aql_ltpd", "p1"): "LTPD (lote «malo», ej. 0,12). Si lo cargás, calcula β",
+    ("aql_ltpd", "rc"): "Se rechaza si r ≥ rc («se acepta si r ≤ c» → rc = c + 1)",
+}
+
+
+def ayuda(fn: str, param: str) -> str:
+    return AYUDA_FUNCION.get((fn, param)) or AYUDA.get(param, "")
+
+
 AYUDA = {
     "caso": "I: H0 con ≤ (querés probar MAYOR) · II: H0 con ≥ (querés probar MENOR) · III: bilateral",
     "alpha": "Riesgo / nivel de significación, ej. 0,05",

@@ -1040,12 +1040,22 @@
   },
   {
    "n": "alpha",
-   "o": true,
+   "o": false,
    "t": "otro"
   },
   {
    "n": "beta",
-   "o": true,
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p0",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "p1",
+   "o": false,
    "t": "otro"
   }
  ],

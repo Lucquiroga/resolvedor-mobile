@@ -226,6 +226,7 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 | "Plan de muestreo: ¿cuántos revisar y cuándo rechazar?" | `plan_exacto` | `p0, p1, alpha, beta` | `n`, `rc` |
 | Lo mismo "por aproximación" | `n_normal` o `n_poisson` | `p0, p1, alpha, beta` | `n`, `rc` |
 | "Dado el plan (n, c), ¿qué AQL y LTPD tiene?" | `aql_ltpd` | `n, rc` (= c + 1), `alpha, beta` | AQL, LTPD |
+| "Dado el plan y el AQL (o el LTPD), ¿cuál es el riesgo del proveedor (o del consumidor)?" | `aql_ltpd` | `n, rc`; `p0` = AQL y/o `p1` = LTPD (α y β vacíos) | `alfa`, `beta` |
 
 **Notación:** Fb(r/n; p) = P(r' ≤ r) y Gb(r/n; p) = P(r' ≥ r), con r' binomial (n, p).
 

@@ -17,14 +17,14 @@ if __package__ in (None, ""):
     from estad import meta
     from estad.__main__ import TEMAS
     from estad.core import RECHAZA, fmt
-    from estad.meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
+    from estad.meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES, ayuda
     from estad.explicaciones import explicacion, texto_plano
     from estad import planteo
 else:
     from . import meta
     from .__main__ import TEMAS
     from .core import RECHAZA, fmt
-    from .meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES
+    from .meta import AYUDA, DATOS, OPCIONES, OPCIONES_FUNCION, SIMBOLOS, VALORES, ayuda
     from .explicaciones import explicacion, texto_plano
     from . import planteo
 
@@ -216,8 +216,8 @@ class App(tk.Tk):
             w.insert(0, previo)
             self.campos[p.name] = w
             fila += 1
-            if p.name in AYUDA:
-                ttk.Label(self.form, text=AYUDA[p.name], style="Ayuda.TLabel", wraplength=360, justify="left").grid(
+            if ayuda(fn, p.name):
+                ttk.Label(self.form, text=ayuda(fn, p.name), style="Ayuda.TLabel", wraplength=360, justify="left").grid(
                     row=fila, column=1, sticky="w")
                 fila += 1
         self.form.columnconfigure(1, weight=1)

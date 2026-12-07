@@ -44,7 +44,7 @@ def catalogo() -> str:
                     "obligatorio": p.default is inspect._empty,
                     "defecto": _texto_defecto(p),
                     "opciones": meta.OPCIONES_FUNCION.get((fn, p.name)) or meta.OPCIONES.get(p.name) or [],
-                    "ayuda": meta.AYUDA.get(p.name, ""),
+                    "ayuda": meta.ayuda(fn, p.name),
                     "dato": p.name in meta.DATOS,
                 } for p in params],
             })
