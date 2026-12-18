@@ -31,7 +31,8 @@ Si algo da raro (un d negativo, un n enorme, Fe chicas), no lo copies: casi siem
 Te hace preguntas cortas sobre el enunciado y al final te dice **qué tema y qué cálculo usar, cómo queda H0, qué caso cargar y por qué**. Sirve justo para lo que el programa no puede adivinar: el tema, el criterio y la dirección del ensayo.
 
 - **Dónde está:** en la app, arriba de todo en el inicio (🧭 «Asistente de planteo»). En la interfaz de la compu, el botón «🧭 Asistente de planteo». En la terminal, `python -m estad planteo` (o la opción `a` del menú).
-- **Qué pregunta:** cómo son los datos (medidos o contados, una o dos muestras, tabla, pares x-y), qué te piden (estimar, mínimo o máximo, n, ensayo, β…) y, si es un ensayo, desde qué punto de vista (control o recepción, inversión, «a la luz de los datos») y en qué dirección.
+- **Qué pregunta:** arranca por **lo que te piden**, con las palabras del enunciado: «estimar», «como mínimo / a lo sumo», «¿se puede asegurar…?», «¿cuántos datos…?», «probabilidad de detectar», «plan de muestreo», «¿se ajusta a…?», «la recta». Después pregunta **sobre qué** (un promedio, un porcentaje, la variabilidad, dos grupos, una recta). Si es un ensayo, pregunta desde qué punto de vista (control o recepción, inversión, «a la luz de los datos») y en qué dirección.
+- **Hay varios caminos al mismo cálculo**, a propósito: elegí el que te resulte más claro. Si nada encaja, la última opción, «No sé: guiame por cómo son los datos», arranca por el tipo de datos (medidos o contados, una o dos muestras, tabla, pares x-y). Si no sabés si es control o inversión, elegí «No me doy cuenta»: te pregunta qué pasa si la respuesta es «sí» (¿hay que gastar plata o cambiar algo?, ¿se revisa algo que ya existe?).
 - **Qué te devuelve:**
   - el tema y el cálculo;
   - el planteo (H0 y H1 con el criterio y la cola);

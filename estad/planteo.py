@@ -35,8 +35,8 @@ SIGMA_O_S = ("¿σ o S? Si el enunciado da el desvío poblacional («registros h
              "considerarse poblacional») cargá `sigma` y se usa Z. Si solo tenés el desvío de la muestra, cargá `S` "
              "y se usa t con ν = n − 1.")
 LOTE_N = "Si es un lote o población chica («un lote de 500 piezas»), cargá `N`: el desvío se corrige con √((N − n)/N)."
-DATOS_SUELTOS = ("Si te dan los datos sueltos o una tabla de frecuencias, primero sacá x̄ y S (en Python: "
-                 "`media.describir(datos)` o `chi2.media_desvio_agrupados(marcas, frec)`).")
+DATOS_SUELTOS = ("Si te dan los datos sueltos, cargalos en `datos` y dejá x̄, n y S vacíos: se calculan solos. "
+                 "Con una tabla de frecuencias, sacá x̄ y S con `chi2.media_desvio_agrupados(marcas, frec)` (Python).")
 N_ARRIBA = "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
 SOBRE = "Cargá `sobre: desvio` si el enunciado habla de σ, o `sobre: varianza` si habla de σ²."
 
@@ -111,17 +111,31 @@ def _criterio(pref, tema, interno, con_criterio, extra=(), cargar_extra=None, et
             "A la luz de los datos se ensaya unilateral en la dirección que muestran los datos: H1 dice «menor».",
             "II", "", ["«A la luz de los datos»: unilateral hacia donde apunta la muestra."]),
     ], "Compará x̄, S² o p̂ = r/n con el valor del enunciado.")
+    igual = fin("Tiene que ser exactamente igual a un valor (una medida de ajuste o calibración) y se plantea antes de muestrear",
+                "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones "
+                "casi nunca tiene sentido.", "III", "", ["Bilateral a priori: se rechaza si se aleja para cualquier lado."])
     _nodo(f"{pref}_crit", f"¿Desde qué punto de vista se plantea el ensayo?{tit}", [
-        _ir("Control de calidad o recepción de un lote o proceso («¿cumple la especificación?»)", f"{pref}_dir_opt",
+        _ir("Control de calidad o recepción: «¿se acepta el lote?», «¿cumple la especificación?», «¿hay que detener "
+            "o ajustar el proceso?»", f"{pref}_dir_opt",
             "Control o recepción → criterio optimista: H0 supone que cumple."),
-        _ir("Inversión, cambio o mejora (comprar una máquina, adoptar un método, lanzar un producto)", f"{pref}_dir_pes",
+        _ir("Inversión, cambio o mejora: «¿conviene comprar / cambiar / adoptar…?», «¿se justifica…?», «¿se recomienda "
+            "lanzar…?»", f"{pref}_dir_pes",
             "Inversión → criterio pesimista: H0 supone que no conviene."),
-        _ir("Ya tenés la muestra y preguntan «¿se puede afirmar…?» o «¿existen diferencias?» sin control ni inversión",
-            f"{pref}_dir_luz", "Sin criterio claro y con la muestra a la vista → «a la luz de los datos»."),
-        fin("Tiene que ser exactamente igual a un valor (una medida de ajuste) y se plantea antes de muestrear",
-            "Igualdad planteada a priori → caso III (bilateral). El apunte dice que en varianzas y proporciones "
-            "casi nunca tiene sentido.", "III", "", ["Bilateral a priori: se rechaza si se aleja para cualquier lado."]),
+        _ir("Ya tenés la muestra y preguntan «¿se puede afirmar…?», «a la luz de los datos», «¿existen diferencias?» "
+            "sin control ni inversión", f"{pref}_dir_luz",
+            "Sin criterio claro y con la muestra a la vista → «a la luz de los datos»."),
+        igual,
+        _ir("No me doy cuenta", f"{pref}_crit_ayuda", "El criterio sale de qué pasa si el ensayo da que sí."),
     ], "Releé el contexto del enunciado: quién decide y qué está en juego.")
+    _nodo(f"{pref}_crit_ayuda", f"Pensá qué pasa si la respuesta es «sí»{tit}", [
+        _ir("Hay que gastar plata o cambiar algo (comprar, reemplazar, invertir, adoptar un método nuevo)",
+            f"{pref}_dir_pes", "Si el «sí» implica invertir o cambiar → criterio pesimista: hay que probarlo."),
+        _ir("Se revisa algo que ya existe para ver si cumple (un lote que llega, una máquina o un proceso que ya funciona)",
+            f"{pref}_dir_opt", "Si se controla algo que ya está → criterio optimista: se supone que cumple."),
+        _ir("Nada de eso: solo preguntan si con esta muestra se puede afirmar algo", f"{pref}_dir_luz",
+            "Sin decisión de por medio → «a la luz de los datos», unilateral hacia donde apunta la muestra."),
+        igual,
+    ], "El criterio sale del contexto: quién decide y qué hace si el ensayo da que sí.")
     return f"{pref}_crit"
 
 
@@ -197,7 +211,16 @@ def _armar():
             "Valores medidos y pregunta sobre la dispersión → Tema II (varianza)."),
     ])
 
+    v_beta = _criterio("v_beta", "varianza", "ensayo", True,
+                       ["Cargá `sigma1` (el desvío real supuesto) además de σ0, n y α: el resultado trae β y la potencia.",
+                        "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo."],
+                       etiqueta="para calcular β")
+
     # ---------------- Tema III: Bernoulli ----------------
+    b_beta = _criterio("b_beta", "bernoulli", "ensayo", True,
+                       ["Cargá `p1` (la proporción real supuesta) además de p0, n y α: el resultado trae β y la potencia.",
+                        "El ensayo es el mismo del que te piden β: elegí el caso igual que para el ensayo."],
+                       etiqueta="para calcular β")
     b_ens = _criterio("b_ens", "bernoulli", "ensayo", True,
                       ["Cargá `r` (cuántos cumplen) y `n`. Si piden β, cargá `p1`.",
                        "«Aumento de 3 puntos» es p1 = p0 + 0,03, no p0·1,03."])
@@ -425,7 +448,7 @@ def _armar():
     ])
 
     # ---------------- inicio ----------------
-    _nodo("inicio", "¿Cómo son los datos del problema?", [
+    _nodo("datos", "¿Cómo son los datos del problema?", [
         _ir("Valores MEDIDOS de una sola muestra (kg, horas, ppm, litros…)", "una_param",
             "Una muestra de valores que se miden → Tema I (promedio) o Tema II (variabilidad)."),
         _ir("CONTEOS: cuántos de n cumplen algo (defectuosos, interesados, fallados)", "bern_obj",
@@ -440,7 +463,231 @@ def _armar():
             "Relación entre variables → regresión (Temas VII y VIII)."),
     ], "Mirá los DATOS, no la pregunta. «Porcentaje» de algo que se mide (ppm, kg) sigue siendo un promedio; "
        "«porcentaje» de unidades que cumplen algo es una proporción.")
+    _por_pregunta(m_ens, m_beta, v_ens, v_beta, b_ens, b_beta, b_post)
     return _N
+
+
+def _dos_grupos(id_, objetivo, porque, planteo, cargar, consejos=()):
+    """Nodo «¿cómo vienen los datos de los dos grupos?» que termina en el mismo pedido para cada forma."""
+    formas = [("x̄, S y n de cada grupo", "comparar", {}),
+              ("Una tabla de frecuencias con las mismas clases para los dos grupos", "comparar_agrupados", {}),
+              ("La misma unidad medida dos veces (antes/después, misma pieza con dos métodos): apareadas", "apareadas", {})]
+    _nodo(id_, f"{objetivo}: ¿cómo vienen los datos de los dos grupos?", [
+        _fin(texto, porque, "comp_medias", f, planteo, {**cargar, **extra}, list(consejos))
+        for texto, f, extra in formas
+    ], "Si cada dato de un grupo tiene su «pareja» en el otro (misma unidad), son apareadas.")
+    return id_
+
+
+def _por_pregunta(m_ens, m_beta, v_ens, v_beta, b_ens, b_beta, b_post):
+    """Entrada por lo que pregunta el enunciado. Hay caminos redundantes a propósito: varias formas de describir
+    la misma pregunta llevan al mismo cálculo, para no tener que adivinar dónde entra."""
+    POB1 = "«De B respecto de A» → población 1 = B. Cargá `conf` (sin caso ni α: solo estima)."
+
+    # ---- estimar (intervalo bilateral) ----
+    dif_est = _dos_grupos("q_est_dif", "Estimar la diferencia de promedios",
+                          "Solo estimación: con `conf` y SIN caso ni α el programa no ensaya.",
+                          ["P(A ≤ μ1 − μ2 ≤ B) = 1 − α."], {"caso": "", "alpha": "", "unilateral": ""}, [POB1])
+    _nodo("q_estimar", "¿Qué hay que estimar?", [
+        _fin("El promedio o valor medio de algo que se mide (kg, horas, litros, ppm…)",
+             "«Estimar» o «entre qué valores» → intervalo bilateral: α/2 en cada cola.",
+             "media", "intervalo", ["P(A ≤ μ ≤ B) = 1 − α, con A y B = x̄ ∓ e."], {"unilateral": ""}, [SIGMA_O_S, LOTE_N]),
+        _fin("El TOTAL de un lote (la suma de todos los valores, ej. kg totales del lote)",
+             "El total es N·μ: se estima la media con población finita y se multiplican los límites por N.",
+             "media", "intervalo", ["P(N·A ≤ τ ≤ N·B) = 1 − α."], {"unilateral": ""},
+             ["Cargá `N`. Mirá `A_total` y `B_total`.", SIGMA_O_S]),
+        _fin("Un porcentaje o proporción (defectuosos, interesados, hogares que…)",
+             "Intervalo exacto con la binomial: Gb(r/n; A) = α/2 y Fb(r/n; B) = α/2.",
+             "bernoulli", "intervalo", ["P(A ≤ p ≤ B) = 1 − α."], {"unilateral": ""},
+             ["Si piden el porcentaje de los que NO cumplen, cargá r = n − (los que cumplen)."]),
+        _fin("El desvío o la varianza (la variabilidad)",
+             "Intervalo bilateral con la Chi-Cuadrado: (n−1)S²/σ² ~ χ² con ν = n − 1.",
+             "varianza", "intervalo", ["A = (n−1)S²/χ²(1−α/2; ν); B = (n−1)S²/χ²(α/2; ν)."], {"unilateral": ""}, [SOBRE]),
+        _ir("La diferencia entre los promedios de DOS grupos", dif_est,
+            "Dos grupos y «estimar la diferencia» → intervalo para δ = μ1 − μ2 (Tema V)."),
+        _fin("La relación entre los desvíos (o las varianzas) de DOS grupos",
+             "Intervalo con la F: A = j²/F(1−α/2; ν1; ν2), B = j²/F(α/2; ν1; ν2).",
+             "comp_varianzas", "intervalo", [], {}, [SOBRE]),
+        _fin("Cuánto cambia y por cada unidad de x (la pendiente)",
+             "Intervalo para β1: b1 ∓ t(1−α/2; n−2)·Sb1.", "regresion", "simple → ic_b1", [], {"unilateral": ""}),
+        _fin("La correlación poblacional ρ", "Intervalo con la transformación Z de Fisher.",
+             "regresion", "simple → ic_rho", [], {}),
+        _fin("El valor MEDIO de y para un x dado («ventas medias si se gastan 6»)",
+             "Intervalo para la ley promedio (sin el «1 +» dentro de la raíz).",
+             "regresion", "simple → intervalo_y", [], {"prediccion": "no"}, ["Cargá `x0`."]),
+        _fin("El valor de y de UN caso individual («las ventas de un mes», «una pieza»)",
+             "Intervalo de predicción: más ancho, lleva «1 +» dentro de la raíz.",
+             "regresion", "simple → intervalo_y", [], {"prediccion": "si"}, ["Cargá `x0`."]),
+    ], "Si piden solo el máximo o solo el mínimo, volvé y elegí «el valor MÁXIMO o MÍNIMO».")
+
+    # ---- máximo o mínimo (un solo límite) ----
+    dif_min = _dos_grupos("q_dif_min", "Diferencia MÍNIMA de promedios", "«Mínima» → un solo límite inferior, cuantil 1 − α.",
+                          ["P(μ1 − μ2 ≥ A) = 1 − α."], {"caso": "", "alpha": "", "unilateral": "inferior"},
+                          [POB1, "Si el mínimo da negativo, se lee al revés: B podría estar por debajo de A."])
+    dif_max = _dos_grupos("q_dif_max", "Diferencia MÁXIMA de promedios", "«Máxima» → un solo límite superior, cuantil 1 − α.",
+                          ["P(μ1 − μ2 ≤ B) = 1 − α."], {"caso": "", "alpha": "", "unilateral": "superior"}, [POB1])
+    _nodo("q_limite", "¿El máximo o el mínimo de qué?", [
+        _fin("El promedio MÍNIMO que se puede garantizar («como mínimo», «al menos»)",
+             "«Como mínimo» → un solo límite (inferior): todo α en una cola, cuantil 1 − α.",
+             "media", "intervalo", ["P(μ ≥ A) = 1 − α."], {"unilateral": "inferior"}, [SIGMA_O_S, LOTE_N]),
+        _fin("El promedio MÁXIMO («como mucho», «a lo sumo», «no supera»)",
+             "«Como máximo» → un solo límite (superior): todo α en una cola, cuantil 1 − α.",
+             "media", "intervalo", ["P(μ ≤ B) = 1 − α."], {"unilateral": "superior"}, [SIGMA_O_S, LOTE_N]),
+        _fin("El TOTAL mínimo o máximo de un lote",
+             "Un solo límite de la media con población finita, multiplicado por N.",
+             "media", "intervalo", ["P(τ ≥ N·A) = 1 − α (mínimo) o P(τ ≤ N·B) = 1 − α (máximo)."], {},
+             ["Cargá `N` y en `unilateral` elegí inferior (mínimo) o superior (máximo). Mirá `A_total` o `B_total`.", SIGMA_O_S]),
+        _fin("El porcentaje MÁXIMO (fracción defectuosa máxima)", "«Máximo» → un solo límite superior: Fb(r/n; B) = α.",
+             "bernoulli", "intervalo", ["P(p ≤ B) = 1 − α."], {"unilateral": "superior"}),
+        _fin("El porcentaje MÍNIMO", "«Mínimo» → un solo límite inferior: Gb(r/n; A) = α.",
+             "bernoulli", "intervalo", ["P(p ≥ A) = 1 − α."], {"unilateral": "inferior"}),
+        _fin("El desvío o la varianza MÁXIMA", "«Máximo» → un solo límite superior: B = (n−1)S²/χ²(α; ν).",
+             "varianza", "intervalo", ["P(σ² ≤ B) = 1 − α."], {"unilateral": "superior"}, [SOBRE]),
+        _fin("El desvío o la varianza MÍNIMA", "«Mínimo» → un solo límite inferior: A = (n−1)S²/χ²(1−α; ν).",
+             "varianza", "intervalo", ["P(σ² ≥ A) = 1 − α."], {"unilateral": "inferior"}, [SOBRE]),
+        _ir("La diferencia MÍNIMA entre los promedios de dos grupos", dif_min,
+            "«Diferencia mínima garantizada» → un solo límite inferior para δ = μ1 − μ2."),
+        _ir("La diferencia MÁXIMA entre los promedios de dos grupos", dif_max,
+            "«Diferencia máxima» → un solo límite superior para δ = μ1 − μ2."),
+        _fin("El porcentaje mínimo en que un grupo supera al otro («supera en al menos un …%»)",
+             "Se busca el h que deja d* justo en el valor crítico (caso I).", "comp_medias", "h_minimo", [], {},
+             ["Población 1 = la mayor."]),
+        _fin("La pendiente mínima o máxima (cuánto cambia y por unidad de x, como mínimo)",
+             "Un solo límite para β1, cuantil 1 − α.", "regresion", "simple → ic_b1", [], {},
+             ["Cargá `unilateral`: inferior (mínimo) o superior (máximo)."]),
+        _fin("El valor de y mínimo o máximo para un x dado",
+             "Un solo límite del intervalo de y: para la media (sin «1 +») o para un caso (con «1 +»).",
+             "regresion", "simple → intervalo_y", [], {},
+             ["Cargá `x0`, `unilateral` y `prediccion`: no = valor medio, si = un caso individual."]),
+    ], "«Como mínimo», «al menos», «garantizar» → mínimo. «Como mucho», «a lo sumo», «no supera» → máximo.")
+
+    # ---- ensayo ----
+    _nodo("q_ensayo", "¿Sobre qué es la afirmación?", [
+        _ir("Sobre el promedio de algo que se mide (kg, horas, litros…), comparado con un valor del enunciado", m_ens,
+            "Una media contra un valor de referencia → ensayo del Tema I (valor crítico x̄c)."),
+        _ir("Sobre un porcentaje o proporción (defectuosos, interesados…)", b_ens,
+            "Una proporción contra un valor de referencia → ensayo exacto con la binomial (Tema III)."),
+        _ir("Sobre la variabilidad: «¿supera la tolerancia?», «¿es más pareja?», desvío, varianza", v_ens,
+            "Un desvío contra un valor de referencia → ensayo con la Chi-Cuadrado (Tema II)."),
+        _ir("Comparar los promedios de DOS grupos: «¿cuál es mayor?», «¿supera en X?», «¿bajó un X %?», «¿existen diferencias?»",
+            "cm_datos", "Dos muestras medidas y pregunta sobre el promedio → Tema V."),
+        _ir("Comparar la variabilidad de DOS grupos: «¿cuál es más pareja?», «¿el desvío bajó más de un X %?»",
+            "cv_obj", "Dos muestras medidas y pregunta sobre la dispersión → Tema IV (F de Fisher)."),
+        _fin("Sobre la pendiente: «cada $1 aumenta las ventas en más de 2,5»",
+             "Ensayo sobre β1 con valor crítico b1c = β10 + t(1−α; n−2)·Sb1.",
+             "regresion", "simple → ensayo_b1", ["H0) β1 ≤ β10   H1) β1 > β10.", COLA["I"]], {"caso": "I"},
+             ["Cargá `beta10` = el valor del enunciado. Si hay que probar que es menor, caso II."]),
+        _fin("Si existe relación entre x e y, si la recta sirve",
+             "Existencia: |tc| > t(1−α; n−2) y |r| ≥ 0,7; fuerza: r² mínimo según el campo.",
+             "regresion", "simple → ajuste", ["H0) β1 = 0 (no hay relación lineal)   H1) β1 ≠ 0."], {},
+             ["Cargá `campo`: social 0,4 · econometría 0,6 · industrial 0,8 · cualquiera 0,9."]),
+        _ir("Si los datos siguen un modelo o un patrón, o si dos características son independientes", "q_chi",
+            "«¿Se ajusta a…?», «¿son independientes?» → Chi-Cuadrado (Tema VI)."),
+    ], "Buscá qué se compara: un promedio, un porcentaje, un desvío, dos grupos o una recta.")
+
+    # ---- tamaño de muestra ----
+    _nodo("q_n", "¿Para qué hace falta ese n?", [
+        _fin("Para estimar un PROMEDIO con un error de ±e",
+             "El error es la semiamplitud del intervalo: se despeja n de e = Z·σ/√n (o t·S/√n, iterando).",
+             "media", "n_para_error", ["n = (Z(1−α/2)·σ/e)², hacia arriba."], {}, [N_ARRIBA, SIGMA_O_S, LOTE_N]),
+        _fin("Para estimar un PORCENTAJE con un error de ±e",
+             "Para calcular n se usa la aproximación Normal: e = Z·√(p̂(1−p̂)/(n−1)).",
+             "bernoulli", "n_estimar", ["n = (Z(1−α/2)/e)²·p̂(1−p̂) + 1, hacia arriba."], {},
+             ["Si no hay p̂ (muestra piloto), usá p_hat = 0,5: da el n más grande.", N_ARRIBA]),
+        _fin("Para que el límite superior del intervalo del DESVÍO o la VARIANZA sea R veces el inferior",
+             "Con varianzas la precisión se mide con la relación R = B/A; ν sale de la ecuación de García.",
+             "varianza", "n_relacion", ["ν = (2/9)(a + √(a² + 1))²; n = ν + 1, hacia arriba."], {},
+             ["Cargá R tal como lo da el enunciado y elegí `sobre`: desvio (el programa lo eleva) o varianza.", N_ARRIBA]),
+        _fin("Para que el límite superior del intervalo de un PORCENTAJE sea R veces el inferior",
+             "Precisión medida con R = B/A, por la Normal o por Poisson.", "bernoulli", "n_relacion", [], {}, [N_ARRIBA]),
+        _fin("Para detectar que el PROMEDIO cambió a μ1 (con α y β, o «con probabilidad 1 − β»)",
+             "Se igualan los dos valores críticos (desde μ0 con α y desde μ1 con β) y se despeja n.",
+             "media", "n_alfa_beta", ["n = [(Z(1−α) + Z(1−β))·σ/(μ1 − μ0)]², hacia arriba."], {},
+             [N_ARRIBA, "«Detectarlo con probabilidad 0,9» es 1 − β = 0,9 → β = 0,10."]),
+        _fin("Para detectar que el DESVÍO cambió a σ1 (con α y β)",
+             "García con R = σ1²/σ0² (caso I) o σ0²/σ1² (caso II, con los Z invertidos como en el apunte).",
+             "varianza", "n_alfa_beta", ["n = ν + 1, hacia arriba."], {}, [N_ARRIBA]),
+        _ir("Un plan de muestreo de recepción: cuántas revisar y con cuántas defectuosas rechazar", "bern_plan",
+            "Plan = (n, rc) que cumple α para p0 (AQL) y β para p1 (LTPD)."),
+        _fin("Para estimar la diferencia de promedios de DOS grupos con un error e",
+             "Se despeja n del error de la diferencia, iterando con t.", "comp_medias", "n_para_error", [], {},
+             [N_ARRIBA, "`metodo`: amalgamado o welch (grupos independientes, según la prueba F) o apareadas."]),
+        _fin("DOS grupos: n (igual en los dos) para detectar una relación de desvíos φ1 (α y β)",
+             "García con R = φ1²/φ0², iterando con t.", "comp_varianzas", "n_alfa_beta", [], {}, [N_ARRIBA]),
+        _fin("DOS grupos: n (igual en los dos) para que el intervalo de φ tenga B/A = R",
+             "Precisión del intervalo de φ medida con la relación entre límites.",
+             "comp_varianzas", "n_relacion", [], {}, [N_ARRIBA]),
+    ], "Si preguntan «¿cuántos MÁS?», es el mismo cálculo: cargá `n_actual` con los que ya tenés.")
+
+    # ---- β, potencia, curva OC ----
+    _nodo("q_beta", "¿La probabilidad de detectar (o de no detectar) qué?", [
+        _ir("Que el PROMEDIO real es otro valor μ1 (también para la curva OC o de potencia)", m_beta,
+            "β = probabilidad de no rechazar H0 cuando es falsa; depende del caso del ensayo."),
+        _ir("Que el PORCENTAJE real es otro valor p1", b_beta,
+            "β = Fb(rc − 1/n; p1) en el caso I o Gb(rc + 1/n; p1) en el caso II."),
+        _ir("Que el DESVÍO real es otro valor σ1", v_beta,
+            "β se calcula con la Chi-Cuadrado y el Sc² del ensayo."),
+        _fin("Que la relación entre los desvíos de DOS grupos es φ1",
+             "β se calcula sobre el mismo ensayo: elegí el caso como en el ensayo y cargá `phi1`.",
+             "comp_varianzas", "ensayo", [], {}, ["Cargá `phi1`. El caso es el del ensayo (casi siempre I)."]),
+        _fin("En un plan de recepción: el riesgo de aceptar un lote malo (LTPD) o de rechazar uno bueno (AQL)",
+             "α = Gb(rc/n; AQL) y β = Fb(rc − 1/n; LTPD).", "bernoulli", "aql_ltpd", [], {},
+             ["Cargá `p0` (AQL) para obtener α y/o `p1` (LTPD) para obtener β."]),
+    ], "β = probabilidad de NO detectar; la potencia 1 − β es la de detectar. Si piden «detectar con probabilidad 0,9», β = 0,10.")
+
+    # ---- α* ----
+    _nodo("q_post", "¿Con qué riesgo se podría afirmar algo sobre…?", [
+        _fin("Un PROMEDIO (con la muestra ya tomada)",
+             "α* es la probabilidad de obtener un x̄ tan extremo si H0 fuera cierta.",
+             "media", "alfa_posteriori", ["Se rechazaría H0 con cualquier α mayor que α*."], {}, [SIGMA_O_S]),
+        _ir("Un PORCENTAJE (con la muestra ya tomada)", b_post,
+            "α* es la probabilidad binomial de un r tan extremo si H0 fuera cierta."),
+    ])
+
+    # ---- Chi-Cuadrado ----
+    nodos = _N
+    chi = [op for op in nodos["cont_tipo"]["opciones"]] + [op for op in nodos["ajuste_tipo"]["opciones"]]
+    _nodo("q_chi", "¿Qué te dan y qué preguntan?", chi,
+          "Tabla de doble entrada → independencia o consistencia. Una sola fila de frecuencias → bondad de ajuste.")
+
+    # ---- plan de recepción ----
+    _nodo("q_plan", "¿Qué te piden del plan de muestreo?", [
+        _ir("Armarlo: cuántas revisar (n) y con cuántas defectuosas rechazar (rc), dados AQL, LTPD, α y β", "bern_plan",
+            "Plan = (n, rc) que cumple α para p0 (AQL) y β para p1 (LTPD)."),
+        _fin("Te dan el plan (n, c) y el AQL o el LTPD, y preguntan el riesgo del proveedor (α) o del comprador (β)",
+             "α = Gb(rc/n; AQL) y β = Fb(rc − 1/n; LTPD).", "bernoulli", "aql_ltpd", [], {},
+             ["Cargá `p0` (AQL) para obtener α y/o `p1` (LTPD) para obtener β. «Se acepta si r ≤ c» → rc = c + 1."]),
+        _fin("Te dan el plan (n, c) y los riesgos α y β, y preguntan el AQL o el LTPD",
+             "Se busca p0 con Gb(rc/n; p0) = α y p1 con Fb(rc − 1/n; p1) = β.", "bernoulli", "aql_ltpd", [], {},
+             ["Cargá `alpha` y/o `beta`. «Se acepta si r ≤ c» → rc = c + 1."]),
+        _fin("Qué aproximación corresponde para calcular n (Normal o Poisson)",
+             "Normal si np > 10 y n(1−p) > 10; Poisson si p ≤ 0,005; si se cumplen las dos o ninguna, Mermoz.",
+             "bernoulli", "elegir_aproximacion", [], {}, ["En un ensayo, usá el menor entre p0 y p1."]),
+    ], "AQL = p0 (calidad aceptable, riesgo α del proveedor); LTPD = p1 (lote malo, riesgo β del comprador).")
+
+    # ---- inicio: por la pregunta ----
+    _nodo("inicio", "¿Qué te piden? Elegí lo que más se parezca a la pregunta del enunciado", [
+        _ir("Estimar: «entre qué valores», «estimar», «intervalo de confianza», «límites de confianza»", "q_estimar",
+            "«Estimar» → intervalo de confianza bilateral."),
+        _ir("Un valor MÁXIMO o MÍNIMO: «como mínimo», «garantizar», «a lo sumo», «no supera»", "q_limite",
+            "Solo el máximo o solo el mínimo → un solo límite, cuantil 1 − α."),
+        _ir("Afirmar o decidir algo: «¿se puede asegurar…?», «¿conviene…?», «¿se acepta el lote?», «¿existen diferencias?», "
+            "«¿cumple…?»", "q_ensayo", "Decidir con un riesgo α → ensayo de hipótesis a priori."),
+        _ir("Un tamaño de muestra: «¿cuántos datos / unidades / meses… hacen falta?», «¿cuántos más?»", "q_n",
+            "«¿Cuántos?» → tamaño de muestra, siempre redondeado hacia arriba."),
+        _ir("Una probabilidad de detectar o de NO detectar un cambio (β, potencia, curva OC)", "q_beta",
+            "β = probabilidad de aceptar H0 cuando es falsa."),
+        _ir("Un plan de muestreo de recepción: AQL, LTPD, riesgo del proveedor o del comprador", "q_plan",
+            "Recepción por atributos → plan (n, rc) con la binomial (Tema III)."),
+        _ir("«¿Con qué riesgo se podría afirmar…?» con la muestra ya tomada (α* a posteriori)", "q_post",
+            "α* = probabilidad de un resultado tan extremo si H0 fuera cierta."),
+        _ir("Si los datos «se ajustan a» o «siguen» un modelo, o si dos características son independientes", "q_chi",
+            "Frecuencias comparadas con un modelo o tablas cruzadas → Chi-Cuadrado (Tema VI)."),
+        _ir("Una relación entre variables: la recta, la correlación, predecir y para un x", "reg_tipo",
+            "Pares (x, y) → regresión (Temas VII y VIII)."),
+        _ir("No sé: guiame por cómo son los datos", "datos",
+            "Cuando la pregunta no alcanza, el tipo de datos (medidos, contados, dos grupos, tabla, pares) dice el tema."),
+    ], "Hay varios caminos al mismo cálculo: elegí el que te resulte más claro. Si nada encaja, empezá por los datos.")
 
 
 def arbol() -> dict:
