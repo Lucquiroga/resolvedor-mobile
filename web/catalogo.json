@@ -559,10 +559,10 @@
      {
       "nombre": "R",
       "simbolo": "R",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
-      "ayuda": "",
+      "ayuda": "La relación B/A pedida, tal cual el enunciado (con sobre = desvio se eleva sola). Temas II y IV: o dejala vacía y cargá A y B",
       "dato": false
      },
      {
@@ -593,6 +593,33 @@
       "defecto": "0",
       "opciones": [],
       "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "A",
+      "simbolo": "A (intervalo anterior)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "«Disminuir la relación anterior»: límite inferior del intervalo anterior (de σ o de φ si sobre = desvio)",
+      "dato": false
+     },
+     {
+      "nombre": "B",
+      "simbolo": "B (intervalo anterior)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Límite superior del intervalo anterior (el mismo intervalo que A)",
+      "dato": false
+     },
+     {
+      "nombre": "reduccion",
+      "simbolo": "Reducción de la relación",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Cuánto se achica la relación: 30 % → 0,30 (o 30); «a la mitad» → 0,5. Vacío = la misma",
       "dato": false
      }
     ]
@@ -879,7 +906,7 @@
       "obligatorio": true,
       "defecto": "",
       "opciones": [],
-      "ayuda": "",
+      "ayuda": "La relación B/A pedida, tal cual el enunciado (con sobre = desvio se eleva sola). Temas II y IV: o dejala vacía y cargá A y B",
       "dato": false
      },
      {
@@ -1568,15 +1595,15 @@
    {
     "interno": "n_relacion",
     "nombre": "Tamaño de muestra n por relación entre límites R",
-    "doc": "n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio').",
+    "doc": "n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio').\nEn vez de R se pueden cargar los límites A y B del intervalo anterior y, si piden achicar la relación\n(ej. «a la mitad» → 0,5), la reducción: R = (B/A)·(1 − reducción).",
     "params": [
      {
       "nombre": "R",
       "simbolo": "R",
-      "obligatorio": true,
+      "obligatorio": false,
       "defecto": "",
       "opciones": [],
-      "ayuda": "",
+      "ayuda": "La relación B/A pedida, tal cual el enunciado (con sobre = desvio se eleva sola). Temas II y IV: o dejala vacía y cargá A y B",
       "dato": false
      },
      {
@@ -1607,6 +1634,33 @@
       "defecto": "0",
       "opciones": [],
       "ayuda": "",
+      "dato": false
+     },
+     {
+      "nombre": "A",
+      "simbolo": "A (intervalo anterior)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "«Disminuir la relación anterior»: límite inferior del intervalo anterior (de σ o de φ si sobre = desvio)",
+      "dato": false
+     },
+     {
+      "nombre": "B",
+      "simbolo": "B (intervalo anterior)",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Límite superior del intervalo anterior (el mismo intervalo que A)",
+      "dato": false
+     },
+     {
+      "nombre": "reduccion",
+      "simbolo": "Reducción de la relación",
+      "obligatorio": false,
+      "defecto": "",
+      "opciones": [],
+      "ayuda": "Cuánto se achica la relación: 30 % → 0,30 (o 30); «a la mitad» → 0,5. Vacío = la misma",
       "dato": false
      }
     ]

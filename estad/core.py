@@ -63,6 +63,35 @@ def riesgos(alpha: float, beta: float) -> str:
     return ""
 
 
+def relacion_pedida(R=None, A=None, B=None, reduccion=None, lim: str = "σ", prima: bool = True):
+    """R para los n por relación B/A: R cargado a mano, o la relación de un intervalo anterior (B/A), y si se pide
+    «disminuir la relación un X %», R = (B/A)·(1 − X/100). reduccion acepta 0,30 o 30. Devuelve (R, texto)."""
+    vacio = lambda x: x is None or x == ""
+    a_, b_ = ("A'", "B'") if prima else ("A", "B")
+    textos = []
+    if not vacio(A) or not vacio(B):
+        if vacio(A) or vacio(B):
+            raise ValueError(f"Para usar el intervalo anterior cargá los dos límites, {a_} y {b_}.")
+        if not vacio(R):
+            raise ValueError(f"Cargá R o los límites {a_} y {b_} del intervalo anterior, no los dos.")
+        if not 0 < A < B:
+            raise ValueError(f"Los límites tienen que cumplir 0 < {a_} < {b_} (cargaste {fmt(A)} y {fmt(B)}).")
+        R = B / A
+        textos.append(f"Relación del intervalo anterior (límites de {lim}): {b_}/{a_} = {fmt(B)}/{fmt(A)} = {fmt(R)}.")
+    if vacio(R):
+        raise ValueError(f"Falta R: cargá la relación B/A pedida, o los límites {a_} y {b_} del intervalo anterior "
+                         f"(y, si piden achicarla, la reducción).")
+    if not vacio(reduccion):
+        red = reduccion / 100 if reduccion >= 1 else reduccion
+        if not 0 < red < 1:
+            raise ValueError(f"La reducción va entre 0 y 1 (0,30 para un 30 %) o en porcentaje (30); cargaste {fmt(reduccion)}.")
+        R0, R = R, R * (1 - red)
+        textos.append(f"Se pide disminuir la relación un {fmt(red * 100)} %: R = {fmt(R0)}·(1 − {fmt(red)}) = {fmt(R)}.")
+    if R <= 1:
+        raise ValueError(f"R = {fmt(R)}: la relación B/A siempre es mayor que 1 (B es el límite más grande).")
+    return R, " ".join(textos)
+
+
 def de_datos(r, datos, xbar=None, n=None, S=None, usa_S: bool = True):
     """Con los datos crudos de la muestra calcula lo que no se cargó (x̄, n y, si hace falta, S) y lo muestra."""
     if datos is None or datos == "":

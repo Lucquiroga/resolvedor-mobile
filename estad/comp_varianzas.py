@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
+from .core import riesgos, relacion_pedida, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt
 
 
 def intervalo(S1: float, n1: int, S2: float, n2: int, conf: float = 0.95, sobre: str = "desvio") -> Resultado:
@@ -129,14 +129,20 @@ def n_alfa_beta(phi0: float, phi1: float, alpha: float, beta: float, sobre: str 
     return r
 
 
-def n_relacion(R: float, conf: float = 0.95, sobre: str = "desvio", n_actual: int = 0) -> Resultado:
-    """n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio')."""
+def n_relacion(R: float | None = None, conf: float = 0.95, sobre: str = "desvio", n_actual: int = 0,
+               A: float | None = None, B: float | None = None, reduccion: float | None = None) -> Resultado:
+    """n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio').
+    En vez de R se pueden cargar los límites A y B del intervalo anterior y, si piden achicar la relación
+    (ej. «a la mitad» → 0,5), la reducción: R = (B/A)·(1 − reducción)."""
+    R, txt_R = relacion_pedida(R, A, B, reduccion, "φ" if sobre == "desvio" else "φ²", sobre == "desvio")
     a = alfa_de_conf(conf)
     Rv = R ** 2 if sobre == "desvio" else R
     rr = math.sqrt(Rv)
     v = _iter_nu(lambda v: 4 * T(1 - a / 2, v) ** 2 * rr / (rr - 1) ** 2)
     n = arriba(v + 1)
     r = Resultado("Tamaño de muestra por relación entre límites (comparación de varianzas)")
+    if txt_R:
+        r.paso(txt_R)
     r.paso(f"R = {fmt(Rv)} (para φ²). ν = 4t²(1−α/2; ν)√R/(√R − 1)², iterando → {fmt(v)}; n = {n}.")
 
     def rel(k):

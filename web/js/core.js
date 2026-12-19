@@ -357,6 +357,35 @@ export function riesgos(alpha, beta) {
   }
   return "";
 }
+// R para los n por relación B/A: R a mano, o B/A de un intervalo anterior, y si piden «disminuir la relación un X %»,
+// R = (B/A)·(1 − X/100). reduccion acepta 0,30 o 30. Devuelve [R, texto].
+export function relacion_pedida(R = null, A = null, B = null, reduccion = null, lim = "σ", prima = true) {
+  const vacio = (x) => x === null || x === undefined || x === "";
+  const [a_, b_] = prima ? ["A'", "B'"] : ["A", "B"];
+  const textos = [];
+  if (!vacio(A) || !vacio(B)) {
+    if (vacio(A) || vacio(B)) throw ValueError(`Para usar el intervalo anterior cargá los dos límites, ${a_} y ${b_}.`);
+    if (!vacio(R)) throw ValueError(`Cargá R o los límites ${a_} y ${b_} del intervalo anterior, no los dos.`);
+    if (!(0 < A && A < B)) throw ValueError(`Los límites tienen que cumplir 0 < ${a_} < ${b_} (cargaste ${fmt(A)} y ${fmt(B)}).`);
+    R = B / A;
+    textos.push(`Relación del intervalo anterior (límites de ${lim}): ${b_}/${a_} = ${fmt(B)}/${fmt(A)} = ${fmt(R)}.`);
+  }
+  if (vacio(R)) {
+    throw ValueError(`Falta R: cargá la relación B/A pedida, o los límites ${a_} y ${b_} del intervalo anterior ` +
+      "(y, si piden achicarla, la reducción).");
+  }
+  if (!vacio(reduccion)) {
+    const red = reduccion >= 1 ? reduccion / 100 : reduccion;
+    if (!(0 < red && red < 1)) {
+      throw ValueError(`La reducción va entre 0 y 1 (0,30 para un 30 %) o en porcentaje (30); cargaste ${fmt(reduccion)}.`);
+    }
+    const R0 = R;
+    R = R * (1 - red);
+    textos.push(`Se pide disminuir la relación un ${fmt(red * 100)} %: R = ${fmt(R0)}·(1 − ${fmt(red)}) = ${fmt(R)}.`);
+  }
+  if (R <= 1) throw ValueError(`R = ${fmt(R)}: la relación B/A siempre es mayor que 1 (B es el límite más grande).`);
+  return [R, textos.join(" ")];
+}
 // Con los datos crudos de la muestra calcula lo que no se cargó (x̄, n y, si hace falta, S) y lo muestra.
 export function de_datos(r, datos, xbar = null, n = null, S = null, usa_S = true) {
   const vacio = (x) => x === null || x === undefined;

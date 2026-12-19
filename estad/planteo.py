@@ -195,7 +195,9 @@ def _armar():
         _fin("¿Cuántos datos para que el límite superior sea R veces el inferior?",
              "Con varianzas la precisión se mide con la relación R = B/A; ν sale de la ecuación de García.",
              "varianza", "n_relacion", ["ν = (2/9)(a + √(a² + 1))²; n = ν + 1, hacia arriba."], {},
-             ["Si R es sobre el desvío, cargá `sobre: desvio` y el programa lo eleva al cuadrado.", N_ARRIBA]),
+             ["Si R es sobre el desvío, cargá `sobre: desvio` y el programa lo eleva al cuadrado.",
+              "Si piden disminuir un X % la relación del intervalo anterior, dejá R vacío y cargá `A`, `B` y `reduccion`.",
+              N_ARRIBA]),
         _ir("¿La variabilidad supera lo permitido? ¿Es más pareja? (ensayo)", v_ens,
             "«¿Se puede asegurar…?» sobre σ → ensayo con la Chi-Cuadrado (valor crítico Sc²)."),
         _fin("¿Qué n hace falta para detectar σ1 con probabilidad 1 − β?",
@@ -301,7 +303,9 @@ def _armar():
              "comp_varianzas", "n_alfa_beta", [], {}, [N_ARRIBA]),
         _fin("¿Qué n (igual en las dos) para que B/A = R?",
              "Precisión del intervalo de φ medida con la relación entre límites.",
-             "comp_varianzas", "n_relacion", [], {}, [N_ARRIBA]),
+             "comp_varianzas", "n_relacion", [], {},
+             ["Si piden achicar la relación de un intervalo anterior («a la mitad»), dejá R vacío y cargá `A`, `B` y "
+              "`reduccion` (a la mitad → 0,5).", N_ARRIBA]),
     ], "φ = σ1/σ2 es el parámetro y j = S1/S2 su estimador.")
 
     # ---------------- Tema V: comparación de medias ----------------
@@ -598,6 +602,11 @@ def _por_pregunta(m_ens, m_beta, v_ens, v_beta, b_ens, b_beta, b_post):
              "Con varianzas la precisión se mide con la relación R = B/A; ν sale de la ecuación de García.",
              "varianza", "n_relacion", ["ν = (2/9)(a + √(a² + 1))²; n = ν + 1, hacia arriba."], {},
              ["Cargá R tal como lo da el enunciado y elegí `sobre`: desvio (el programa lo eleva) o varianza.", N_ARRIBA]),
+        _fin("Para DISMINUIR un X % la relación del intervalo de σ (o σ²) que ya calculaste",
+             "La relación nueva es R = (B/A)·(1 − X/100), con los límites del intervalo anterior; después, García.",
+             "varianza", "n_relacion", ["R = (B'/A')·(1 − X/100); ν = (2/9)(a + √(a² + 1))²; n = ν + 1."], {},
+             ["Dejá R vacío y cargá `A` y `B` (los límites que te dio el intervalo) y `reduccion` (30 % → 0,30).",
+              "Si preguntan cuántos MÁS, cargá `n_actual` con el n que ya tenías.", N_ARRIBA]),
         _fin("Para que el límite superior del intervalo de un PORCENTAJE sea R veces el inferior",
              "Precisión medida con R = B/A, por la Normal o por Poisson.", "bernoulli", "n_relacion", [], {}, [N_ARRIBA]),
         _fin("Para detectar que el PROMEDIO cambió a μ1 (con α y β, o «con probabilidad 1 − β»)",
@@ -616,7 +625,9 @@ def _por_pregunta(m_ens, m_beta, v_ens, v_beta, b_ens, b_beta, b_post):
              "García con R = φ1²/φ0², iterando con t.", "comp_varianzas", "n_alfa_beta", [], {}, [N_ARRIBA]),
         _fin("DOS grupos: n (igual en los dos) para que el intervalo de φ tenga B/A = R",
              "Precisión del intervalo de φ medida con la relación entre límites.",
-             "comp_varianzas", "n_relacion", [], {}, [N_ARRIBA]),
+             "comp_varianzas", "n_relacion", [], {},
+             ["Si piden achicar la relación de un intervalo anterior («a la mitad»), dejá R vacío y cargá `A`, `B` y "
+              "`reduccion` (a la mitad → 0,5).", N_ARRIBA]),
     ], "Si preguntan «¿cuántos MÁS?», es el mismo cálculo: cargá `n_actual` con los que ya tenés.")
 
     # ---- β, potencia, curva OC ----

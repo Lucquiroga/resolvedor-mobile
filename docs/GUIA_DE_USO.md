@@ -188,6 +188,7 @@ En cada tabla: **te preguntan → cálculo (nombre en la app) → cargás → mi
 | "Estimar la varianza o el desvío" | `intervalo` | `n, S, conf`; `sobre: varianza` o `desvio` | `A`, `B` (o `A'`, `B'`) |
 | "Desvío máximo con riesgo del 5 %" | `intervalo` | lo mismo + `unilateral: superior` | el máximo |
 | "¿Cuántos datos si el límite superior del desvío debe ser el doble del inferior?" | `n_relacion` (n por relación entre límites R) | `R` (sobre el desvío: 2; el programa lo eleva al cuadrado), `conf`, `sobre` | `n` |
+| "¿Cuántos más para disminuir un 30 % la relación del intervalo del desvío anterior?" | `n_relacion` | `R` vacío, `A` y `B` (los límites A' y B' del intervalo), `reduccion: 0,30`, `conf`, `n_actual` | `n`, `adicionales` |
 | "¿La variabilidad supera lo permitido?" (control) | `ensayo` | `sigma0, caso: I, alpha, n, S`; `criterio: optimista` | `Sc`, Decisión |
 | "¿La máquina nueva es más pareja?" (inversión) | `ensayo` | `caso: II`, `criterio: pesimista` | `Sc`, Decisión |
 | "Probabilidad de detectar si σ = σ1" | `ensayo` con `sigma1` | + `sigma1` | `beta`, `potencia` |
@@ -260,6 +261,7 @@ Notación: φ = σ1/σ2 (parámetro) y j = S1/S2 (estimador). ν1 = n1 − 1, ν
 | "Probabilidad de detectar si la relación es φ1" | `ensayo` con `phi1` | + `phi1` | `beta`, `potencia` |
 | "¿Qué n (igual en ambas) para α y β?" | `n_alfa_beta` | `phi0, phi1, alpha, beta` | `n` |
 | "¿Qué n para que B/A = R?" | `n_relacion` | `R, conf, sobre` | `n` |
+| "¿Qué n para que la relación del intervalo anterior quede a la mitad?" | `n_relacion` | `R` vacío, `A`, `B` (límites anteriores), `reduccion: 0,5`, `conf`, `sobre` | `n` |
 | "¿Se pueden suponer varianzas iguales?" (antes del Tema V) | `prueba_F_previa` | `S1, n1, S2, n2` (α = 0,10) | método |
 
 **Fórmulas para controlar:**

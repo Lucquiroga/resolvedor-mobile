@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from .core import (riesgos, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
+from .core import (riesgos, relacion_pedida, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, nota_chi,
                    texto_criterio)
 
 
@@ -88,8 +88,12 @@ def intervalo(n: int | None = None, S: float | None = None, conf: float = 0.95, 
     return r
 
 
-def n_relacion(R: float, conf: float = 0.95, sobre: str = "desvio", n_actual: int = 0) -> Resultado:
-    """n para que B/A = R. Si sobre='desvio', R es la relación entre los límites de σ (se eleva al cuadrado)."""
+def n_relacion(R: float | None = None, conf: float = 0.95, sobre: str = "desvio", n_actual: int = 0,
+               A: float | None = None, B: float | None = None, reduccion: float | None = None) -> Resultado:
+    """n para que B/A = R. Si sobre='desvio', R es la relación entre los límites de σ (se eleva al cuadrado).
+    En vez de R se pueden cargar los límites A y B del intervalo anterior y, si piden «disminuir la relación un X %»,
+    la reducción (0,30 o 30): R = (B/A)·(1 − X/100)."""
+    R, txt_R = relacion_pedida(R, A, B, reduccion, "σ" if sobre == "desvio" else "σ²", sobre == "desvio")
     a = alfa_de_conf(conf)
     Rv = R * R if sobre == "desvio" else R
     z = Z(1 - a / 2)
@@ -99,6 +103,8 @@ def n_relacion(R: float, conf: float = 0.95, sobre: str = "desvio", n_actual: in
     r = Resultado("Tamaño de muestra por relación entre límites (García)")
     _datos(r, f"R = {fmt(R)} (relación B/A entre los límites de {'σ' if sobre == 'desvio' else 'σ²'})",
            f"1 − α = {nc(a)} → α = {fmt(a)}", f"ya se tienen {n_actual}" if n_actual else "")
+    if txt_R:
+        r.paso(txt_R)
     r.paso("En el intervalo para σ², B/A = χ²(1−α/2; ν)/χ²(α/2; ν): se busca el ν que da esa relación "
            "con la ecuación de García.")
     if sobre == "desvio":

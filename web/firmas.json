@@ -85,6 +85,38 @@
    "t": "otro"
   }
  ],
+ "core.relacion_pedida": [
+  {
+   "n": "R",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "A",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "B",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "reduccion",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "lim",
+   "o": false,
+   "t": "str"
+  },
+  {
+   "n": "prima",
+   "o": false,
+   "t": "bool"
+  }
+ ],
  "core.de_datos": [
   {
    "n": "r",
@@ -706,7 +738,7 @@
  "varianza.n_relacion": [
   {
    "n": "R",
-   "o": true,
+   "o": false,
    "t": "otro"
   },
   {
@@ -721,6 +753,21 @@
   },
   {
    "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "A",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "B",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "reduccion",
    "o": false,
    "t": "otro"
   }
@@ -1222,7 +1269,7 @@
  "comp_varianzas.n_relacion": [
   {
    "n": "R",
-   "o": true,
+   "o": false,
    "t": "otro"
   },
   {
@@ -1237,6 +1284,21 @@
   },
   {
    "n": "n_actual",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "A",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "B",
+   "o": false,
+   "t": "otro"
+  },
+  {
+   "n": "reduccion",
    "o": false,
    "t": "otro"
   }

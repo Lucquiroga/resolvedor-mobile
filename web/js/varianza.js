@@ -1,5 +1,5 @@
 // Tema II – Inferencia sobre la varianza σ² o el desvío σ (Chi-Cuadrado). (Traducción de estad/varianza.py)
-import { riesgos, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
+import { riesgos, relacion_pedida, comprobar_n, de_datos, nc, NO_RECHAZA, RECHAZA, C, Fchi, Resultado, Z, alfa_de_conf, arriba, fmt, garcia, texto_criterio, nota_chi,
   ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
@@ -74,7 +74,9 @@ export function intervalo(n = null, S = null, conf = 0.95, sobre = "desvio", uni
 }
 
 /** n para que B/A = R. Si sobre='desvio', R es la relación entre los límites de σ (se eleva al cuadrado). */
-export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
+export function n_relacion(R = null, conf = 0.95, sobre = "desvio", n_actual = 0, A = null, B = null, reduccion = null) {
+  let txt_R;
+  [R, txt_R] = relacion_pedida(R, A, B, reduccion, sobre === "desvio" ? "σ" : "σ²", sobre === "desvio");
   const a = alfa_de_conf(conf);
   const Rv = sobre === "desvio" ? R * R : R;
   const z = Z(1 - a / 2);
@@ -84,6 +86,7 @@ export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
   const r = new Resultado("Tamaño de muestra por relación entre límites (García)");
   _datos(r, `R = ${fmt(R)} (relación B/A entre los límites de ${sobre === "desvio" ? "σ" : "σ²"})`,
     `1 − α = ${nc(a)} → α = ${fmt(a)}`, n_actual ? `ya se tienen ${n_actual}` : "");
+  if (txt_R) r.paso(txt_R);
   r.paso("En el intervalo para σ², B/A = χ²(1−α/2; ν)/χ²(α/2; ν): se busca el ν que da esa relación " +
     "con la ecuación de García.");
   if (sobre === "desvio") r.paso(`R' = ${fmt(R)} es para σ → para σ² se eleva al cuadrado: R = R'² = ${fmt(R)}² = ${fmt(Rv)}.`);

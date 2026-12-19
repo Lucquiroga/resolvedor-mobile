@@ -1,5 +1,5 @@
 // Tema IV – Comparación de varianzas (φ² = σ1²/σ2²) o desvíos (φ = σ1/σ2) con F. (Traducción de estad/comp_varianzas.py)
-import { riesgos, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
+import { riesgos, relacion_pedida, comprobar_n, nc, NO_RECHAZA, RECHAZA, F, FF, Resultado, T, alfa_de_conf, arriba, fmt, ValueError, pyRepr } from "./core.js";
 
 const nada = (x) => x === null || x === undefined;
 
@@ -126,13 +126,16 @@ export function n_alfa_beta(phi0, phi1, alpha, beta, sobre = "desvio", n_actual 
 }
 
 /** n igual en ambas para que el intervalo tenga relación B/A = R (R de desvíos si sobre='desvio'). */
-export function n_relacion(R, conf = 0.95, sobre = "desvio", n_actual = 0) {
+export function n_relacion(R = null, conf = 0.95, sobre = "desvio", n_actual = 0, A = null, B = null, reduccion = null) {
+  let txt_R;
+  [R, txt_R] = relacion_pedida(R, A, B, reduccion, sobre === "desvio" ? "φ" : "φ²", sobre === "desvio");
   const a = alfa_de_conf(conf);
   const Rv = sobre === "desvio" ? R ** 2 : R;
   const rr = Math.sqrt(Rv);
   const v = _iter_nu((v) => 4 * T(1 - a / 2, v) ** 2 * rr / (rr - 1) ** 2);
   const n = arriba(v + 1);
   const r = new Resultado("Tamaño de muestra por relación entre límites (comparación de varianzas)");
+  if (txt_R) r.paso(txt_R);
   r.paso(`R = ${fmt(Rv)} (para φ²). ν = 4t²(1−α/2; ν)√R/(√R − 1)², iterando → ${fmt(v)}; n = ${n}.`);
   const rel = (k) => {
     const nu = k - 1;

@@ -40,6 +40,10 @@ AYUDA_FUNCION = {
     ("aql_ltpd", "p0"): "AQL (calidad aceptable, ej. 0,05). Si lo cargás, calcula α",
     ("aql_ltpd", "p1"): "LTPD (lote «malo», ej. 0,12). Si lo cargás, calcula β",
     ("aql_ltpd", "rc"): "Se rechaza si r ≥ rc («se acepta si r ≤ c» → rc = c + 1)",
+    ("n_relacion", "R"): "La relación B/A pedida, tal cual el enunciado (con sobre = desvio se eleva sola). Temas II y IV: o dejala vacía y cargá A y B",
+    ("n_relacion", "A"): "«Disminuir la relación anterior»: límite inferior del intervalo anterior (de σ o de φ si sobre = desvio)",
+    ("n_relacion", "B"): "Límite superior del intervalo anterior (el mismo intervalo que A)",
+    ("n_relacion", "reduccion"): "Cuánto se achica la relación: 30 % → 0,30 (o 30); «a la mitad» → 0,5. Vacío = la misma",
 }
 
 
@@ -90,6 +94,7 @@ SIMBOLOS = {
     "xbar": "x̄", "x1": "x̄1", "x2": "x̄2", "S": "S", "S1": "S1", "S2": "S2", "Sd": "Sd",
     "n": "n", "n1": "n1", "n2": "n2", "N": "N", "n_actual": "n actual", "e": "e",
     "phi0": "φ0", "phi1": "φ1", "delta0": "δ0", "h": "h", "R": "R",
+    "A": "A (intervalo anterior)", "B": "B (intervalo anterior)", "reduccion": "Reducción de la relación",
     "p0": "p0", "p1": "p1", "p_hat": "p̂", "p": "p", "r": "r", "rc": "rc",
     "beta10": "β10", "x0": "x0", "theta": "θ", "prediccion": "¿Predicción?",
     "unilateral": "Un solo límite", "metodo": "Método", "modelo": "Modelo", "criterio": "Criterio",

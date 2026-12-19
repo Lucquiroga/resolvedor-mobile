@@ -904,6 +904,7 @@
       "cargar": {},
       "consejos": [
        "Si R es sobre el desvío, cargá `sobre: desvio` y el programa lo eleva al cuadrado.",
+       "Si piden disminuir un X % la relación del intervalo anterior, dejá R vacío y cargá `A`, `B` y `reduccion`.",
        "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
       ]
      }
@@ -2155,6 +2156,7 @@
       "planteo": [],
       "cargar": {},
       "consejos": [
+       "Si piden achicar la relación de un intervalo anterior («a la mitad»), dejá R vacío y cargá `A`, `B` y `reduccion` (a la mitad → 0,5).",
        "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
       ]
      }
@@ -3754,6 +3756,23 @@
      }
     },
     {
+     "texto": "Para DISMINUIR un X % la relación del intervalo de σ (o σ²) que ya calculaste",
+     "porque": "La relación nueva es R = (B/A)·(1 − X/100), con los límites del intervalo anterior; después, García.",
+     "fin": {
+      "modulo": "varianza",
+      "interno": "n_relacion",
+      "planteo": [
+       "R = (B'/A')·(1 − X/100); ν = (2/9)(a + √(a² + 1))²; n = ν + 1."
+      ],
+      "cargar": {},
+      "consejos": [
+       "Dejá R vacío y cargá `A` y `B` (los límites que te dio el intervalo) y `reduccion` (30 % → 0,30).",
+       "Si preguntan cuántos MÁS, cargá `n_actual` con el n que ya tenías.",
+       "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
+      ]
+     }
+    },
+    {
      "texto": "Para que el límite superior del intervalo de un PORCENTAJE sea R veces el inferior",
      "porque": "Precisión medida con R = B/A, por la Normal o por Poisson.",
      "fin": {
@@ -3838,6 +3857,7 @@
       "planteo": [],
       "cargar": {},
       "consejos": [
+       "Si piden achicar la relación de un intervalo anterior («a la mitad»), dejá R vacío y cargá `A`, `B` y `reduccion` (a la mitad → 0,5).",
        "El n siempre se redondea hacia arriba. Si ya tenés una muestra, cargá `n_actual` para ver cuántos más hacen falta."
       ]
      }
