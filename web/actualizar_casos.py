@@ -37,13 +37,17 @@ def main(modulos):
     nuevos = []
     for c in casos:
         mod = c["fn"].split(".")[0]
-        if mod in modulos and not c["fn"].startswith("regresion.Simple"):
-            fn = getattr(G.MODULOS[mod], c["fn"].split(".", 1)[1])
+        metodo = c["fn"].startswith("regresion.Simple.")
+        if mod in modulos and (metodo or not c["fn"].startswith("regresion.Simple")):
             try:
+                if metodo:  # se rearma el objeto con los argumentos con que se construyó al grabar
+                    fn = getattr(G.MODULOS[mod].Simple(**de_json(c["init"])), c["fn"].rsplit(".", 1)[1])
+                else:
+                    fn = getattr(G.MODULOS[mod], c["fn"].split(".", 1)[1])
                 salida = {"ok": G.a_json(fn(**de_json(c["args"])))}
             except Exception as e:  # noqa: BLE001
                 salida = {"error": type(e).__name__, "mensaje": str(e)}
-            nuevo = {"fn": c["fn"], "args": c["args"], **salida}
+            nuevo = {"fn": c["fn"], "args": c["args"], **salida, **({"init": c["init"]} if metodo else {})}
             cambiados += nuevo != c
             nuevos.append(nuevo)
         elif c["fn"] in ("$examen", "$formulario"):

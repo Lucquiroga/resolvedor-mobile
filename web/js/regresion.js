@@ -162,21 +162,49 @@ export class Simple {
     const e = T(p, this.n - 2) * this.S * h;
     const A = y0 - e, B = y0 + e;
     const r = new Resultado((prediccion ? "Predicción individual" : "Intervalo de la media de y") + ` en x0 = ${fmt(x0)}`);
-    r.paso(`ŷ0 = ${fmt(y0)}; t(${fmt(p, 3)}; ${this.n - 2})·S·√(${prediccion ? "1 + " : ""}1/n + (x0 − x̄)²/Sxx) = ${fmt(e)}.`);
-    const back = logy ? (v) => Math.exp(v) : (v) => v;
-    if (logy) r.paso("Se des-transforma con e^( ).");
+    const v = this.n - 2;
+    const t = T(p, v);
+    r.paso(`Datos: x0 = ${fmt(x0)}; n = ${this.n}; 1 − α = ${nc(a)} → α = ${fmt(a)}. De la recta: b0 = ${fmt(this.b0)}; ` +
+      `b1 = ${fmt(this.b1)}; S = ${fmt(this.S)}; x̄ = ${fmt(this.xm)}; Sxx = Σx² − n·x̄² = ${fmt(this.Sxx)}.`);
+    if (logx) r.paso(`La recta se ajustó con ln(x): x0 se transforma igual → ln(${fmt(x0)}) = ${fmt(xt)}.`);
+    const que = prediccion ? "un valor individual de y (una sola observación nueva)"
+      : "el valor medio de y (el promedio de todas las observaciones con ese x)";
+    r.paso(`Se pide ${que} cuando x = ${fmt(x0)}. Estimador puntual (se reemplaza x0 en la recta): ` +
+      `ŷ0 = b0 + b1·${logx ? "ln(x0)" : "x0"} = ${fmt(this.b0)} + (${fmt(this.b1)})·${fmt(xt)} = ${fmt(y0)}.`);
+    const cola = unilateral
+      ? `un solo límite → todo α en una cola: t(1−α; ν) = t(${fmt(p, 3)}; ${v}) = ${fmt(t)}`
+      : `intervalo bilateral → α/2 en cada cola: t(1−α/2; ν) = t(${fmt(p, 3)}; ${v}) = ${fmt(t)}`;
+    r.paso(`σ es desconocido (se estima con S) → t de Student con ν = n − 2 = ${v} (se estimaron b0 y b1); ${cola}.`);
+    const uno = prediccion ? "1 + " : "";
+    r.paso(`Desvío del estimador: S·√(${uno}1/n + (x0 − x̄)²/Sxx) = ${fmt(this.S)}·√(${uno}1/${this.n} + ` +
+      `(${fmt(xt)} − ${fmt(this.xm)})²/${fmt(this.Sxx)}) = ${fmt(this.S)}·${fmt(h)} = ${fmt(this.S * h)}.` +
+      (prediccion ? " El «1 +» suma la dispersión de un valor individual alrededor de la recta: por eso la predicción es " +
+        "más ancha que el intervalo de la media." : "") +
+      " Cuanto más lejos está x0 de x̄, más ancho sale el intervalo.");
+    r.paso(`Error máximo: e = t·S·√(…) = ${fmt(t)}·${fmt(this.S * h)} = ${fmt(e)}.`);
+    const back = logy ? (w) => Math.exp(w) : (w) => w;
     const quien = prediccion ? "y" : "μy";
+    if (unilateral === "inferior") r.paso(`Límite inferior (mínimo): A = ŷ0 − e = ${fmt(y0)} − ${fmt(e)} = ${fmt(A)}.`);
+    else if (unilateral === "superior") r.paso(`Límite superior (máximo): B = ŷ0 + e = ${fmt(y0)} + ${fmt(e)} = ${fmt(B)}.`);
+    else r.paso(`Límites: A = ŷ0 − e = ${fmt(y0)} − ${fmt(e)} = ${fmt(A)}; B = ŷ0 + e = ${fmt(y0)} + ${fmt(e)} = ${fmt(B)}.`);
+    if (logy) {
+      const partes = [["ŷ0", y0, !unilateral], ["A", A, unilateral !== "superior"], ["B", B, unilateral !== "inferior"]]
+        .filter(([, , ok]) => ok).map(([k, w]) => `${k} = e^${fmt(w)} = ${fmt(Math.exp(w))}`);
+      r.paso("La recta se ajustó con ln(y): se des-transforma con e^( ) → " + partes.join("; ") + ".");
+    }
+    const sujeto = prediccion ? `una observación individual con x = ${fmt(x0)} tendrá y` : `el valor medio de y para x = ${fmt(x0)}`;
+    const pct = fmt(100 * (1 - a));
     if (unilateral === "inferior") {
       r.valores = { A: back(A) };
-      r.paso(`Mínimo: ${fmt(back(A))}.`);
+      r.paso(`Se interpreta: con ${pct} % de confianza, ${sujeto} ${prediccion ? "como mínimo" : "es por lo menos"} ${fmt(back(A))}.`);
       r.conclusion = `P(${quien} ≥ ${fmt(back(A))} / x0 = ${fmt(x0)}) = ${nc(a)}`;
     } else if (unilateral === "superior") {
       r.valores = { B: back(B) };
-      r.paso(`Máximo: ${fmt(back(B))}.`);
+      r.paso(`Se interpreta: con ${pct} % de confianza, ${sujeto} ${prediccion ? "como máximo" : "es a lo sumo"} ${fmt(back(B))}.`);
       r.conclusion = `P(${quien} ≤ ${fmt(back(B))} / x0 = ${fmt(x0)}) = ${nc(a)}`;
     } else {
       r.valores = { y0: back(y0), A: back(A), B: back(B) };
-      r.paso(`[${fmt(back(A))}; ${fmt(back(B))}].`);
+      r.paso(`Se interpreta: con ${pct} % de confianza, ${sujeto} ${prediccion ? "entre" : "está entre"} ${fmt(back(A))} y ${fmt(back(B))}.`);
       r.conclusion = `P(${fmt(back(A))} ≤ ${quien} ≤ ${fmt(back(B))} / x0 = ${fmt(x0)}) = ${nc(a)}`;
     }
     return r;

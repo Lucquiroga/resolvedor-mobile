@@ -152,22 +152,57 @@ class Simple:
         e = T(p, self.n - 2) * self.S * h
         A, B = y0 - e, y0 + e
         r = Resultado(("Predicción individual" if prediccion else "Intervalo de la media de y") + f" en x0 = {fmt(x0)}")
-        r.paso(f"ŷ0 = {fmt(y0)}; t({fmt(p, 3)}; {self.n - 2})·S·√({'1 + ' if prediccion else ''}1/n + (x0 − x̄)²/Sxx) = {fmt(e)}.")
-        back = (lambda v: math.exp(v)) if self.transformacion in ("doble_log", "log_lineal") else (lambda v: v)
-        if back is not None and self.transformacion in ("doble_log", "log_lineal"):
-            r.paso("Se des-transforma con e^( ).")
+        v = self.n - 2
+        t = T(p, v)
+        logx = self.transformacion in ("doble_log", "lineal_log")
+        logy = self.transformacion in ("doble_log", "log_lineal")
+        r.paso(f"Datos: x0 = {fmt(x0)}; n = {self.n}; 1 − α = {nc(a)} → α = {fmt(a)}. De la recta: b0 = {fmt(self.b0)}; "
+               f"b1 = {fmt(self.b1)}; S = {fmt(self.S)}; x̄ = {fmt(self.xm)}; Sxx = Σx² − n·x̄² = {fmt(self.Sxx)}.")
+        if logx:
+            r.paso(f"La recta se ajustó con ln(x): x0 se transforma igual → ln({fmt(x0)}) = {fmt(xt)}.")
+        que = ("un valor individual de y (una sola observación nueva)" if prediccion
+               else "el valor medio de y (el promedio de todas las observaciones con ese x)")
+        r.paso(f"Se pide {que} cuando x = {fmt(x0)}. Estimador puntual (se reemplaza x0 en la recta): "
+               f"ŷ0 = b0 + b1·{'ln(x0)' if logx else 'x0'} = {fmt(self.b0)} + ({fmt(self.b1)})·{fmt(xt)} = {fmt(y0)}.")
+        cola = (f"un solo límite → todo α en una cola: t(1−α; ν) = t({fmt(p, 3)}; {v}) = {fmt(t)}" if unilateral
+                else f"intervalo bilateral → α/2 en cada cola: t(1−α/2; ν) = t({fmt(p, 3)}; {v}) = {fmt(t)}")
+        r.paso(f"σ es desconocido (se estima con S) → t de Student con ν = n − 2 = {v} (se estimaron b0 y b1); {cola}.")
+        raiz = f"{'1 + ' if prediccion else ''}1/n + (x0 − x̄)²/Sxx"
+        num = f"{'1 + ' if prediccion else ''}1/{self.n} + ({fmt(xt)} − {fmt(self.xm)})²/{fmt(self.Sxx)}"
+        r.paso(f"Desvío del estimador: S·√({raiz}) = {fmt(self.S)}·√({num}) = {fmt(self.S)}·{fmt(h)} = {fmt(self.S * h)}."
+               + (" El «1 +» suma la dispersión de un valor individual alrededor de la recta: por eso la predicción es "
+                  "más ancha que el intervalo de la media." if prediccion else "")
+               + " Cuanto más lejos está x0 de x̄, más ancho sale el intervalo.")
+        r.paso(f"Error máximo: e = t·S·√(…) = {fmt(t)}·{fmt(self.S * h)} = {fmt(e)}.")
+        back = (lambda w: math.exp(w)) if logy else (lambda w: w)
         quien = "y" if prediccion else "μy"
         if unilateral == "inferior":
+            r.paso(f"Límite inferior (mínimo): A = ŷ0 − e = {fmt(y0)} − {fmt(e)} = {fmt(A)}.")
+        elif unilateral == "superior":
+            r.paso(f"Límite superior (máximo): B = ŷ0 + e = {fmt(y0)} + {fmt(e)} = {fmt(B)}.")
+        else:
+            r.paso(f"Límites: A = ŷ0 − e = {fmt(y0)} − {fmt(e)} = {fmt(A)}; B = ŷ0 + e = {fmt(y0)} + {fmt(e)} = {fmt(B)}.")
+        if logy:
+            r.paso("La recta se ajustó con ln(y): se des-transforma con e^( ) → "
+                   + ("; ".join(f"{k} = e^{fmt(w)} = {fmt(math.exp(w))}" for k, w, ok in
+                                (("ŷ0", y0, not unilateral), ("A", A, unilateral != "superior"),
+                                 ("B", B, unilateral != "inferior")) if ok)) + ".")
+        sujeto = (f"una observación individual con x = {fmt(x0)} tendrá y" if prediccion
+                  else f"el valor medio de y para x = {fmt(x0)}")
+        if unilateral == "inferior":
             r.valores = {"A": back(A)}
-            r.paso(f"Mínimo: {fmt(back(A))}.")
+            r.paso(f"Se interpreta: con {fmt(100 * (1 - a))} % de confianza, {sujeto} "
+                   f"{'como mínimo' if prediccion else 'es por lo menos'} {fmt(back(A))}.")
             r.conclusion = f"P({quien} ≥ {fmt(back(A))} / x0 = {fmt(x0)}) = {nc(a)}"
         elif unilateral == "superior":
             r.valores = {"B": back(B)}
-            r.paso(f"Máximo: {fmt(back(B))}.")
+            r.paso(f"Se interpreta: con {fmt(100 * (1 - a))} % de confianza, {sujeto} "
+                   f"{'como máximo' if prediccion else 'es a lo sumo'} {fmt(back(B))}.")
             r.conclusion = f"P({quien} ≤ {fmt(back(B))} / x0 = {fmt(x0)}) = {nc(a)}"
         else:
             r.valores = {"y0": back(y0), "A": back(A), "B": back(B)}
-            r.paso(f"[{fmt(back(A))}; {fmt(back(B))}].")
+            r.paso(f"Se interpreta: con {fmt(100 * (1 - a))} % de confianza, {sujeto} "
+                   f"{'entre' if prediccion else 'está entre'} {fmt(back(A))} y {fmt(back(B))}.")
             r.conclusion = f"P({fmt(back(A))} ≤ {quien} ≤ {fmt(back(B))} / x0 = {fmt(x0)}) = {nc(a)}"
         return r
 
