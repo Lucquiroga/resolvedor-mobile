@@ -2469,7 +2469,7 @@
    {
     "interno": "simple → ajuste",
     "nombre": "Simple: recta ŷ = b0 + b1·x y validación",
-    "doc": "",
+    "doc": "**Para qué sirve:** encontrar la recta ŷ = b0 + b1·x que mejor describe cómo cambia y con x, y decidir si la relación existe y es fuerte.\n\n**Cuándo usarlo:** «investigar la relación lineal», «interpretar los estimadores», «determinar la influencia porcentual de x», «¿es válido el modelo?».\n\n**Qué necesitás:** los pares (x, y). Opcional: el riesgo α y el campo (social, econometría, industrial) para el r² mínimo.\n\n**Cómo se resuelve:**\n1. Medias y sumas de cuadrados: Sxx = Σx² − n·x̄², Syy = Σy² − n·ȳ², Sxy = Σyx − n·x̄·ȳ.\n2. Recta: b1 = Sxy/Sxx (pendiente) y b0 = ȳ − b1·x̄ (ordenada).\n3. Desvío de la regresión S = √(SCR/(n − 2)) y desvío de b1: Sb1 = S/√Sxx.\n4. Criterio 1, existencia: H0 β1 = 0; tc = b1/Sb1 contra t(1−α; n−2), según el apunte. Si |tc| es mayor, existe relación lineal.\n5. Criterio 2, fuerza: r = Sxy/√(Sxx·Syy), con |r| ≥ 0,7, y r² contra el mínimo del campo (0,4 / 0,6 / 0,8 / 0,9).\n\n**Qué da:** b0, b1, S, Sb1, r, r² (influencia porcentual) y la decisión. b1 es cuánto cambia y por cada unidad de x.",
     "params": [
      {
       "nombre": "x",
@@ -2586,7 +2586,7 @@
    {
     "interno": "simple → ic_rho",
     "nombre": "Simple: intervalo para ρ y ρ²",
-    "doc": "",
+    "doc": "**Para qué sirve:** estimar con un intervalo la correlación ρ de la población (y ρ², la proporción explicada).\n\n**Cuándo usarlo:** «estimar el coeficiente de correlación poblacional», «¿entre qué valores está ρ?».\n\n**Qué necesitás:** los pares (x, y) y la confianza.\n\n**Cómo se resuelve:**\n1. r no es Normal, así que se transforma con Fisher: Z = ½·ln((1 + r)/(1 − r)).\n2. Z es aproximadamente Normal con desvío 1/√(n − 3): límites Z ∓ Z(1−α/2)/√(n − 3).\n3. Se vuelve a ρ con (e^(2Z) − 1)/(e^(2Z) + 1).\n4. ρ²: se elevan al cuadrado los límites (si el intervalo de ρ incluye el 0, el mínimo de ρ² es 0).\n\n**Qué da:** A y B para ρ y para ρ².",
     "params": [
      {
       "nombre": "x",
@@ -2688,7 +2688,7 @@
    {
     "interno": "simple → ic_b1",
     "nombre": "Simple: intervalo para β1",
-    "doc": "unilateral 'inferior' (valor mínimo de β1) o 'superior' (máximo): un solo límite con t(1−α; n−2).",
+    "doc": "**Para qué sirve:** estimar la pendiente β1 de la población, o sea cuánto cambia en promedio y por cada unidad de x.\n\n**Cuándo usarlo:** «¿qué influencia (mínima/máxima) puede atribuirse a x por cada unidad?», «estimar β1».\n\n**Qué necesitás:** los pares (x, y), la confianza y, si piden solo el mínimo o el máximo, `unilateral`.\n\n**Cómo se resuelve:**\n1. Sb1 = S/√Sxx.\n2. t de Student con ν = n − 2. Intervalo: t(1−α/2); un solo límite: t(1−α).\n3. Límites: b1 ∓ t·Sb1.\n4. Ojo con el signo: si b1 es negativo, la influencia mínima en valor absoluto es el límite superior.\n\n**Qué da:** A y B (o un solo límite).",
     "params": [
      {
       "nombre": "x",
@@ -2803,7 +2803,7 @@
    {
     "interno": "simple → ensayo_b1",
     "nombre": "Simple: ensayo sobre β1",
-    "doc": "caso 'I': H0 β1 ≤ β10; 'II': H0 β1 ≥ β10; 'III': H0 β1 = β10 (bilateral).",
+    "doc": "**Para qué sirve:** probar si la pendiente β1 es mayor, menor o distinta de un valor β10.\n\n**Cuándo usarlo:** «¿se puede asegurar que por cada unidad de x, y aumenta más de …?».\n\n**Qué necesitás:** los pares (x, y), β10, el caso y α.\n\n**Cómo se resuelve:**\n1. Sb1 = S/√Sxx; t de Student con ν = n − 2.\n2. Caso I (H0 β1 ≤ β10): b1c = β10 + t(1−α)·Sb1; se rechaza si b1 > b1c.\n3. Caso II (H0 β1 ≥ β10): b1c = β10 − t(1−α)·Sb1; se rechaza si b1 < b1c.\n4. Caso III (H0 β1 = β10): b1c = β10 ∓ t(1−α/2)·Sb1; se rechaza si b1 queda afuera.\n\n**Qué da:** el valor crítico y la decisión.",
     "params": [
      {
       "nombre": "x",
@@ -2927,7 +2927,7 @@
    {
     "interno": "simple → intervalo_y",
     "nombre": "Simple: intervalo para y (media o predicción)",
-    "doc": "Media de y en x0 (prediccion=False) o valor individual (True). unilateral 'inferior'/'superior'.",
+    "doc": "**Para qué sirve:** estimar y para un valor dado x0: el valor medio de y (todas las observaciones con ese x) o un valor individual (una sola observación nueva).\n\n**Cuándo usarlo:** «estimar la conductividad media para 5 ppm» (media) o «¿qué valor tendrá un lingote con 5 ppm?» (predicción individual).\n\n**Qué necesitás:** los pares (x, y), x0, la confianza; `prediccion` para un valor individual y `unilateral` si piden solo el mínimo o el máximo.\n\n**Cómo se resuelve:**\n1. ŷ0 = b0 + b1·x0.\n2. Desvío: S·√(1/n + (x0 − x̄)²/Sxx) para la media; S·√(1 + 1/n + (x0 − x̄)²/Sxx) para un valor individual (más ancho).\n3. t de Student con ν = n − 2: t(1−α/2) para el intervalo, t(1−α) para un solo límite.\n4. Límites: ŷ0 ∓ t·desvío.\n\n**Qué da:** ŷ0, A y B (o un solo límite).",
     "params": [
      {
       "nombre": "x",
@@ -3063,7 +3063,7 @@
    {
     "interno": "comparar_modelos",
     "nombre": "Comparar modelos linealizables",
-    "doc": "Ajusta lineal, doble log, log-lineal y lineal-log; se elige el de mayor |r|.",
+    "doc": "**Para qué sirve:** elegir entre los modelos linealizables del apunte el que mejor describe los datos.\n\n**Cuándo usarlo:** «¿qué modelo ajusta mejor?», cuando la nube de puntos es curva.\n\n**Qué necesitás:** los pares (x, y).\n\n**Cómo se resuelve:**\n1. Se ajusta una recta a los datos transformados: lineal (y vs x), doble log (ln y vs ln x), log-lineal (ln y vs x) y lineal-log (y vs ln x).\n2. Se elige el de mayor |r|.\n3. Después se valida con «Recta de mínimos cuadrados y validación» y esa transformación.\n\n**Qué da:** r, b0 y b1 de cada modelo y el elegido.",
     "params": [
      {
       "nombre": "x",
@@ -3088,7 +3088,7 @@
    {
     "interno": "por_origen",
     "nombre": "Recta por el origen (b0 = 0)",
-    "doc": "",
+    "doc": "**Para qué sirve:** ajustar una recta que pasa por el origen, ŷ = b1·x, sin ordenada.\n\n**Cuándo usarlo:** solo si por la lógica del problema y = 0 cuando x = 0 (ej.: sin producción no hay costo variable).\n\n**Qué necesitás:** los pares (x, y).\n\n**Cómo se resuelve:** b1 = Σyx/Σx². Si los datos están lejos de x = 0, compará con la recta común: puede ajustar mucho peor.\n\n**Qué da:** b1.",
     "params": [
      {
       "nombre": "x",
@@ -3113,7 +3113,7 @@
    {
     "interno": "multiple",
     "nombre": "Regresión múltiple",
-    "doc": "X: una lista por variable (columnas). Hace el exploratorio con todos los modelos y el confirmatorio del completo.",
+    "doc": "**Para qué sirve:** ajustar y = b0 + b1·x1 + … + bk·xk con varias variables y decidir cuáles sirven.\n\n**Cuándo usarlo:** «regresión múltiple», «¿qué variables conviene incluir?», «validar el modelo».\n\n**Qué necesitás:** los valores de cada variable x (una fila por variable) e y; opcional, los nombres y α.\n\n**Cómo se resuelve:**\n1. Exploratorio: todos los modelos posibles. Se descartan los de DET ≤ 0,1 (multicolinealidad) y Cp/p ≥ 5; entre los que quedan, R² ajustado alto y S² y PRESS bajos.\n2. Confirmatorio del modelo completo: coeficientes, R² y R² ajustado.\n3. F global (según el apunte, no robusta) y t de cada variable: si |tc| ≤ t(1−α; n−p), la variable no aporta y se saca.\n4. R² parciales: R²xi = 1 − (1 − R²)/(1 − rᵢ²).\n\n**Qué da:** la tabla del exploratorio, los b, R², R² ajustado, F, la t de cada variable y los R² parciales.",
     "params": [
      {
       "nombre": "X",

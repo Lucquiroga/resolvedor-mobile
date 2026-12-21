@@ -303,6 +303,122 @@ EXPLICACIONES = {
 2. Poisson: se prueban valores hasta que el cociente de las χ² alcanza R.
 
 **Qué da:** n.""",
+    # ---------------- Temas VII y VIII – Regresión ----------------
+    "regresion.ajuste": """\
+**Para qué sirve:** encontrar la recta ŷ = b0 + b1·x que mejor describe cómo cambia y con x, y decidir si la relación existe y es fuerte.
+
+**Cuándo usarlo:** «investigar la relación lineal», «interpretar los estimadores», «determinar la influencia porcentual de x», «¿es válido el modelo?».
+
+**Qué necesitás:** los pares (x, y). Opcional: el riesgo α y el campo (social, econometría, industrial) para el r² mínimo.
+
+**Cómo se resuelve:**
+1. Medias y sumas de cuadrados: Sxx = Σx² − n·x̄², Syy = Σy² − n·ȳ², Sxy = Σyx − n·x̄·ȳ.
+2. Recta: b1 = Sxy/Sxx (pendiente) y b0 = ȳ − b1·x̄ (ordenada).
+3. Desvío de la regresión S = √(SCR/(n − 2)) y desvío de b1: Sb1 = S/√Sxx.
+4. Criterio 1, existencia: H0 β1 = 0; tc = b1/Sb1 contra t(1−α; n−2), según el apunte. Si |tc| es mayor, existe relación lineal.
+5. Criterio 2, fuerza: r = Sxy/√(Sxx·Syy), con |r| ≥ 0,7, y r² contra el mínimo del campo (0,4 / 0,6 / 0,8 / 0,9).
+
+**Qué da:** b0, b1, S, Sb1, r, r² (influencia porcentual) y la decisión. b1 es cuánto cambia y por cada unidad de x.""",
+
+    "regresion.ic_rho": """\
+**Para qué sirve:** estimar con un intervalo la correlación ρ de la población (y ρ², la proporción explicada).
+
+**Cuándo usarlo:** «estimar el coeficiente de correlación poblacional», «¿entre qué valores está ρ?».
+
+**Qué necesitás:** los pares (x, y) y la confianza.
+
+**Cómo se resuelve:**
+1. r no es Normal, así que se transforma con Fisher: Z = ½·ln((1 + r)/(1 − r)).
+2. Z es aproximadamente Normal con desvío 1/√(n − 3): límites Z ∓ Z(1−α/2)/√(n − 3).
+3. Se vuelve a ρ con (e^(2Z) − 1)/(e^(2Z) + 1).
+4. ρ²: se elevan al cuadrado los límites (si el intervalo de ρ incluye el 0, el mínimo de ρ² es 0).
+
+**Qué da:** A y B para ρ y para ρ².""",
+
+    "regresion.ic_b1": """\
+**Para qué sirve:** estimar la pendiente β1 de la población, o sea cuánto cambia en promedio y por cada unidad de x.
+
+**Cuándo usarlo:** «¿qué influencia (mínima/máxima) puede atribuirse a x por cada unidad?», «estimar β1».
+
+**Qué necesitás:** los pares (x, y), la confianza y, si piden solo el mínimo o el máximo, `unilateral`.
+
+**Cómo se resuelve:**
+1. Sb1 = S/√Sxx.
+2. t de Student con ν = n − 2. Intervalo: t(1−α/2); un solo límite: t(1−α).
+3. Límites: b1 ∓ t·Sb1.
+4. Ojo con el signo: si b1 es negativo, la influencia mínima en valor absoluto es el límite superior.
+
+**Qué da:** A y B (o un solo límite).""",
+
+    "regresion.ensayo_b1": """\
+**Para qué sirve:** probar si la pendiente β1 es mayor, menor o distinta de un valor β10.
+
+**Cuándo usarlo:** «¿se puede asegurar que por cada unidad de x, y aumenta más de …?».
+
+**Qué necesitás:** los pares (x, y), β10, el caso y α.
+
+**Cómo se resuelve:**
+1. Sb1 = S/√Sxx; t de Student con ν = n − 2.
+2. Caso I (H0 β1 ≤ β10): b1c = β10 + t(1−α)·Sb1; se rechaza si b1 > b1c.
+3. Caso II (H0 β1 ≥ β10): b1c = β10 − t(1−α)·Sb1; se rechaza si b1 < b1c.
+4. Caso III (H0 β1 = β10): b1c = β10 ∓ t(1−α/2)·Sb1; se rechaza si b1 queda afuera.
+
+**Qué da:** el valor crítico y la decisión.""",
+
+    "regresion.intervalo_y": """\
+**Para qué sirve:** estimar y para un valor dado x0: el valor medio de y (todas las observaciones con ese x) o un valor individual (una sola observación nueva).
+
+**Cuándo usarlo:** «estimar la conductividad media para 5 ppm» (media) o «¿qué valor tendrá un lingote con 5 ppm?» (predicción individual).
+
+**Qué necesitás:** los pares (x, y), x0, la confianza; `prediccion` para un valor individual y `unilateral` si piden solo el mínimo o el máximo.
+
+**Cómo se resuelve:**
+1. ŷ0 = b0 + b1·x0.
+2. Desvío: S·√(1/n + (x0 − x̄)²/Sxx) para la media; S·√(1 + 1/n + (x0 − x̄)²/Sxx) para un valor individual (más ancho).
+3. t de Student con ν = n − 2: t(1−α/2) para el intervalo, t(1−α) para un solo límite.
+4. Límites: ŷ0 ∓ t·desvío.
+
+**Qué da:** ŷ0, A y B (o un solo límite).""",
+
+    "regresion.por_origen": """\
+**Para qué sirve:** ajustar una recta que pasa por el origen, ŷ = b1·x, sin ordenada.
+
+**Cuándo usarlo:** solo si por la lógica del problema y = 0 cuando x = 0 (ej.: sin producción no hay costo variable).
+
+**Qué necesitás:** los pares (x, y).
+
+**Cómo se resuelve:** b1 = Σyx/Σx². Si los datos están lejos de x = 0, compará con la recta común: puede ajustar mucho peor.
+
+**Qué da:** b1.""",
+
+    "regresion.comparar_modelos": """\
+**Para qué sirve:** elegir entre los modelos linealizables del apunte el que mejor describe los datos.
+
+**Cuándo usarlo:** «¿qué modelo ajusta mejor?», cuando la nube de puntos es curva.
+
+**Qué necesitás:** los pares (x, y).
+
+**Cómo se resuelve:**
+1. Se ajusta una recta a los datos transformados: lineal (y vs x), doble log (ln y vs ln x), log-lineal (ln y vs x) y lineal-log (y vs ln x).
+2. Se elige el de mayor |r|.
+3. Después se valida con «Recta de mínimos cuadrados y validación» y esa transformación.
+
+**Qué da:** r, b0 y b1 de cada modelo y el elegido.""",
+
+    "regresion.multiple": """\
+**Para qué sirve:** ajustar y = b0 + b1·x1 + … + bk·xk con varias variables y decidir cuáles sirven.
+
+**Cuándo usarlo:** «regresión múltiple», «¿qué variables conviene incluir?», «validar el modelo».
+
+**Qué necesitás:** los valores de cada variable x (una fila por variable) e y; opcional, los nombres y α.
+
+**Cómo se resuelve:**
+1. Exploratorio: todos los modelos posibles. Se descartan los de DET ≤ 0,1 (multicolinealidad) y Cp/p ≥ 5; entre los que quedan, R² ajustado alto y S² y PRESS bajos.
+2. Confirmatorio del modelo completo: coeficientes, R² y R² ajustado.
+3. F global (según el apunte, no robusta) y t de cada variable: si |tc| ≤ t(1−α; n−p), la variable no aporta y se saca.
+4. R² parciales: R²xi = 1 − (1 − R²)/(1 − rᵢ²).
+
+**Qué da:** la tabla del exploratorio, los b, R², R² ajustado, F, la t de cada variable y los R² parciales.""",
 }
 
 
